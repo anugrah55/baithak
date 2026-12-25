@@ -105,10 +105,14 @@ def _build(shape: type[S], data: Any, source: str) -> S:
         raise ConfigError(f"{source} has a problem. {problems}") from None
 
 
+def read_settings(shape: type[S], name: str, root: Path | None = None) -> S:
+    """Load one file from config/ and check it against its shape."""
+    return _build(shape, _read_yaml((root or ROOT) / "config" / name), f"config/{name}")
+
+
 def load_config(root: Path | None = None) -> Config:
-    folder = (root or ROOT) / "config"
-    models = _build(Models, _read_yaml(folder / "models.yaml"), "config/models.yaml")
-    prices = _build(Prices, _read_yaml(folder / "prices.yaml"), "config/prices.yaml")
+    models = read_settings(Models, "models.yaml", root)
+    prices = read_settings(Prices, "prices.yaml", root)
     return _build(Config, {"models": models, "prices": prices}, "config/")
 
 

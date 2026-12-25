@@ -1,0 +1,112 @@
+# Sorts the 2,904 job titles in the people dataset into a few groups that a founder would recognise.
+# Titles come from India's National Classification of Occupations 2004; the groups are ours.
+#
+# The first group with a matching word wins, so the order matters. A word matches the start of any
+# word in the title: "cook" matches "Cook, Domestic" and "Head Cook". A word that ends in $ has to end
+# the title too, and a * in front lets it match inside a word.
+
+# These titles hint at religion or caste, so only the group's name is ever used for them.
+hide_titles: [purohit, priest, ordained, non-ordained, religious, dhobi, nattuvan]
+
+# The dataset picks jobs without looking at schooling, so an office worker may never have gone to
+# school. These groups keep only people with at least this much education.
+education_order:
+  - Illiterate
+  - Literate without education level
+  - Below Primary
+  - Primary
+  - Middle
+  - Matric/Secondary
+  - Higher Secondary/Intermediate Pre-University/Senior Secondary
+  - Non-technical diploma or certificate not equal to degree
+  - Technical diploma or certificate not equal to degree
+  - Graduate & above
+
+groups:
+  - key: not_working
+    name: not in paid work (students, homemakers, retired people and others)
+    words: [no occupation]
+  - key: teaching
+    name: teaching and education
+    min_education: Higher Secondary/Intermediate Pre-University/Senior Secondary
+    words: [teacher, teaching, lecturer, professor, tutor, university, education methods, school inspector,
+      head master, principal, career master, governess, instructor]
+  - key: labour
+    name: labouring, loading, cleaning and packing
+    words: [labourer, "labour ", loader, unloader, freight, digger, sweeper, garbage, scaveng, cleaner, "porter,", kitchen porter,
+      cartman, helper, packer, sorter, weigher, labeller, "counter$", checker, tester, stamper, stenciler,
+      quarry, "mines,", mining, water carrier, container washer, peon, farash, dusting, white washer,
+      salt, track repairer, well digger, janitor, charcoal, daftry]
+  - key: farming
+    name: farming, animals, fishing and forestry
+    words: [farm, crop, cultivat, plantation, livestock, dairy, poultry, animal producer, market-oriented,
+      milk, fisher, forest, grower, planter, rearer, silkworm, bee-keeper, apiar, sericult, herds,
+      shepherd, shearer, tapper, agricultur, agronom, gardener, nursery, horticult, plough, cane cutter,
+      grass cutter, artificial breeding, hatchery, trapper, hunter, seaweed, shell gatherer, gatherer,
+      stableman, budder, pruner, viniculturist, nurseryman, village level, groundsman, diver,
+      animal keeper, elephant keeper, fish hatcher, fish overseer, "fieldman, fish", stockman, farrier,
+      log feller, silvicultur, pisicultur, soil conservation]
+  - key: health
+    name: health and care work
+    min_education: Matric/Secondary
+    words: [nurse, nursing, doctor, physician, surgeon, dentist, dental, pharmac, midwi, physiotherap,
+      health, medical, medicine, blood donor, ayurved, homoeopath, homeopath, optometr, optician,
+      radiograph, veterinar, personal care, diet, x-ray, therapist,
+      dialysis, operation theater, orthopaedist, orthopaedic appliances and limb, orthotist, paediatric,
+      periodont, prosthodont, orthodont, dermatolog, cardiolog, gynaecolog, obstetric, ophthalmolog,
+      neurolog, psychiatr, psycholog, anaesthet, urolog, radiolog, venereolog, nutrition, naturopath,
+      masseur, vaccinator, inoculator, "ear, nose", tuberculosis, allergy, voice pathologist,
+      speech pathologist, "laboratory assistant, clinical"]
+  - key: office
+    name: office, professional and government desk work
+    min_education: Matric/Secondary
+    words: [clerk, manager, officials, official, account, audit, secretar, stenograph, typist, computer, engineer,
+      engineers, analyst, programm, administrat, executive, professional, economist, economic, statistic,
+      mathematic, "(clerical)", lawyer, advocate, legal, attorney, judge, architect, bank, insurance, call centre,
+      telemarketing, advertising, public relation, journalis, editor, author, translator, scientist,
+      chemist, physicist, biolog, geolog, librar, director, investigator, research, section officer,
+      personnel, post-master, postmaster, sub-post, telephone operator, telephonist, receptionist, front office,
+      customer technical, data communication, system, draught, surveyor, valuer, actuar, "inspector, excise",
+      tax and excise, word processor, social work, equal opportunity, humanitarian, stock verifier, store keeper,
+      business professionals, office machine, meter reader, bill and accounts, political, disaster management,
+      patwari, book keeper, publicity, information officer, purchasing agent, buyer, registrar,
+      magistrate, munsif, sheriff, bailiff, process server, prosecutor, solicitor, tribunal, redressal,
+      diplomat, interpreter, language specialist, curator, archivist, manpower, employment, reporter,
+      proof-reader, writer, columnist, post master, time keeper, financial, finance agent, vocational,
+      counsellor, welfare, family planning, town planner, probation, historian, botanist, astronomer,
+      geophysicist, geographer, cartographer, demographer, "*ologist"]
+  - key: trader
+    name: running a shop, stall or small trade
+    words: [dealer, stockist, trader, vendor, hawker, stall, order supplier, commission agent,
+      broker, auctioneer, pawn, money lender, proprietor, contractor, restaurant keeper, travel agent,
+      selling agent, estate agent, house agent, "jobber, share"]
+  - key: shop_staff
+    name: working in a shop or in sales
+    words: [shop, sales, salesman, salesmen, salesperson, demonstrator, cashier, store distributor, petrol pump,
+      commercial travel]
+  - key: transport
+    name: driving, delivery and transport
+    words: [driver, rickshaw, richshaw, boatman, deck, lascar, ship, barge, launch, serang, seaconny, tindal,
+      railway, points man, pointsm, shunt, conductor, transport, taxi, despatch rider, delivery, home delivery,
+      deliver, mail carrier, messenger, messanger, palanquin, mahout, pack animal, pilot, traffic, rudderman, oarsman,
+      train, ticket, purser, loco, lift truck, fork lift, news paper boy, signalman, tram, yard master,
+      postman, postmen, "runner, mail", air crew, navigator, station master, aerodrome, yard officer,
+      harbour master, river master, ferry officer, berthing master, flight operation]
+  - key: services
+    name: cooking, security, beauty, domestic and other services
+    words: [cook, waiter, steward, bearer, barber, hair, beaut, manicur, make-up, security, prison, guard, warder,
+      jail, police, constable, sepoy, protective, fire fighter, domestic, house keeper, housekeeper, house keeping,
+      ayah, child care, caretaker, watch, door keeper, gateman, butler, barman, bartender, kitchen, pantry,
+      hotel, restaurant, tourist, guide, astrolog, palmist, undertaker, embalm, grave, laundr, laundary,
+      dhobi, boot polisher, shoe cleaning, linen, bath attendant, flight attendant, skin care, lodging,
+      detective, sub-inspector, inspector, purohit, priest, ordained, non-ordained, religious,
+      air hostess, usher, liftman, fire officer, fire prevention, caddie]
+  - key: arts
+    name: arts, media, fashion and sport
+    words: [model, fashion, artist, musician, singer, dancer, choreograph, actor, photograph, sculpt, "sports coach", sportsmen,
+      athlet, designer, decorator, announcer, acrobat, magician, "dresser, stage", stage, composer, camera, film, broadcast,
+      disc jockey, jockey, equestrian, stuntman, mimic, juggler, clown, circus, puppet, ventriloquist,
+      contortionist, commentator, cartoonist, poet, cinematograph, umpire, nattuvan, critic]
+  - key: trades
+    name: skilled trades, building and factory work
+    words: [""]     # everything that is left
