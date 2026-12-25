@@ -30,3 +30,16 @@ def some_usage(fresh=1000, cached=None, output=200, reasoning=None) -> Usage:
         output_tokens=output,
         reasoning_tokens=reasoning,
     )
+
+
+class FakeTime:
+    """A clock that moves only when somebody sleeps, so waiting tests finish at once."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+
+    def clock(self) -> float:
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        self.now += seconds
