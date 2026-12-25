@@ -1,6 +1,7 @@
 """A made-up people dataset and a scripted crowd. Every text says FAKE, so nobody can mistake it
 for a finding."""
 
+import csv
 import json
 import random
 import re
@@ -123,6 +124,17 @@ ANSWERS = {
 }
 
 
+LABELS = (
+    "sex",
+    "age",
+    "marital_status",
+    "education_level",
+    "occupation",
+    "first_language",
+    "zone",
+    "state",
+    "district",
+)
 JOBS = (
     ("Accounts Clerk", "Graduate & above"),
     ("Primary School Teacher", "Graduate & above"),
@@ -156,16 +168,14 @@ def make_people(labels: Path, texts: Path, in_each_place: int = 300) -> None:
                     "Fakir Fakewala ek nakli karmchari hain jo apna kaam samay par karte hain.",
                 )
             )
+    _save(labels, ("uuid", *LABELS), people)
+    _save(texts, ("uuid", "persona", "professional_persona"), written)
+
+
+def _save(target: Path, columns: tuple[str, ...], rows: list[tuple]) -> None:
+    draft = target.with_suffix(".csv")
+    with draft.open("w", encoding="utf-8", newline="") as file:
+        csv.writer(file).writerows([columns, *rows])
     with duckdb.connect() as db:
-        db.execute(
-            "CREATE TABLE people (uuid VARCHAR, sex VARCHAR, age BIGINT, marital_status VARCHAR, "
-            "education_level VARCHAR, occupation VARCHAR, first_language VARCHAR, zone VARCHAR, "
-            "state VARCHAR, district VARCHAR)"
-        )
-        db.execute(
-            "CREATE TABLE texts (uuid VARCHAR, persona VARCHAR, professional_persona VARCHAR)"
-        )
-        db.executemany(f"INSERT INTO people VALUES ({', '.join('?' * 10)})", people)
-        db.executemany("INSERT INTO texts VALUES (?, ?, ?)", written)
-        db.execute(f"COPY people TO '{labels}' (FORMAT parquet)")
-        db.execute(f"COPY texts TO '{texts}' (FORMAT parquet)")
+        db.execute(f"COPY (FROM read_csv('{draft}', header=true)) TO '{target}' (FORMAT parquet)")
+    draft.unlink()

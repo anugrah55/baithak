@@ -41,10 +41,14 @@ def settings(project):
     return config.load_config()
 
 
-@pytest.fixture
-def people_on_disk(project) -> Path:
-    """A small made-up people dataset, as `baithak people` would leave it."""
-    folder = project / "data" / "people"
-    folder.mkdir(parents=True)
+@pytest.fixture(scope="session")
+def made_up_people(tmp_path_factory) -> Path:
+    folder = tmp_path_factory.mktemp("people")
     make_people(folder / "labels.parquet", folder / "text-hinglish.parquet")
     return folder
+
+
+@pytest.fixture
+def people_on_disk(project, made_up_people) -> Path:
+    """A small made-up people dataset, as `baithak people` would leave it."""
+    return Path(shutil.copytree(made_up_people, project / "data" / "people"))

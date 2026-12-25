@@ -64,6 +64,8 @@ def estimate(prices: Prices, planned: Iterable[PlannedCalls]) -> Decimal:
 
 def show_rupees(amount: Decimal) -> str:
     """Small amounts keep four decimals, because one call costs only a paisa or two."""
+    if amount == 0:
+        return "₹0"
     return f"₹{amount:.4f}" if amount < Decimal("0.1") else f"₹{amount:.2f}"
 
 
@@ -80,6 +82,7 @@ class Meter:
         self.today = today or date.today()
         self.spent = Decimal(0)
         self.held = Decimal(0)
+        self.reused = Decimal(0)  # what replies read from disk cost when they were first bought
 
     @property
     def spent_with_gst(self) -> Decimal:
@@ -116,6 +119,10 @@ class Meter:
         self.held -= held
         self.spent += cost
         return cost
+
+    def reuse(self, model: str, usage: Usage | None) -> None:
+        if usage is not None:
+            self.reused += call_cost(self.prices.models[model], usage)
 
     def release(self, held: Decimal) -> None:
         """The call was refused or never reached the service, so it cost nothing."""

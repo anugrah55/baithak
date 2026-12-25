@@ -91,6 +91,7 @@ class LLMClient:
         if saved is not None:
             value, problem = read_reply(saved, reply_type)
             if problem is None:
+                self.meter.reuse(request.model, saved.usage)
                 self._record(request, saved, rupees=Decimal(0), result="ok", from_cache=True)
                 return Reply(
                     value=value,

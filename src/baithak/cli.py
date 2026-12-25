@@ -1,23 +1,40 @@
 """The baithak command."""
 
 import asyncio
-from collections.abc import Iterator, Sequence
+import sys
+from collections.abc import Awaitable, Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import date, datetime
 from decimal import Decimal
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, TypeVar
 
 import typer
 
 from baithak import check as checks
 from baithak import config
-from baithak.errors import BaithakError, BudgetExceeded, PricesOutOfDate
+from baithak.card import IdeaCard, load_card
+from baithak.errors import BaithakError, BudgetExceeded, PeopleMissing, PricesOutOfDate
 from baithak.llm.client import LLMClient
-from baithak.llm.cost import Meter, add_gst, estimate, show_rupees
+from baithak.llm.cost import Meter, PlannedCalls, add_gst, estimate, show_rupees
 from baithak.llm.sarvam import SarvamProvider, fetch_prices, price_changes
-from baithak.llm.store import CallLog
+from baithak.llm.store import CallLog, ReplyCache
 from baithak.llm.types import Provider
+from baithak.personas import source
+from baithak.personas.jobs import load_job_groups
+from baithak.personas.people import People
+from baithak.prepare import (
+    Prepared,
+    filters_in_words,
+    load_prepared,
+    prepared_file,
+    save_prepared,
+)
+from baithak.rehearse import Crowd, gather, planned_calls, prepare, rehearse
+from baithak.report.results import Results
+from baithak.report.write import make_up, of_everyone
+
+T = TypeVar("T")
 
 # Rich tracebacks can print local variables, and one of those could be the key.
 app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_enable=False)
@@ -78,6 +95,201 @@ def check(
         log = CallLog(_new_run_folder("check") / "calls.jsonl")
         results = asyncio.run(_run_check(provider, settings, meter, log))
         _show_check(settings, meter, results, log.path)
+
+
+@app.command()
+def people(
+    language: Annotated[
+        source.Edition, typer.Argument(help="hinglish (also used for Hindi cards) or english.")
+    ] = "hinglish",
+    yes: Annotated[bool, typer.Option("--yes", help="Download without asking.")] = False,
+) -> None:
+    """Download the simulated people from Hugging Face. This is needed once for each language."""
+    with plain_errors():
+        size = source.missing_mb(language)
+        if not size:
+            typer.echo(f"The {language} people are already in {source.folder()}")
+            return
+        typer.echo(f"This downloads about {size} MB from {source.DATASET} on Hugging Face.")
+        if not yes:
+            typer.confirm("Download it now?", abort=True)
+        typer.echo("Downloading. This took about 90 seconds on a fast connection.")
+        source.download(language)
+        typer.echo(f"Done. The people are in {source.folder()}")
+
+
+@app.command()
+def run(
+    card_path: Annotated[Path, typer.Argument(metavar="CARD", help="An idea card in YAML.")],
+    count: Annotated[int, typer.Option("--n", min=5, max=300, help="How many people to ask.")] = 60,
+    max_cost: Annotated[
+        float, typer.Option("--max-cost", min=0, help="Most this may cost, in ₹ with GST.")
+    ] = 20.0,
+    run_no: Annotated[
+        int, typer.Option("--run", min=1, help="A new number asks new people. The same is free.")
+    ] = 1,
+    dry_run: Annotated[
+        bool, typer.Option("--dry-run", help="Show the estimate only. No calls, no key needed.")
+    ] = False,
+) -> None:
+    """Rehearse an idea: ask simulated people, and write a report of what to check for real."""
+    with plain_errors():
+        settings = config.load_config()
+        card = load_card(card_path)
+        prepared = load_prepared(card_path, card)
+        dataset = _people_for(card.language, dry_run)
+        crowd = (
+            gather(card, prepared.filters, dataset, count, run_no) if prepared and dataset else None
+        )
+        if prepared:
+            _show_prepared(prepared)
+        if crowd:
+            _show_crowd(crowd)
+        planned = planned_calls(settings, card, prepared, crowd.people if crowd else None, count)
+        cap = _show_estimate(settings, planned, max_cost, dry_run)
+        if dry_run:
+            return
+        folder = _new_run_folder(card_path.stem)
+
+        async def work(client: LLMClient) -> Results:
+            ready, who = prepared, crowd
+            if ready is None:
+                ready = await _prepare_and_show(client, card, card_path, dataset)
+            if who is None:
+                who = gather(card, ready.filters, dataset, count, run_no)
+                _show_crowd(who)
+            return await rehearse(
+                client,
+                card,
+                ready,
+                who,
+                folder,
+                run_no=run_no,
+                on_answer=_progress(count),
+                say=typer.echo,
+            )
+
+        results = _spend(settings, cap, folder, work)
+        typer.echo("\nWhat put them off [simulated]")
+        for theme in results.themes[:10]:
+            typer.echo(f"  {theme.letter}. {theme.name}: {of_everyone(theme.people, results)}")
+        typer.echo(f"\nReport: {folder / 'report.md'}")
+
+
+def _show_estimate(
+    settings: config.Config, planned: Sequence[PlannedCalls], max_cost: float, dry_run: bool
+) -> Decimal:
+    """Print what a run should cost, and stop if that is above the cap. Returns the cap."""
+    cap = Decimal(str(max_cost))
+    likely = add_gst(settings.prices, estimate(settings.prices, planned))
+    calls = sum(group.count for group in planned)
+    typer.echo(
+        f"\nAbout {calls} calls, likely {show_rupees(likely)} with GST. The cap is "
+        f"{show_rupees(cap)}."
+    )
+    if dry_run:
+        _warn_if_prices_are_old(settings)
+        typer.echo("Dry run: no calls were made.")
+    elif likely > cap:
+        raise BudgetExceeded("The estimate is above the cap. To allow more, raise --max-cost.")
+    return cap
+
+
+def _spend(
+    settings: config.Config,
+    cap: Decimal,
+    folder: Path,
+    work: Callable[[LLMClient], Awaitable[T]],
+    saved_replies: Path | None = None,
+) -> T:
+    """Do paid work under a cap, log every call, and show the cost even if it stops halfway."""
+    meter = Meter(settings.prices, cap)
+    for job in settings.models.jobs.values():
+        meter.check_prices(job.model)
+    provider = make_provider(settings)
+    typer.echo(_compare_with_live_prices(settings))
+    client = LLMClient(
+        provider,
+        settings.models,
+        meter,
+        log=CallLog(folder / "calls.jsonl"),
+        cache=ReplyCache(saved_replies or config.ROOT / "runs" / "saved-replies"),
+    )
+
+    async def go() -> T:
+        try:
+            return await work(client)
+        finally:
+            await client.close()
+
+    try:
+        return asyncio.run(go())
+    finally:
+        before, after = show_rupees(meter.spent), show_rupees(meter.spent_with_gst)
+        typer.echo(f"\nCost: {before} before GST, {after} with.")
+        if meter.reused:
+            reused = show_rupees(add_gst(meter.prices, meter.reused))
+            typer.echo(f"Saved replies were reused. They first cost {reused}.")
+
+
+async def _prepare_and_show(
+    client: LLMClient, card: IdeaCard, card_path: Path, dataset: People
+) -> Prepared:
+    if prepared_file(card_path).exists():
+        typer.echo(f"{card_path.name} has changed, so its pitch and filters are made again.")
+    prepared, notes = await prepare(client, card, dataset)
+    saved_to = save_prepared(card_path, prepared)
+    _show_prepared(prepared)
+    for note in notes:
+        typer.echo(f"Note: {note}")
+    typer.echo(f"Saved in {saved_to}. If something looks wrong, change it there.")
+    if sys.stdin.isatty():
+        typer.confirm("Carry on with these?", default=True, abort=True)
+    return prepared
+
+
+def _people_for(language: str, dry_run: bool) -> People | None:
+    try:
+        return People(language, load_job_groups())
+    except PeopleMissing as error:
+        if not dry_run:
+            raise
+        typer.echo(f"Using usual sizes for the estimate. {error}")
+        return None
+
+
+def _show_prepared(prepared: Prepared) -> None:
+    typer.echo("What they will hear")
+    for line in prepared.pitch.text().splitlines():
+        typer.echo(f"  {line}")
+    typer.echo("Who counts as being in the target")
+    for line in filters_in_words(prepared.filters, load_job_groups()):
+        typer.echo(f"  {line}")
+
+
+def _show_crowd(crowd: Crowd) -> None:
+    inside = sum(person.in_target for person in crowd.people)
+    typer.echo(
+        f"Who is asked: {inside} people in the target and {len(crowd.people) - inside} outside"
+    )
+    rows = make_up(crowd.people, load_job_groups())
+    for trait in dict.fromkeys(name for name, *_ in rows):
+        values = "; ".join(f"{value} ({a + b})" for name, value, a, b in rows if name == trait)
+        typer.echo(f"  {trait}: {values}")
+    for note in crowd.notes:
+        typer.secho(f"Note: {note}", fg=typer.colors.YELLOW)
+
+
+def _progress(total: int) -> Callable[[], None]:
+    done = 0
+
+    def one_more() -> None:
+        nonlocal done
+        done += 1
+        if done % 10 == 0 or done == total:
+            typer.echo(f"{done} of {total} have answered.")
+
+    return one_more
 
 
 def _compare_with_live_prices(settings: config.Config) -> str:
