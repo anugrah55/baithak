@@ -1,8 +1,14 @@
 """Small builders shared by the tests."""
 
+import asyncio
+
 from pydantic import BaseModel
 
 from baithak.llm.types import CallRequest, Message, Usage
+
+# The two models in tests/config/.
+CHAT = "test-chat"
+THINKER = "test-thinker"
 
 
 class Answer(BaseModel):
@@ -12,7 +18,7 @@ class Answer(BaseModel):
 def a_request(text="hello", **changes) -> CallRequest:
     values = {
         "job": "reaction",
-        "model": "sarvam-105b",
+        "model": CHAT,
         "messages": (Message(role="user", content=text),),
         "max_tokens": 100,
         "temperature": 0.6,
@@ -43,3 +49,4 @@ class FakeTime:
 
     async def sleep(self, seconds: float) -> None:
         self.now += seconds
+        await asyncio.sleep(0)

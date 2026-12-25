@@ -11,7 +11,7 @@ from baithak.llm.store import CallLog, ReplyCache
 from baithak.llm.throttle import Throttle
 from baithak.llm.types import Message
 from baithak.simulate.schema import Reaction
-from tests.helpers import FakeTime, a_request
+from tests.helpers import THINKER, FakeTime, a_request
 
 
 def departures(callers, per_minute=50, before_leaving=None):
@@ -81,7 +81,7 @@ def test_a_saved_reply_comes_back(tmp_path):
     [
         {"run_no": 2},
         {"call_no": 1},
-        {"model": "sarvam-105b-conversations"},
+        {"model": THINKER},
         {"temperature": 0.7},
         {"max_tokens": 101},
         {"reasoning": "low"},

@@ -50,6 +50,13 @@ class Result(BaseModel):
     text: str = ""
     usage: Usage | None = None
     rupees: Decimal = Decimal(0)
+    tries: int = 1
+    has_reasoning_text: bool = False
+
+    @property
+    def no_answer(self) -> bool:
+        """The call itself failed, so it says nothing about the model."""
+        return self.usage is None and not self.text
 
 
 STEPS = (
@@ -123,6 +130,8 @@ async def run_steps(client: LLMClient, steps: Sequence[Step] = STEPS) -> list[Re
                 text=reply.text,
                 usage=reply.usage,
                 rupees=reply.rupees,
+                tries=reply.tries,
+                has_reasoning_text=reply.has_reasoning_text,
             )
         )
     return results
@@ -140,6 +149,8 @@ def findings(settings: Config, results: Sequence[Result]) -> list[str]:
 
 
 def _structured_output(reaction: Result, backup: Result) -> str:
+    if reaction.ok and reaction.tries > 1:
+        return f"Structured output on {reaction.model} is shaky: it needed a second try."
     if reaction.ok:
         return f"Structured output works on {reaction.model}."
     advice = (
@@ -151,15 +162,23 @@ def _structured_output(reaction: Result, backup: Result) -> str:
 
 
 def _reasoning(backup: Result) -> str:
+    if backup.no_answer:
+        return f"Reasoning off on {backup.model}: not tested, because that call failed."
     count = backup.usage.reasoning_tokens if backup.usage else None
+    if count or backup.has_reasoning_text:
+        seen = f"it used {count:,} reasoning tokens" if count else "reasoning text came back"
+        return f"Reasoning is NOT off on {backup.model}: {seen}."
     if count is None:
-        return f"Reasoning off on {backup.model}: Sarvam did not report a count, so unconfirmed."
-    if count:
-        return f"Reasoning is NOT off on {backup.model}: it used {count:,} reasoning tokens."
+        return (
+            f"Reasoning looks off on {backup.model}: no reasoning text came back. "
+            f"Sarvam gave no token count to confirm it."
+        )
     return f"Reasoning is off on {backup.model}: 0 reasoning tokens."
 
 
 def _caching(second: Result) -> str:
+    if second.no_answer:
+        return "Input caching: not tested, because the second call failed."
     cached = second.usage.cached_tokens if second.usage else None
     if not cached:
         return "Input caching: not seen on the second call, so estimates should not count on it."
@@ -173,7 +192,8 @@ def _text_length(settings: Config, reaction: Result) -> str:
         return f"Characters per token: not measured. Estimates still assume {assumed}."
     sent = sum(len(message.content) for message in reaction.step.messages)
     return (
-        f"Characters per token: {sent / reaction.usage.input_tokens:.1f} for the prompt and "
-        f"{len(reaction.text) / reaction.usage.output_tokens:.1f} for the reply. "
+        f"Characters per token: {sent / reaction.usage.input_tokens:.1f} for the prompt, which is "
+        f"mostly English, and {len(reaction.text) / reaction.usage.output_tokens:.1f} for the "
+        f"Hinglish reply. "
         f"Estimates assume {assumed}."
     )

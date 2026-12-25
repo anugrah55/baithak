@@ -107,8 +107,8 @@ def request_body(request: CallRequest) -> dict[str, Any]:
         },
     }
     if request.reasoning == "disabled":
-        # Reasoning is on unless told otherwise. This is the v2 value, from GET /v2/models; the null
-        # in Sarvam's guide is for v1. `baithak check` confirms it by counting reasoning tokens.
+        # Reasoning is on unless told otherwise, and Sarvam's own sources disagree on how: its live
+        # model list says "none", its model page says null. `baithak check` shows if this worked.
         body["reasoning_effort"] = "none"
     elif request.reasoning != "not_supported":
         body["reasoning_effort"] = request.reasoning

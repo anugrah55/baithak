@@ -6,7 +6,7 @@ import pytest
 
 from baithak import config
 
-PROJECT = Path(__file__).resolve().parents[1]
+TEST_SETTINGS = Path(__file__).resolve().parent / "config"
 
 
 @pytest.fixture(autouse=True)
@@ -24,7 +24,7 @@ def no_network(monkeypatch):
 @pytest.fixture(autouse=True)
 def project(tmp_path, monkeypatch) -> Path:
     """A throwaway project folder, so no test can read the real .env or write to runs/."""
-    shutil.copytree(PROJECT / "config", tmp_path / "config")
+    shutil.copytree(TEST_SETTINGS, tmp_path / "config")
     monkeypatch.setattr(config, "ROOT", tmp_path)
     monkeypatch.delenv("SARVAM_API_KEY", raising=False)
     return tmp_path

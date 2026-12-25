@@ -11,7 +11,7 @@ The owner approved the plan for M0 and M1, a private GitHub repo, and a persona 
 | Brief | Docs | Choice |
 |---|---|---|
 | `POST /v1/chat/completions` | [v1 is legacy](https://docs.sarvam.ai/api/token-factory/chat-completions.md), v2 is for new work | Use `/v2` |
-| Turn reasoning off on `sarvam-105b` | It is on unless the request turns it off. The guide says to send `null`, but in its section on v1. For v2, the live [model list](https://api.sarvam.ai/v2/models) says `"none"` | Send `"none"`. `baithak check` confirms it by counting reasoning tokens |
+| Turn reasoning off on `sarvam-105b` | It is on unless the request turns it off. Sarvam's own v2 sources disagree on how: the [model page](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b.md) says `None`, the live [model list](https://api.sarvam.ai/v2/models) says `"none"` | Send `"none"`, because the list comes from the API itself. Unconfirmed until `baithak check` runs |
 | `max_tokens` defaults to 2,048 | For v2, the API reference says 2,048 and the guide says no limit | Always send it |
 | Back off on 429 and 503 | [Also retry 500 and 502](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting.md), but not a 429 marked `seat_budget_exhausted_error` | Follow the docs; never retry 402 |
 | `seed` is best-effort | [No measurable effect](https://docs.sarvam.ai/api/token-factory/how-to/get-repeatable-results.md) in Sarvam's own tests | Do not send it; the disk cache makes re-runs repeatable |
@@ -61,9 +61,13 @@ The plan asked five questions. The owner approved the plan without answering the
 - The key is read only from `.env` in the project folder. A value such as `${SARVAM_API_KEY}` is refused, because it would pull the key from the shell.
 - The key is removed from any error text before it is shown or logged.
 
+### Tests
+
+- Tests use their own fixed settings in `tests/config/`. Updating a price or changing a model in `config/` must not break them.
+
 ### Still to be confirmed by the first real call
 
 - Whether structured output works on `sarvam-105b-conversations`. The docs do not say. If it does not, reactions move to the `reaction_backup` settings.
-- Whether `"none"` really brings reasoning tokens to zero on `sarvam-105b`.
+- Whether `"none"` really brings reasoning tokens to zero on `sarvam-105b`. If not, try `null`.
 - Whether the second call with the same opening is charged at the cached price.
 - How many characters make one token in Hinglish. Estimates assume 3.

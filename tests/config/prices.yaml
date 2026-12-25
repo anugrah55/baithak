@@ -1,0 +1,6 @@
+# Prices for the tests only. The two models differ, so using the wrong one shows up.
+gst_percent: 18
+chars_per_token: 3.0
+models:
+  test-chat: {input: 10, cached_input: 0.25, output: 25, valid_until: 2099-12-31}
+  test-thinker: {input: 20, cached_input: 0.5, output: 50, valid_until: 2099-12-31}

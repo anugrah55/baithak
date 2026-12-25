@@ -123,7 +123,7 @@ def _show_check(
             row.format(
                 result.step.label,
                 result.model,
-                "ok" if result.ok else "FAILED",
+                "FAILED" if not result.ok else "ok" if result.tries == 1 else "2nd try",
                 *("-" if count is None else f"{count:,}" for count in counts),
                 show_rupees(result.rupees),
             )

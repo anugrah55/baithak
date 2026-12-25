@@ -1,5 +1,6 @@
 """A stand-in for a real model, for tests and for working without a key."""
 
+import asyncio
 import json
 from collections.abc import Callable
 from typing import Any
@@ -39,14 +40,20 @@ def fake_reply(text: str, *, finish_reason: str = "stop", usage: Usage | None = 
 
 
 class FakeProvider:
-    """Answers from a script, or with filler that fits the requested schema."""
+    """Answers from a script, or with filler that fits the requested schema.
 
-    def __init__(self, script: Script | None = None) -> None:
+    Each answer takes a few turns of the event loop. More turns means more calls in flight at once.
+    """
+
+    def __init__(self, script: Script | None = None, turns: int = 1) -> None:
         self.script = script
+        self.turns = turns
         self.requests: list[CallRequest] = []
 
     async def send(self, request: CallRequest) -> ProviderReply:
         self.requests.append(request)
+        for _ in range(self.turns):
+            await asyncio.sleep(0)
         if self.script is None:
             return fake_reply(json.dumps(filler(request.reply_schema)))
         answer = self.script(request)

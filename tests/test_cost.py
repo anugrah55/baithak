@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, timedelta
 from decimal import Decimal
 
 import pytest
@@ -14,14 +14,14 @@ from baithak.llm.cost import (
     worst_case_cost,
 )
 from baithak.llm.types import Usage
-from tests.helpers import a_request, some_usage
+from tests.helpers import CHAT, THINKER, a_request, some_usage
 
 DAY = date(2026, 12, 25)
 
 
 @pytest.fixture
 def price(settings):
-    return settings.prices.models["sarvam-105b"]
+    return settings.prices.models[CHAT]
 
 
 @pytest.fixture
@@ -46,14 +46,21 @@ def test_the_cost_of_one_call(price, usage, rupees):
     assert call_cost(price, usage) == Decimal(rupees)
 
 
+def test_each_model_is_charged_at_its_own_price(meter):
+    usage = some_usage(fresh=1000, output=1000)
+    chat = meter.settle(meter.hold(a_request(model=CHAT)), CHAT, usage)
+    thinker = meter.settle(meter.hold(a_request(model=THINKER)), THINKER, usage)
+    assert (chat, thinker) == (Decimal("0.035"), Decimal("0.07"))
+
+
 def test_gst_is_added_on_top(settings):
     assert add_gst(settings.prices, Decimal(100)) == Decimal(118)
 
 
 def test_an_estimate_adds_up_groups_of_calls(settings):
     planned = [
-        PlannedCalls(model="sarvam-105b", count=60, input_chars=4_200, output_tokens=400),
-        PlannedCalls(model="sarvam-105b", input_chars=3_000, output_tokens=1_000),
+        PlannedCalls(model=CHAT, count=60, input_chars=4_200, output_tokens=400),
+        PlannedCalls(model=CHAT, input_chars=3_000, output_tokens=1_000),
     ]
     # 3 characters per token: 60 x (1,400 in + 400 out) and 1 x (1,000 in + 1,000 out)
     assert estimate(settings.prices, planned) == Decimal("1.44") + Decimal("0.035")
@@ -70,14 +77,14 @@ def test_the_worst_case_is_never_below_one_token_per_byte(price, text):
 def test_a_settled_call_replaces_the_held_amount(meter):
     held = meter.hold(a_request())
     assert meter.held == held > 0
-    cost = meter.settle(held, "sarvam-105b", some_usage(fresh=100, output=20))
+    cost = meter.settle(held, CHAT, some_usage(fresh=100, output=20))
     assert (meter.held, meter.spent) == (0, cost)
     assert cost == Decimal("0.0015")
 
 
 def test_a_call_with_no_usage_report_counts_as_the_worst_case(meter):
     held = meter.hold(a_request())
-    assert meter.settle(held, "sarvam-105b", None) == held == meter.spent
+    assert meter.settle(held, CHAT, None) == held == meter.spent
 
 
 def test_a_released_call_costs_nothing(meter):
@@ -86,7 +93,7 @@ def test_a_released_call_costs_nothing(meter):
 
 
 def test_calls_in_flight_count_toward_the_cap(settings):
-    one = worst_case_cost(settings.prices.models["sarvam-105b"], a_request())
+    one = worst_case_cost(settings.prices.models[CHAT], a_request())
     room_for_three = add_gst(settings.prices, one * 3)
     meter = Meter(settings.prices, cap=room_for_three, today=DAY)
     for _ in range(3):
@@ -97,19 +104,17 @@ def test_calls_in_flight_count_toward_the_cap(settings):
 
 
 def test_the_cap_includes_gst(settings):
-    one = worst_case_cost(settings.prices.models["sarvam-105b"], a_request())
+    one = worst_case_cost(settings.prices.models[CHAT], a_request())
     with pytest.raises(BudgetExceeded):
         Meter(settings.prices, cap=one, today=DAY).hold(a_request())
 
 
-@pytest.mark.parametrize(("today", "allowed"), [("2026-12-31", True), ("2027-01-01", False)])
-def test_old_prices_stop_paid_calls(settings, today, allowed):
-    meter = Meter(settings.prices, cap=Decimal(1), today=date.fromisoformat(today))
-    if allowed:
-        assert meter.hold(a_request()) > 0
-    else:
-        with pytest.raises(PricesOutOfDate, match="2026-12-31"):
-            meter.hold(a_request())
+def test_old_prices_stop_paid_calls(settings, price):
+    last_day = price.valid_until
+    assert Meter(settings.prices, cap=Decimal(1), today=last_day).hold(a_request()) > 0
+    too_late = Meter(settings.prices, cap=Decimal(1), today=last_day + timedelta(days=1))
+    with pytest.raises(PricesOutOfDate, match=str(last_day)):
+        too_late.hold(a_request())
 
 
 @pytest.mark.parametrize(

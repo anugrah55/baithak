@@ -1,5 +1,4 @@
 import json
-from datetime import date
 
 import pytest
 from typer.testing import CliRunner
@@ -9,20 +8,7 @@ from baithak.errors import ProviderError
 from baithak.llm.fake import FakeProvider, fake_reply, filler
 from baithak.llm.sarvam import LivePrice
 from baithak.simulate.prompts import RULES, WRITE_IN, reaction_messages
-from tests.helpers import some_usage
-
-
-def edit(path, old, new):
-    text = path.read_text()
-    assert old in text
-    path.write_text(text.replace(old, new))
-
-
-@pytest.fixture(autouse=True)
-def quick_and_in_date(project):
-    """No real waiting (pacing has its own tests), and prices that do not expire next week."""
-    edit(project / "config" / "models.yaml", "per_minute: 50", "per_minute: 600000")
-    edit(project / "config" / "prices.yaml", "2026-12-31", "2099-12-31")
+from tests.helpers import CHAT, some_usage
 
 
 @pytest.fixture
@@ -65,7 +51,15 @@ def test_without_a_key_it_says_where_to_put_one():
     result = CliRunner().invoke(cli.app, ["check"])
     assert result.exit_code == 1
     assert "SARVAM_API_KEY is not set" in result.output
+    assert "Copy .env.example" in result.output
     assert "Traceback" not in result.output
+
+
+def test_an_empty_env_file_is_explained_too(project):
+    (project / ".env").write_text("SARVAM_API_KEY=\n")
+    result = CliRunner().invoke(cli.app, ["check"])
+    assert result.exit_code == 1
+    assert "Open that file and add your key" in result.output
 
 
 def test_a_good_check_reports_every_finding(run, project):
@@ -73,7 +67,7 @@ def test_a_good_check_reports_every_finding(run, project):
     result, fake = run(script=answers(reaction=cached))
     assert result.exit_code == 0, result.output
     assert len(fake.requests) == 4
-    assert "Structured output works on sarvam-105b-conversations" in result.output
+    assert f"Structured output works on {CHAT}" in result.output
     assert "0 reasoning tokens" in result.output
     assert "800 of 900 input tokens came from the cache" in result.output
     assert "Characters per token" in result.output
@@ -89,16 +83,46 @@ def test_a_model_without_structured_output_is_reported_and_the_rest_still_runs(r
     result, fake = run(script=answers(reaction=refused))
     assert result.exit_code == 0, result.output
     assert len(fake.requests) == 4
-    assert "FAILED on sarvam-105b-conversations" in result.output
+    assert f"FAILED on {CHAT}" in result.output
     assert "use the reaction_backup settings" in result.output
 
 
 @pytest.mark.parametrize(
-    ("reasoning", "words"), [(350, "NOT off"), (None, "unconfirmed"), (0, "is off")]
+    ("reasoning", "words"), [(350, "NOT off"), (None, "looks off"), (0, "is off")]
 )
 def test_reasoning_that_stays_on_is_noticed(run, reasoning, words):
     result, _ = run(script=answers(reaction_backup=some_usage(reasoning=reasoning)))
     assert words in result.output
+
+
+def test_reasoning_text_without_a_count_is_noticed_too(run):
+    def script(request):
+        reply = answers()(request)
+        if request.job == "reaction_backup":
+            return reply.model_copy(update={"usage": None, "has_reasoning_text": True})
+        return reply
+
+    result, _ = run(script=script)
+    assert "NOT off" in result.output
+    assert "reasoning text came back" in result.output
+
+
+def test_a_failed_call_is_not_mistaken_for_a_finding(run):
+    down = ProviderError("Sarvam returned an error (400).", status=400)
+    result, _ = run(script=answers(reaction_backup=down))
+    assert "not tested, because that call failed" in result.output
+
+
+def test_an_answer_that_needed_a_second_try_is_not_called_ok(run):
+    left = ["not json"]
+
+    def script(request):
+        return fake_reply(left.pop()) if left else answers()(request)
+
+    result, fake = run(script=script)
+    assert len(fake.requests) == 5
+    assert "2nd try" in result.output
+    assert "is shaky" in result.output
 
 
 @pytest.mark.parametrize("status", [402, 403])
@@ -117,11 +141,11 @@ def test_a_cap_below_the_estimate_stops_before_any_call(run):
 
 
 def test_the_price_file_is_compared_with_the_live_list(run):
-    same = {"sarvam-105b": LivePrice(input=10, cached_input="0.25", output=25)}
+    same = {CHAT: LivePrice(input=10, cached_input="0.25", output=25)}
     result, _ = run(live=same)
     assert "matches Sarvam's live price list" in result.output
 
-    dearer = {"sarvam-105b": LivePrice(input=20, cached_input="0.25", output=25)}
+    dearer = {CHAT: LivePrice(input=20, cached_input="0.25", output=25)}
     result, fake = run(live=dearer)
     assert result.exit_code == 1
     assert "₹10 in the file, ₹20 now" in result.output
@@ -133,7 +157,8 @@ def test_the_price_file_is_compared_with_the_live_list(run):
 
 
 def test_expired_prices_stop_paid_calls_but_not_a_dry_run(run, project):
-    edit(project / "config" / "prices.yaml", "2099-12-31", "2020-01-01")
+    prices = project / "config" / "prices.yaml"
+    prices.write_text(prices.read_text().replace("2099-12-31", "2020-01-01"))
     result, fake = run()
     assert result.exit_code == 1
     assert "2020-01-01" in result.output
@@ -141,10 +166,6 @@ def test_expired_prices_stop_paid_calls_but_not_a_dry_run(run, project):
     dry, _ = run("--dry-run")
     assert dry.exit_code == 0
     assert "only valid until 2020-01-01" in dry.output
-
-
-def test_the_shipped_prices_are_dated(settings):
-    assert all(isinstance(price.valid_until, date) for price in settings.prices.models.values())
 
 
 @pytest.mark.parametrize("language", list(WRITE_IN))

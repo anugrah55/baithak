@@ -12,7 +12,7 @@ from baithak.llm.fake import FakeProvider, fake_reply
 from baithak.llm.store import CallLog, ReplyCache
 from baithak.llm.throttle import Throttle
 from baithak.llm.types import Message
-from tests.helpers import Answer, FakeTime, some_usage
+from tests.helpers import CHAT, Answer, FakeTime, some_usage
 
 HELLO = [Message(role="user", content="Say one word.")]
 GOOD = '{"word": "theek"}'
@@ -36,8 +36,10 @@ class Bench:
             clock=self.time.clock,
         )
 
-    def ask(self, **options):
-        return asyncio.run(self.client.ask("reaction", HELLO, Answer, **options))
+        self.loop = asyncio.Runner()  # one event loop per test, as in a real run
+
+    def ask(self, job="reaction", **options):
+        return self.loop.run(self.client.ask(job, HELLO, Answer, **options))
 
     def ask_many(self, count, **options):
         async def everyone():
@@ -49,7 +51,7 @@ class Bench:
                 return_exceptions=True,
             )
 
-        return asyncio.run(everyone())
+        return self.loop.run(everyone())
 
     @property
     def sent(self):
@@ -62,7 +64,15 @@ class Bench:
 
 @pytest.fixture
 def bench(settings, tmp_path):
-    return lambda script=None, cap="20": Bench(settings, tmp_path, script, cap)
+    made = []
+
+    def make(script=None, cap="20"):
+        made.append(Bench(settings, tmp_path, script, cap))
+        return made[-1]
+
+    yield make
+    for one in made:
+        one.loop.close()
 
 
 def in_turn(*answers):
@@ -81,6 +91,7 @@ def test_an_answer_comes_back_checked_and_priced(bench, settings):
     reply = b.ask()
     assert reply.value == Answer(word="theek")
     assert reply.rupees == Decimal("0.01175") == b.meter.spent
+    assert reply.tries == 1
     assert b.meter.held == 0
 
 
@@ -98,7 +109,14 @@ def test_the_log_line_holds_everything_the_brief_asks_for(bench):
     }
     assert line["rupees_before_gst"] == 0.01175
     assert line["seconds"] is not None
-    assert (line["model"], line["run_no"], line["call_no"]) == ("sarvam-105b-conversations", 3, 7)
+    assert (line["model"], line["run_no"], line["call_no"]) == (CHAT, 3, 7)
+
+
+def test_reasoning_text_is_noticed_even_without_a_token_count(bench):
+    raw = fake_reply(GOOD).model_copy(update={"usage": None, "has_reasoning_text": True})
+    b = bench(lambda request: raw)
+    assert b.ask().has_reasoning_text
+    assert b.lines[0]["has_reasoning_text"] is True
 
 
 def test_identical_prompts_each_get_their_own_answer(bench):
@@ -130,7 +148,7 @@ def test_a_busy_service_is_tried_again_with_growing_waits(bench):
 
 
 def call_cost_of_one(b):
-    price = b.meter.prices.models["sarvam-105b-conversations"]
+    price = b.meter.prices.models[CHAT]
     return call_cost(price, fake_reply(GOOD).usage)
 
 
@@ -160,7 +178,7 @@ def test_errors_that_waiting_cannot_fix_are_not_retried(bench, status):
 def test_a_lost_answer_is_counted_as_the_worst_case(bench):
     b = bench(in_turn(busy(None, maybe_billed=True), fake_reply(GOOD)))
     reply = b.ask()
-    price = b.meter.prices.models["sarvam-105b-conversations"]
+    price = b.meter.prices.models[CHAT]
     worst = worst_case_cost(price, b.provider.requests[0])
     assert reply.rupees == b.meter.spent == worst + call_cost_of_one(b)
 
@@ -170,13 +188,14 @@ def test_a_cut_off_answer_gets_one_more_try_with_more_room(bench):
     reply = b.ask()
     assert reply.value.word == "theek"
     assert [request.max_tokens for request in b.provider.requests] == [900, 1800]
+    assert reply.tries == 2
     assert [line["result"] for line in b.lines] == ["cut_off", "ok"]
     assert reply.rupees == 2 * call_cost_of_one(b)
 
 
 def test_more_room_never_passes_the_plan_limit(bench):
     b = bench(lambda request: fake_reply("{", finish_reason="length"))
-    asyncio.run(b.client.ask("synthesis", HELLO, Answer))
+    b.ask("synthesis")
     assert [request.max_tokens for request in b.provider.requests] == [4096, 4096]
 
 
@@ -209,11 +228,19 @@ def test_nothing_is_sent_once_the_cap_is_near(bench):
 
 
 def test_many_calls_at_once_stay_under_the_cap(bench):
-    big = some_usage(fresh=500, output=900)
-    b = bench(lambda request: fake_reply(GOOD, usage=big), cap="0.5")
+    most_held = 0
+
+    def answer(request):
+        nonlocal most_held
+        most_held = max(most_held, b.meter.held)
+        return fake_reply(GOOD, usage=some_usage(fresh=500, output=900))
+
+    b = bench(answer, cap="0.5")
+    b.provider.turns = 100
     results = b.ask_many(60)
-    stopped = [result for result in results if isinstance(result, BudgetExceeded)]
-    assert 0 < len(stopped) < 60
+    one = worst_case_cost(b.meter.prices.models[CHAT], b.provider.requests[0])
+    assert most_held > 5 * one, "the calls did not overlap, so this proves nothing"
+    assert sum(isinstance(result, BudgetExceeded) for result in results) == 60 - b.sent > 0
     assert 0 < b.meter.spent_with_gst <= Decimal("0.5")
     assert b.meter.held == 0
 

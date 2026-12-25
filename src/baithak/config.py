@@ -121,9 +121,12 @@ def load_key(name: str, root: Path | None = None) -> SecretStr:
     values = dotenv_values(path, interpolate=False) if path.is_file() else {}
     key = (values.get(name) or "").strip()
     if not key:
-        raise MissingKey(
-            f"{name} is not set in {path}. Copy .env.example to .env and add your key there."
+        advice = (
+            f"Open that file and add your key after {name}=."
+            if path.is_file()
+            else "Copy .env.example to .env and add your key there."
         )
+        raise MissingKey(f"{name} is not set in {path}. {advice}")
     if "${" in key:
         raise MissingKey(
             f"{name} in {path} points to a shell variable. Put the key itself in the file."

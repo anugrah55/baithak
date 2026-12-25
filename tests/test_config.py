@@ -1,10 +1,13 @@
 import socket
 from decimal import Decimal
+from pathlib import Path
 
 import pytest
 
+from baithak.check import STEPS
 from baithak.config import load_config, load_key
 from baithak.errors import ConfigError, MissingKey
+from tests.helpers import CHAT
 
 
 def edit(path, old, new):
@@ -13,14 +16,14 @@ def edit(path, old, new):
     path.write_text(text.replace(old, new))
 
 
-def test_the_shipped_settings_load(settings):
-    assert settings.models.base_url.endswith("/v2")
-    assert settings.models.limits.requests_per_minute == 50
-    assert settings.models.jobs["reaction"].model == "sarvam-105b-conversations"
+def test_the_real_settings_are_complete():
+    """Loading them checks prices, dates and limits. No values here, since those may change."""
+    real = load_config(Path(__file__).resolve().parents[1])
+    assert {step.job for step in STEPS} <= set(real.models.jobs)
 
 
 def test_prices_are_exact_decimals(settings):
-    price = settings.prices.models["sarvam-105b"]
+    price = settings.prices.models[CHAT]
     assert (price.input, price.cached_input, price.output) == (
         Decimal("10"),
         Decimal("0.25"),
@@ -35,7 +38,7 @@ def test_prices_are_exact_decimals(settings):
         ("models.yaml", "max_tokens: 4096", "max_tokens: 9000", "more than the plan's 4096"),
         (
             "models.yaml",
-            "model: sarvam-105b-conversations",
+            "model: test-chat",
             "model: unknown",
             "prices.yaml has no such model",
         ),

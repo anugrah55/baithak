@@ -1,0 +1,14 @@
+# Settings for the tests only. They stay the same when the real ones in config/ change.
+provider: sarvam
+base_url: https://api.example.test/v2
+
+limits:
+  requests_per_minute: 600000     # pacing has its own tests, so nothing else has to wait
+  max_output_tokens: 4096
+  timeout_seconds: 5
+  max_attempts: 5
+
+jobs:
+  reaction: {model: test-chat, reasoning: not_supported, temperature: 0.6, max_tokens: 900}
+  reaction_backup: {model: test-thinker, reasoning: disabled, temperature: 0.6, max_tokens: 900}
+  synthesis: {model: test-thinker, reasoning: low, temperature: 0.3, max_tokens: 4096}

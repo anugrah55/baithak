@@ -32,6 +32,8 @@ class Reply(BaseModel, Generic[T]):
     usage: Usage | None
     rupees: Decimal
     from_cache: bool = False
+    tries: int = 1
+    has_reasoning_text: bool = False
 
 
 def read_reply(raw: ProviderReply, reply_type: type[T]) -> tuple[T | None, Problem | None]:
@@ -99,13 +101,23 @@ class LLMClient:
 
         raw, spent = await self._send(request, reply_type)
         value, problem = read_reply(raw, reply_type)
+        tries = 1
         if problem is not None:
+            tries = 2
             raw, more = await self._send(self._second_try(request, problem), reply_type)
             spent += more
             value, problem = read_reply(raw, reply_type)
         if problem is None and self.cache:
             self.cache.put(request, raw)
-        return Reply(value=value, problem=problem, text=raw.text, usage=raw.usage, rupees=spent)
+        return Reply(
+            value=value,
+            problem=problem,
+            text=raw.text,
+            usage=raw.usage,
+            rupees=spent,
+            tries=tries,
+            has_reasoning_text=raw.has_reasoning_text,
+        )
 
     def build(
         self,
@@ -208,6 +220,7 @@ class LLMClient:
         }
         if raw is not None:
             entry["tokens"] = raw.usage.model_dump() if raw.usage else None
+            entry["has_reasoning_text"] = raw.has_reasoning_text
             entry["finish_reason"] = raw.finish_reason
             entry["request_id"] = raw.request_id
             entry["reply"] = raw.text

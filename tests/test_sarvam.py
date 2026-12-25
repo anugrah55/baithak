@@ -14,7 +14,7 @@ from baithak.llm.sarvam import SarvamProvider, fetch_prices, price_changes, requ
 from baithak.llm.store import CallLog
 from baithak.llm.throttle import Throttle
 from baithak.llm.types import Message, Usage
-from tests.helpers import Answer, FakeTime, a_request
+from tests.helpers import CHAT, Answer, FakeTime, a_request
 
 KEY = "key-that-must-never-show"
 
@@ -204,7 +204,7 @@ def test_the_key_never_reaches_an_error_or_the_log(settings, tmp_path):
 def live_list(**changes):
     pricing = {"input": 10.0, "cached_input": 0.25, "output": 25.0, **changes}
     by_the_page = {"id": "some-other-api", "pricing": {"per_page": 0.5}}
-    return {"data": [{"id": "sarvam-105b", "pricing": pricing}, by_the_page, {"id": "unpriced"}]}
+    return {"data": [{"id": CHAT, "pricing": pricing}, by_the_page, {"id": "unpriced"}]}
 
 
 def fetch(handler):
@@ -219,7 +219,7 @@ def test_the_live_price_list_is_read_without_a_key(settings):
         return httpx.Response(200, json=live_list())
 
     live = fetch(handler)
-    assert list(live) == ["sarvam-105b"]
+    assert list(live) == [CHAT]
     assert price_changes(settings.prices, live) == []
     assert str(seen[0].url) == "https://api.sarvam.ai/v2/models"
     assert "api-subscription-key" not in seen[0].headers
@@ -228,7 +228,7 @@ def test_the_live_price_list_is_read_without_a_key(settings):
 def test_a_changed_price_is_spelled_out(settings):
     live = fetch(lambda request: httpx.Response(200, json=live_list(output=40.0)))
     [change] = price_changes(settings.prices, live)
-    assert "sarvam-105b output" in change
+    assert f"{CHAT} output" in change
     assert "₹25 in the file" in change
     assert "₹40" in change
 
