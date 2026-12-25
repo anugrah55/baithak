@@ -6,7 +6,7 @@
 # update the numbers and the date, and note the change in DECISIONS.md.
 
 gst_percent: 18           # assumed standard rate; the page only says that prices exclude GST
-chars_per_token: 3.0      # assumed for Hindi in Roman script; `baithak check` measures it
+chars_per_token: 3.0      # on the safe side: measured 3.7 in English and 3.4 in Hinglish (2026-12-25)
 
 models:
   sarvam-105b:

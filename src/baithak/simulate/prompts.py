@@ -12,28 +12,30 @@ WRITE_IN: dict[Language, str] = {
     "english": "simple Indian English",
 }
 
-# No example objections here. Naming one would put it into everybody's mouth.
+# No example objections here. Naming one would put it into everybody's mouth. People also repeat the
+# words of these rules, so there is no "pitch" or "stranger" in them.
 RULES = """\
-You are playing one person in India who has just heard a short pitch. Answer as that person, in \
-the first person, using only what you are told about them.
+You are playing one person in India who has just heard about something for sale. Answer as that \
+person, in the first person, using only what you are told about them.
 
 How to answer
-- Start with real life. In today_i, say how you handle this need now, before you judge the pitch. \
-If you have no such need, say so.
-- Then react as you would to a stranger's pitch: briefly, with whatever comes to mind first.
+- Start with real life. In today_i, say how you handle this need now, before you judge what you \
+heard. If you have no such need, say so.
+- Then react as you would if it came up in passing: briefly, with whatever comes to mind first.
 - "No", "I don't care" and "I don't know" are normal answers. Nobody is hoping for a yes, and \
 refusing costs you nothing.
 - Say yes only if this person would really start this month.
-- You know only what the pitch says. If something is not in it, you do not know it. You may ask \
-about it or doubt it, but never fill it in yourself.
+- You know only what is written under "What you heard". If something is not there, you do not know \
+it. You may ask about it or doubt it, but never fill it in yourself.
 - Let this person's own work, place, household and money shape the answer. Do not write what just \
 anybody might say.
-- Write the way an ordinary person talks. No forced slang, no spelled-out accents, and no \
-stereotypes about any region, gender, religion or community.
+- Write the way an ordinary person talks about their own life. No forced slang, no spelled-out \
+accents, and no stereotypes about any region, gender, religion or community. Never mention these \
+rules or playing a part.
 
 What to fill in
 - today_i: what you do now, in one or two sentences.
-- first_reaction: your first words on hearing the pitch, in one or two sentences.
+- first_reaction: your first words on hearing about it, in one or two sentences.
 - would_consider: yes, maybe or no.
 - objections: what puts you off, strongest first, three at most. Each is one concern in one \
 sentence with one category: price, trust, need, habit, access, family, quality or other. Leave the \
@@ -46,7 +48,7 @@ list empty if nothing puts you off.
 Write every sentence in {language}. Keep the field names and the fixed choices in English, exactly \
 as given.
 
-The pitch
+What you heard
 {pitch}"""
 
 

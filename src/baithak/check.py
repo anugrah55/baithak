@@ -29,10 +29,6 @@ SHOP = "An adult who lives in Indore and works in a shop. Nothing else is known.
 STOP_AT_ONCE = {402, 403, None}  # out of credit, bad key, cannot reach Sarvam
 
 
-class NeutralPitch(Strict):
-    pitch: str
-
-
 class Step(Strict):
     label: str
     job: str
@@ -59,39 +55,36 @@ class Result(BaseModel):
         return self.usage is None and not self.text
 
 
+OFFICE_WORKER = reaction_messages(PITCH, OFFICE, "hinglish")
+
 STEPS = (
     Step(
         label="Reaction",
         job="reaction",
-        messages=reaction_messages(PITCH, OFFICE, "hinglish"),
+        messages=OFFICE_WORKER,
         reply_type=Reaction,
-        likely_output_tokens=350,
+        likely_output_tokens=400,
     ),
     Step(
         label="Reaction, same start",
         job="reaction",
         messages=reaction_messages(PITCH, SHOP, "hinglish"),
         reply_type=Reaction,
-        likely_output_tokens=350,
+        likely_output_tokens=400,
     ),
     Step(
         label="Backup, reasoning off",
         job="reaction_backup",
-        messages=reaction_messages(PITCH, OFFICE, "hinglish"),
+        messages=OFFICE_WORKER,
         reply_type=Reaction,
-        likely_output_tokens=350,
+        likely_output_tokens=400,
     ),
+    # The same prompt again, so any difference in reasoning comes from the setting.
     Step(
-        label="Rewrite, low reasoning",
+        label="Same, low reasoning",
         job="synthesis",
-        messages=(
-            Message(
-                role="user",
-                content="Rewrite this product description in plain, neutral words. Keep every fact "
-                f"and number. Add nothing and praise nothing.\n\n{PITCH}",
-            ),
-        ),
-        reply_type=NeutralPitch,
+        messages=OFFICE_WORKER,
+        reply_type=Reaction,
         likely_output_tokens=800,
     ),
 )
@@ -139,10 +132,10 @@ async def run_steps(client: LLMClient, steps: Sequence[Step] = STEPS) -> list[Re
 
 def findings(settings: Config, results: Sequence[Result]) -> list[str]:
     """What the four calls showed, in plain sentences."""
-    reaction, same_start, backup, _ = results
+    reaction, same_start, reasoning_off, reasoning_on = results
     return [
-        _structured_output(reaction, backup),
-        _reasoning(backup),
+        _structured_output(reaction, reasoning_off),
+        _reasoning(reasoning_off, reasoning_on),
         _caching(same_start),
         _text_length(settings, reaction),
     ]
@@ -161,19 +154,25 @@ def _structured_output(reaction: Result, backup: Result) -> str:
     return f"Structured output FAILED on {reaction.model}: {reaction.outcome} {advice}"
 
 
-def _reasoning(backup: Result) -> str:
-    if backup.no_answer:
-        return f"Reasoning off on {backup.model}: not tested, because that call failed."
-    count = backup.usage.reasoning_tokens if backup.usage else None
-    if count or backup.has_reasoning_text:
-        seen = f"it used {count:,} reasoning tokens" if count else "reasoning text came back"
-        return f"Reasoning is NOT off on {backup.model}: {seen}."
-    if count is None:
-        return (
-            f"Reasoning looks off on {backup.model}: no reasoning text came back. "
-            f"Sarvam gave no token count to confirm it."
-        )
-    return f"Reasoning is off on {backup.model}: 0 reasoning tokens."
+def _reasoning(off: Result, on: Result) -> str:
+    """Zero reasoning proves nothing unless the same prompt does reason with the setting on."""
+    if off.no_answer:
+        return f"Reasoning off on {off.model}: not tested, because that call failed."
+    if used := _reasoning_used(off):
+        return f"Reasoning is NOT off on {off.model}: the reply came with {used}."
+    if compared := _reasoning_used(on):
+        return f"Reasoning turns off on {off.model}: none with it off, {compared} with it on."
+    return (
+        f"No reasoning was used on {off.model}, but none was seen with it switched on either. "
+        f"So this does not show that the off setting works."
+    )
+
+
+def _reasoning_used(result: Result) -> str | None:
+    count = result.usage.reasoning_tokens if result.usage else None
+    if count:
+        return f"{count:,} reasoning tokens"
+    return "some reasoning text" if result.has_reasoning_text else None
 
 
 def _caching(second: Result) -> str:

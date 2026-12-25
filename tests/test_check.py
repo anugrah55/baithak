@@ -64,11 +64,12 @@ def test_an_empty_env_file_is_explained_too(project):
 
 def test_a_good_check_reports_every_finding(run, project):
     cached = some_usage(fresh=100, cached=800, output=200, reasoning=0)
-    result, fake = run(script=answers(reaction=cached))
+    thinking = some_usage(fresh=900, output=600, reasoning=350)
+    result, fake = run(script=answers(reaction=cached, synthesis=thinking))
     assert result.exit_code == 0, result.output
     assert len(fake.requests) == 4
     assert f"Structured output works on {CHAT}" in result.output
-    assert "0 reasoning tokens" in result.output
+    assert "none with it off, 350 reasoning tokens with it on" in result.output
     assert "800 of 900 input tokens came from the cache" in result.output
     assert "Characters per token" in result.output
     assert 'Sample reply [simulated]: "FAKE"' in result.output
@@ -88,11 +89,22 @@ def test_a_model_without_structured_output_is_reported_and_the_rest_still_runs(r
 
 
 @pytest.mark.parametrize(
-    ("reasoning", "words"), [(350, "NOT off"), (None, "looks off"), (0, "is off")]
+    ("off", "on", "words"),
+    [
+        (350, 350, "Reasoning is NOT off"),
+        (0, 350, "Reasoning turns off"),
+        (None, 350, "Reasoning turns off"),
+        (0, 0, "does not show that the off setting works"),
+        (None, None, "does not show that the off setting works"),
+    ],
 )
-def test_reasoning_that_stays_on_is_noticed(run, reasoning, words):
-    result, _ = run(script=answers(reaction_backup=some_usage(reasoning=reasoning)))
+def test_the_reasoning_setting_is_judged_against_a_call_with_it_on(run, off, on, words):
+    script = answers(reaction_backup=some_usage(reasoning=off), synthesis=some_usage(reasoning=on))
+    result, fake = run(script=script)
     assert words in result.output
+    with_it_off, with_it_on = fake.requests[2:]
+    assert with_it_off.messages == with_it_on.messages
+    assert (with_it_off.reasoning, with_it_on.reasoning) == ("disabled", "low")
 
 
 def test_reasoning_text_without_a_count_is_noticed_too(run):
@@ -104,7 +116,7 @@ def test_reasoning_text_without_a_count_is_noticed_too(run):
 
     result, _ = run(script=script)
     assert "NOT off" in result.output
-    assert "reasoning text came back" in result.output
+    assert "some reasoning text" in result.output
 
 
 def test_a_failed_call_is_not_mistaken_for_a_finding(run):
@@ -176,6 +188,12 @@ def test_the_person_comes_after_the_shared_part(language):
     assert "PITCH" in first[0].content
     assert WRITE_IN[language] in first[0].content
     assert "PERSON ONE" in first[1].content
+
+
+def test_the_rules_have_no_words_a_customer_would_not_say():
+    """The first real replies repeated "stranger ka pitch" from the rules."""
+    text = reaction_messages("ITEM", "PERSON", "hinglish")[0].content.lower()
+    assert not [word for word in ("pitch", "stranger", "persona", "simulat") if word in text]
 
 
 def test_the_rules_say_that_refusing_is_normal():
