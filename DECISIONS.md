@@ -102,6 +102,13 @@ The test grouped the 18 simulated objections from the check runs on `sarvam-105b
 - **Some groups need schooling.** The dataset picks jobs without looking at education, so it has teachers who never went to school. Teaching, office and health jobs keep only people with enough education.
 - **Titles that hint at religion or caste are never shown to a model.** Only the name of the group is.
 
+### Money layer
+
+- **Official part:** `config/spending_official.yaml` holds monthly spending per person from MOSPI's [Household Consumption Expenditure Survey 2023-24](https://mospi.gov.in/sites/default/files/publication_reports/Final_Report_HCES_2023-24L.pdf), by state, spending group (Statements 2R and 2U) and how the household earns (7R and 7U). We copied every row by script. In each one, the weighted average of the groups matches the report's own average within 1.2%.
+- **One official figure was measured, not copied.** Spending falls sharply as households grow, which matters for people living alone, but the report shows it only as a chart (Figure 3). We measured the points, to the nearest ₹50.
+- **Assumed part:** everything in `config/spending_assumptions.yaml`. That covers how the official figures are combined, household size, price sensitivity, usual payment and who decides. Nothing depends on gender, religion, caste or community, and a test for that is not possible, so reviewers must check it.
+- **Not adjusted for inflation:** the survey ran from August 2023 to July 2024, so amounts are a little low for today.
+
 ### Cleaning the persona texts
 
 The brief says never to use religion or caste, even where the free text mentions them. Many of the texts do, and a full name often gives both away.

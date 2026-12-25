@@ -1,0 +1,59 @@
+# The money layer. The people dataset has no income or spending, so Baithak adds some.
+#
+# EVERYTHING IN THIS FILE IS AN ASSUMPTION, made up by us to give simulated people different money
+# situations. It is not data. Edit it freely. Only config/spending_official.yaml has official figures.
+#
+# Numbers next to choices are weights: {a: 3, b: 1} picks a three times as often as b.
+# There are no differences by gender, religion, caste or community, and there must never be any.
+
+# How each kind of job earns its living, to pick a column in the official table by household type.
+# "average" uses the figure for everybody, because we do not know who else earns in the household.
+earns_by_job:
+  not_working: average
+  office: regular_wage
+  teaching: regular_wage
+  health: regular_wage
+  shop_staff: regular_wage
+  services: regular_wage
+  transport: regular_wage
+  trader: self_employed
+  arts: self_employed
+  trades: self_employed
+  labour: casual_labour
+  farming: farm_self_employed
+
+# Graduates get the better of two draws from the official spending groups, and people who never finished
+# primary school get the lower of two. Everyone else gets one draw.
+better_of_two:
+  - Graduate & above
+  - Technical diploma or certificate not equal to degree
+  - Non-technical diploma or certificate not equal to degree
+lower_of_two:
+  - Illiterate
+  - Literate without education level
+  - Below Primary
+
+# People in the household. Someone who lives away from family counts as one.
+household_size: {2: 10, 3: 20, 4: 30, 5: 20, 6: 12, 7: 8}
+
+# How much people watch prices, by where they stand among the official spending groups.
+price_sensitivity:
+  lowest_40_percent: {high: 70, medium: 25, low: 5}
+  middle_40_percent: {high: 30, medium: 50, low: 20}
+  highest_20_percent: {high: 10, medium: 40, low: 50}
+
+usual_payment:
+  urban:
+    under_35: {upi: 80, cash: 12, cash_on_delivery: 5, udhaar: 3}
+    35_to_59: {upi: 55, cash: 33, cash_on_delivery: 5, udhaar: 7}
+    60_and_over: {upi: 20, cash: 68, cash_on_delivery: 5, udhaar: 7}
+  rural:
+    under_35: {upi: 55, cash: 33, cash_on_delivery: 4, udhaar: 8}
+    35_to_59: {upi: 30, cash: 52, cash_on_delivery: 3, udhaar: 15}
+    60_and_over: {upi: 8, cash: 75, cash_on_delivery: 2, udhaar: 15}
+
+who_decides:
+  lives_without_family: {alone: 85, asks_family_first: 15}
+  never_married: {alone: 40, asks_family_first: 60}
+  currently_married: {alone: 20, with_spouse: 50, elders: 15, whole_family: 15}
+  other: {alone: 60, whole_family: 40}
