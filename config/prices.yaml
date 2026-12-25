@@ -1,5 +1,6 @@
 # Rupees per 1 million tokens, before GST.
 # Source: https://docs.sarvam.ai/api/getting-started/pricing.md (checked 2026-12-25)
+# `baithak check` also compares these numbers with Sarvam's live list before it spends anything.
 #
 # Paid calls stop after valid_until. When that happens, open the page above,
 # update the numbers and the date, and note the change in DECISIONS.md.

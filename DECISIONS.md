@@ -11,11 +11,11 @@ The owner approved the plan for M0 and M1, a private GitHub repo, and a persona 
 | Brief | Docs | Choice |
 |---|---|---|
 | `POST /v1/chat/completions` | [v1 is legacy](https://docs.sarvam.ai/api/token-factory/chat-completions.md), v2 is for new work | Use `/v2` |
-| Turn reasoning off on `sarvam-105b` | Reasoning is on by default and goes off only when the request sends `"reasoning_effort": null` | Send the `null`; leaving the field out would switch reasoning back on |
+| Turn reasoning off on `sarvam-105b` | It is on unless the request turns it off. The guide says to send `null`, but in its section on v1. For v2, the live [model list](https://api.sarvam.ai/v2/models) says `"none"` | Send `"none"`. `baithak check` confirms it by counting reasoning tokens |
 | `max_tokens` defaults to 2,048 | For v2, the API reference says 2,048 and the guide says no limit | Always send it |
 | Back off on 429 and 503 | [Also retry 500 and 502](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting.md), but not a 429 marked `seat_budget_exhausted_error` | Follow the docs; never retry 402 |
 | `seed` is best-effort | [No measurable effect](https://docs.sarvam.ai/api/token-factory/how-to/get-repeatable-results.md) in Sarvam's own tests | Do not send it; the disk cache makes re-runs repeatable |
-| Recheck prices in 2027 | [Introductory prices](https://docs.sarvam.ai/api/getting-started/pricing.md) run to the end of 2026 | `prices.yaml` has a `valid_until` date, and paid calls stop after it |
+| Recheck prices in 2027 | [Introductory prices](https://docs.sarvam.ai/api/getting-started/pricing.md) run to the end of 2026 | `prices.yaml` has a `valid_until` date, and paid calls stop after it. `baithak check` also stops if the live list shows other prices |
 
 Sarvam also [keeps API data indefinitely](https://docs.sarvam.ai/api/platform/data-retention.md) until the workspace owner sets a period, and a change does not cover data already stored. Model APIs must be set to "No retention" before any text drawn from real interviews is sent.
 
@@ -41,3 +41,29 @@ The plan asked five questions. The owner approved the plan without answering the
 5. Whether a second provider will act as judge: **not answered yet**.
 
 ## M0: the base
+
+### Money
+
+- **The cap includes GST** at an assumed 18%, because that is what leaves the account. The log records rupees before GST, to match Sarvam's price list.
+- **Each call sets aside the most it could cost before it is sent.** If that does not fit under the cap, the call is refused. This holds even with many calls in flight. The price is that a run with a tight cap can stop a little early.
+- **When the real cost is unknown, the highest possible cost is counted.** This covers timeouts, interrupted calls and replies without token counts.
+
+### Calls
+
+- **Plain `httpx`, not Sarvam's SDK.** We use one endpoint and need exact control over retries, timeouts and what is sent.
+- **Calls start 1.2 seconds apart**, which is 50 a minute. When the service says it is busy, every waiting call holds back, because the limit covers the whole account.
+- **An unusable answer gets one more try.** A cut-off answer gets twice the room, up to the plan's 4,096 tokens. After that the client reports the problem and the run goes on.
+- **Saved replies are also keyed by a call number**, which the brief does not mention. Baseline B sends 60 identical prompts, and without the number they would collapse into one saved answer. Bad answers are never saved.
+- **`baithak check` never uses saved replies**, since old answers would prove nothing.
+
+### Keys
+
+- The key is read only from `.env` in the project folder. A value such as `${SARVAM_API_KEY}` is refused, because it would pull the key from the shell.
+- The key is removed from any error text before it is shown or logged.
+
+### Still to be confirmed by the first real call
+
+- Whether structured output works on `sarvam-105b-conversations`. The docs do not say. If it does not, reactions move to the `reaction_backup` settings.
+- Whether `"none"` really brings reasoning tokens to zero on `sarvam-105b`.
+- Whether the second call with the same opening is charged at the cached price.
+- How many characters make one token in Hinglish. Estimates assume 3.
