@@ -22,7 +22,8 @@ jobs:
     reasoning: disabled
     temperature: 0.6
     max_tokens: 900
-  synthesis:                            # neutral pitch, grouping and report writing
+  synthesis:                            # neutral pitch, grouping and report writing; not settled,
+                                        # because low reasoning with a schema gave a blank form once
     model: sarvam-105b
     reasoning: low
     temperature: 0.3

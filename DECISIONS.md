@@ -11,7 +11,7 @@ The owner approved the plan for M0 and M1, a private GitHub repo, and a persona 
 | Brief | Docs | Choice |
 |---|---|---|
 | `POST /v1/chat/completions` | [v1 is legacy](https://docs.sarvam.ai/api/token-factory/chat-completions.md), v2 is for new work | Use `/v2` |
-| Turn reasoning off on `sarvam-105b` | It is on unless the request turns it off. Sarvam's own v2 sources disagree on how: the [model page](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b.md) says `None`, the live [model list](https://api.sarvam.ai/v2/models) says `"none"` | Send `"none"`, because the list comes from the API itself. Unconfirmed until `baithak check` runs |
+| Turn reasoning off on `sarvam-105b` | It is on unless the request turns it off. Sarvam's own v2 sources disagree on how: the [model page](https://docs.sarvam.ai/api/token-factory/models/sarvam-105b.md) says `None`, the live [model list](https://api.sarvam.ai/v2/models) says `"none"` | Send `"none"`, because the list comes from the API itself. The first real calls suggest that it works (see the end of M0) |
 | `max_tokens` defaults to 2,048 | For v2, the API reference says 2,048 and the guide says no limit | Always send it |
 | Back off on 429 and 503 | [Also retry 500 and 502](https://docs.sarvam.ai/api/getting-started/errors-troubleshooting.md), but not a 429 marked `seat_budget_exhausted_error` | Follow the docs; never retry 402 |
 | `seed` is best-effort | [No measurable effect](https://docs.sarvam.ai/api/token-factory/how-to/get-repeatable-results.md) in Sarvam's own tests | Do not send it; the disk cache makes re-runs repeatable |
@@ -68,13 +68,13 @@ The plan asked five questions. The owner approved the plan without answering the
 
 ### What the first real calls showed (25 December 2026)
 
-Two runs of `baithak check` made nine calls and cost ₹0.13 with GST. That is enough to prove the client works, but too few to trust any rate below.
+Two runs of `baithak check` made nine calls and cost ₹0.13 with GST, worked out from the token counts Sarvam returned. That is enough to show the client works, but too few to trust any rate below.
 
-- **Reactions on `sarvam-105b-conversations`:** four of five replies were good. In the fifth, the model tried to stop before the last field, was not allowed to, and wrote blank lines up to the token limit. The second try worked.
-- **`sarvam-105b` with reasoning off:** two of two were good, with no reasoning tokens. So the backup works.
-- **`sarvam-105b` with low reasoning:** neither call did any reasoning. One copied a short text correctly, and the other returned a blank form. This is the setting planned for grouping and the report, so it has to be tested or changed before M1 relies on it.
-- **What `"none"` does is still unproven,** because reasoning did not show up with it switched on either.
+- **Reactions on `sarvam-105b-conversations`:** four of five replies were good. The fifth stopped one field short and wrote blank lines up to the token limit. Our guess is that the model wanted to end there while the schema still required the last field. The second try worked.
+- **`sarvam-105b` with reasoning off:** two of two were good, with no reasoning tokens, so the backup works. `"none"` most likely does its job. The same prompt counted 607 input tokens with it, exactly as on the model that never reasons, and 603 with `low`.
+- **`sarvam-105b` with low reasoning:** neither call did any reasoning. One copied a short text correctly, and the other returned a blank form. Our guess is that the schema forces JSON from the first token, which leaves no room to think. Sarvam's guide describes a similar clash on `qwen38-27b`.
+- **First step of M1:** `synthesis` still uses low reasoning with a schema, the pairing that returned the blank form. Try low reasoning without a schema and check the JSON ourselves. If that fails, use reasoning off with a schema, which worked both times.
 - **Input caching works:** in the second call with the same opening, 544 to 576 of about 600 input tokens were charged at the cached price.
 - **Size and speed:** a good reaction used 309 to 414 output tokens, took about a second and cost ₹0.008 to ₹0.016 before GST. One token covered about 3.7 characters of the English prompt and 3.3 of a Hinglish reply.
-- **Sameness is a risk.** Two different people, each described in one line, gave much the same objections and even the same ₹1,500 counter-offer. M1 has to show that richer people answer differently.
-- **People repeat the prompt.** The first replies said "stranger ka pitch", straight from the rules, so those words are gone.
+- **Sameness is a risk.** Two different simulated people, each described in one line, gave much the same objections and even the same ₹1,500 counter-offer. All six complete reactions listed exactly three objections, all six included price, and five said no. "Three at most" may be working as a quota, which would flatten the theme counts in M1.
+- **Simulated people repeat the prompt.** One said "ek stranger ka pitch" [simulated], straight from the rules, so words like that are gone from them.
