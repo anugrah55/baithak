@@ -1,0 +1,42 @@
+"""Problems we can explain in plain words. The command line prints them without a traceback."""
+
+
+class BaithakError(Exception):
+    """Base class for every expected problem."""
+
+
+class ConfigError(BaithakError):
+    """A settings file is missing or wrong."""
+
+
+class MissingKey(BaithakError):
+    """The API key is not in the project's .env file."""
+
+
+class PricesOutOfDate(BaithakError):
+    """The price file has expired, so no cost can be trusted."""
+
+
+class BudgetExceeded(BaithakError):
+    """The next call could take the run past its spending cap."""
+
+
+class ProviderError(BaithakError):
+    """The model service refused a call, failed, or could not be reached."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        status: int | None = None,
+        code: str | None = None,
+        retryable: bool = False,
+        retry_after: float | None = None,
+        maybe_billed: bool = False,
+    ) -> None:
+        super().__init__(message)
+        self.status = status
+        self.code = code
+        self.retryable = retryable
+        self.retry_after = retry_after
+        self.maybe_billed = maybe_billed

@@ -1,0 +1,29 @@
+# Which model does which job, and how fast we may call it.
+# Checked against https://docs.sarvam.ai on 2026-12-25.
+
+provider: sarvam
+base_url: https://api.sarvam.ai/v2      # /v1 is legacy
+
+limits:
+  requests_per_minute: 50               # pay-as-you-go allows 60, shared by both models
+  max_output_tokens: 4096               # most the lowest plan allows; reasoning counts toward it
+  timeout_seconds: 120
+  max_attempts: 5                       # tries per call when the service is busy
+
+# reasoning is one of: not_supported, disabled, low, medium, high
+jobs:
+  reaction:                             # one simulated person answers the pitch
+    model: sarvam-105b-conversations
+    reasoning: not_supported
+    temperature: 0.6
+    max_tokens: 900
+  reaction_backup:                      # used if structured output fails on the model above
+    model: sarvam-105b
+    reasoning: disabled
+    temperature: 0.6
+    max_tokens: 900
+  synthesis:                            # neutral pitch, grouping and report writing
+    model: sarvam-105b
+    reasoning: low
+    temperature: 0.3
+    max_tokens: 4096

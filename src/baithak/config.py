@@ -1,0 +1,131 @@
+"""Loads settings from config/ and the API key from the project's .env file."""
+
+from datetime import date
+from decimal import Decimal
+from pathlib import Path
+from typing import Any, Literal, TypeVar
+
+import yaml
+from dotenv import dotenv_values
+from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, model_validator
+
+from baithak.errors import ConfigError, MissingKey
+
+ROOT = Path(__file__).resolve().parents[2]
+
+Reasoning = Literal["not_supported", "disabled", "low", "medium", "high"]
+
+
+class Strict(BaseModel):
+    """Unknown fields are errors, so a typo in a settings file cannot go unnoticed."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+
+class Job(Strict):
+    model: str
+    reasoning: Reasoning
+    temperature: float = Field(ge=0, le=2)
+    max_tokens: int = Field(gt=0)
+
+
+class Limits(Strict):
+    requests_per_minute: int = Field(gt=0)
+    max_output_tokens: int = Field(gt=0)
+    timeout_seconds: float = Field(gt=0)
+    max_attempts: int = Field(gt=0)
+
+
+class Models(Strict):
+    provider: Literal["sarvam"]
+    base_url: str
+    limits: Limits
+    jobs: dict[str, Job]
+
+    @model_validator(mode="after")
+    def _within_the_plan(self) -> "Models":
+        for name, job in self.jobs.items():
+            if job.max_tokens > self.limits.max_output_tokens:
+                raise ValueError(
+                    f"job {name!r} asks for {job.max_tokens} tokens, "
+                    f"more than the plan's {self.limits.max_output_tokens}"
+                )
+        return self
+
+
+class ModelPrice(Strict):
+    """Rupees per 1 million tokens, before GST."""
+
+    input: Decimal = Field(ge=0)
+    cached_input: Decimal = Field(ge=0)
+    output: Decimal = Field(ge=0)
+    valid_until: date
+
+
+class Prices(Strict):
+    gst_percent: Decimal = Field(ge=0)
+    chars_per_token: float = Field(gt=0)
+    models: dict[str, ModelPrice]
+
+
+class Config(Strict):
+    models: Models
+    prices: Prices
+
+    @model_validator(mode="after")
+    def _every_model_has_a_price(self) -> "Config":
+        for name, job in self.models.jobs.items():
+            if job.model not in self.prices.models:
+                raise ValueError(
+                    f"job {name!r} uses {job.model}, but prices.yaml has no such model"
+                )
+        return self
+
+
+S = TypeVar("S", bound=BaseModel)
+
+
+def _read_yaml(path: Path) -> Any:
+    try:
+        return yaml.safe_load(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ConfigError(f"{path} is missing.") from None
+    except yaml.YAMLError as error:
+        raise ConfigError(f"{path} is not valid YAML: {error}") from None
+
+
+def _build(shape: type[S], data: Any, source: str) -> S:
+    try:
+        return shape.model_validate(data)
+    except ValidationError as error:
+        problems = "; ".join(
+            f"{'.'.join(str(part) for part in e['loc']) or 'file'}: {e['msg']}"
+            for e in error.errors()
+        )
+        raise ConfigError(f"{source} has a problem. {problems}") from None
+
+
+def load_config(root: Path | None = None) -> Config:
+    folder = (root or ROOT) / "config"
+    models = _build(Models, _read_yaml(folder / "models.yaml"), "config/models.yaml")
+    prices = _build(Prices, _read_yaml(folder / "prices.yaml"), "config/prices.yaml")
+    return _build(Config, {"models": models, "prices": prices}, "config/")
+
+
+def load_key(name: str, root: Path | None = None) -> SecretStr:
+    """Read a key from the project's .env file, and from nowhere else.
+
+    interpolate=False matters: by default python-dotenv fills in ${VAR} from the shell.
+    """
+    path = (root or ROOT) / ".env"
+    values = dotenv_values(path, interpolate=False) if path.is_file() else {}
+    key = (values.get(name) or "").strip()
+    if not key:
+        raise MissingKey(
+            f"{name} is not set in {path}. Copy .env.example to .env and add your key there."
+        )
+    if "${" in key:
+        raise MissingKey(
+            f"{name} in {path} points to a shell variable. Put the key itself in the file."
+        )
+    return SecretStr(key)
