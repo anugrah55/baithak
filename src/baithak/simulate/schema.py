@@ -3,18 +3,11 @@
 The order of the fields matters: a person describes today before judging the pitch.
 """
 
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import StringConstraints
-
-from baithak.config import Strict
+from baithak.config import Strict, Written
 
 Category = Literal["price", "trust", "need", "habit", "access", "family", "quality", "other"]
-
-
-# Sarvam sometimes returns a valid form with nothing written in it. Without this, a blank form would
-# count as a person who said no.
-Written = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 
 class Objection(Strict):
@@ -23,6 +16,9 @@ class Objection(Strict):
 
 
 class Reaction(Strict):
+    """The first two answers must have something in them. Sarvam sometimes returns a valid form with
+    nothing written in it, and that would otherwise count as a person who said no."""
+
     today_i: Written
     first_reaction: Written
     would_consider: Literal["yes", "maybe", "no"]

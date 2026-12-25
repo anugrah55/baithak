@@ -22,21 +22,17 @@ CLAUSE_END = re.compile(rf"\s*[,;:.!?\u2014\u2013]\s+|\s+-\s+|\s+(?=(?:{OPENERS}
 EDGES = " ,;:.!?\u2014\u2013-"
 
 # Capitalised words that are safe to keep: they say nothing about who somebody is.
-KNOWN = frozenset(
-    word
-    for line in (
-        "ek ve apne apni yeh unka unki unke hindi angrezi english hinglish bollywood hollywood",
-        "bharat bharatiya india indian tv diy excel cnc python crm pos ai cad ms office whatsapp",
-        "hr gis it qa tally erp gps youtube instagram facebook google canva photoshop autocad sip",
-        "upi sql gst iot led cctv plc sap java ui ux sop sops ict hvac iso haccp stem mbbs jee",
-        "upsc ngo ngos asha ipl cricket kabaddi football chess ludo sudoku rummy carrom netflix",
-        "word microsoft adobe illustrator zoho jira selenium matlab spss arduino railway rail bus",
-        "metro computer engineering mechanical science arts business health manager officer guard",
-        "engineer inspector home fixed deposit fd emi atm b.ed b.tech b.com mba ca iti jugaad",
-        "street food radio club gym yoga",
-    )
-    for word in line.split()
-)
+SAFE_CAPITALS = """
+    ek ve apne apni yeh unka unki unke hindi angrezi english hinglish bollywood hollywood bharat
+    bharatiya india indian tv diy excel cnc python crm pos ai cad ms office whatsapp hr gis it qa
+    tally erp gps youtube instagram facebook google canva photoshop autocad sip upi sql gst iot led
+    cctv plc sap java ui ux sop sops ict hvac iso haccp stem mbbs jee upsc ngo ngos asha ipl cricket
+    kabaddi football chess ludo sudoku rummy carrom netflix word microsoft adobe illustrator zoho
+    jira selenium matlab spss arduino railway rail bus metro computer engineering mechanical science
+    arts business health manager officer guard engineer inspector home fixed deposit fd emi atm b.ed
+    b.tech b.com mba ca iti jugaad street food radio club gym yoga
+"""
+KNOWN = frozenset(SAFE_CAPITALS.split())
 
 
 class BlockedWords(Strict):
@@ -58,8 +54,10 @@ class BlockedWords(Strict):
             raise ValueError(f"write these in lower case: {', '.join(bad)}")
         return words
 
-    def pattern(self) -> re.Pattern[str]:
-        words = [word for name in type(self).model_fields for word in getattr(self, name)]
+    def pattern(self, *groups: str) -> re.Pattern[str]:
+        """Finds any blocked word, or only those of the given groups."""
+        names = groups or tuple(type(self).model_fields)
+        words = [word for name in names for word in getattr(self, name)]
         by_letter: dict[str, list[str]] = {}
         for word in sorted(set(words)):
             end = r"\b" if word.endswith("$") else ""
@@ -87,9 +85,6 @@ class Cleaner:
             return []
         kept = [self._keep_safe_clauses(_without(text, name)) for text in (about, work)]
         return [text for text in kept if len(text) >= 40]
-
-    def mentions_religion_or_caste(self, text: str) -> bool:
-        return bool(self._blocked.search(text))
 
     def _find_name(self, about: str, work: str) -> set[str]:
         """The first group of capitalised words that both texts share and that is not a place."""

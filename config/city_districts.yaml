@@ -1,0 +1,29 @@
+# Cities whose district has another name in the people dataset, which uses names from the 2011 census.
+# A city that shares its name with its district (Indore, Pune, Jaipur...) needs no entry.
+
+Andhra Pradesh: {Vijayawada: Krishna, Vizag: Visakhapatnam, Tirupati: Chittoor, Nellore: Sri Potti Sriramulu Nellore}
+Assam: {Guwahati: Kamrup Metropolitan}
+Gujarat: {Ahmedabad: Ahmadabad, Baroda: Vadodara}
+Haryana: {Gurugram: Gurgaon}
+Jharkhand: {Jamshedpur: Purbi Singhbhum}
+Karnataka:
+  Bengaluru: Bangalore
+  Mysuru: Mysore
+  Mangaluru: Dakshina Kannada
+  Mangalore: Dakshina Kannada
+  Hubli: Dharwad
+  Hubballi: Dharwad
+  Belagavi: Belgaum
+  Kalaburagi: Gulbarga
+  Ballari: Bellary
+  Shivamogga: Shimoga
+  Tumakuru: Tumkur
+Kerala: {Kochi: Ernakulam, Cochin: Ernakulam, Trivandrum: Thiruvananthapuram, Calicut: Kozhikode}
+Maharashtra: {Navi Mumbai: Thane, Bombay: Mumbai}
+Odisha: {Bhubaneswar: Khordha, Rourkela: Sundargarh}
+Punjab: {Mohali: Sahibzada Ajit Singh Nagar}
+Tamil Nadu: {Trichy: Tiruchirappalli, Madras: Chennai}
+Telangana: {Secunderabad: Hyderabad}
+Uttar Pradesh: {Noida: Gautam Buddha Nagar, Greater Noida: Gautam Buddha Nagar, Prayagraj: Allahabad, Kanpur: Kanpur Nagar, Ayodhya: Faizabad}
+Uttarakhand: {Haridwar: Hardwar}
+West Bengal: {Howrah: Haora, Siliguri: Darjiling, Calcutta: Kolkata}

@@ -3,15 +3,26 @@
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
-from typing import Any, Literal, TypeVar
+from typing import Annotated, Any, Literal, TypeVar
 
 import yaml
 from dotenv import dotenv_values
-from pydantic import BaseModel, ConfigDict, Field, SecretStr, ValidationError, model_validator
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    SecretStr,
+    StringConstraints,
+    ValidationError,
+    model_validator,
+)
 
 from baithak.errors import ConfigError, MissingKey
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# Text that has something in it.
+Written = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
 
 Reasoning = Literal["not_supported", "disabled", "low", "medium", "high"]
 
@@ -108,6 +119,10 @@ def _build(shape: type[S], data: Any, source: str) -> S:
 def read_settings(shape: type[S], name: str, root: Path | None = None) -> S:
     """Load one file from config/ and check it against its shape."""
     return _build(shape, _read_yaml((root or ROOT) / "config" / name), f"config/{name}")
+
+
+def read_yaml_file(shape: type[S], path: Path) -> S:
+    return _build(shape, _read_yaml(path), path.name)
 
 
 def load_config(root: Path | None = None) -> Config:

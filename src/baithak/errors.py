@@ -21,6 +21,14 @@ class BudgetExceeded(BaithakError):
     """The next call could take the run past its spending cap."""
 
 
+class VagueCard(BaithakError):
+    """The idea card leaves out something we need, so the founder has to say more."""
+
+
+class PlaceUnknown(BaithakError):
+    """The people dataset does not know the card's city or state."""
+
+
 class PeopleMissing(BaithakError):
     """The simulated people are not on disk, or too few of them fit."""
 
