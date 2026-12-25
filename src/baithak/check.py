@@ -28,6 +28,14 @@ SHOP = "An adult who lives in Indore and works in a shop. Nothing else is known.
 
 STOP_AT_ONCE = {402, 403, None}  # out of credit, bad key, cannot reach Sarvam
 
+PLAIN_WORDS = {
+    "cut_off": "the reply was cut off.",
+    "filtered": "the reply was blocked by a content filter.",
+    "empty": "the reply was empty.",
+    "not_json": "the reply was not valid JSON.",
+    "wrong_shape": "the reply left something out or did not fit the format.",
+}
+
 
 class Step(Strict):
     label: str
@@ -117,7 +125,7 @@ async def run_steps(client: LLMClient, steps: Sequence[Step] = STEPS) -> list[Re
             Result(
                 step=step,
                 model=model,
-                outcome=reply.problem or "ok",
+                outcome=PLAIN_WORDS[reply.problem] if reply.problem else "ok",
                 ok=reply.problem is None,
                 value=reply.value,
                 text=reply.text,
@@ -134,24 +142,28 @@ def findings(settings: Config, results: Sequence[Result]) -> list[str]:
     """What the four calls showed, in plain sentences."""
     reaction, same_start, reasoning_off, reasoning_on = results
     return [
-        _structured_output(reaction, reasoning_off),
+        _structured_output(reaction, reaction.model) + _advice(reaction, reasoning_off),
+        _structured_output(reasoning_on, f"{reasoning_on.model} with low reasoning"),
         _reasoning(reasoning_off, reasoning_on),
         _caching(same_start),
         _text_length(settings, reaction),
     ]
 
 
-def _structured_output(reaction: Result, backup: Result) -> str:
-    if reaction.ok and reaction.tries > 1:
-        return f"Structured output on {reaction.model} is shaky: it needed a second try."
+def _structured_output(result: Result, name: str) -> str:
+    if not result.ok:
+        return f"Structured output FAILED on {name}: {result.outcome}"
+    if result.tries > 1:
+        return f"Structured output on {name} is shaky: it needed a second try."
+    return f"Structured output works on {name}."
+
+
+def _advice(reaction: Result, backup: Result) -> str:
     if reaction.ok:
-        return f"Structured output works on {reaction.model}."
-    advice = (
-        f"It works on {backup.model} with reasoning off, so use the reaction_backup settings."
-        if backup.ok
-        else "The backup failed too."
-    )
-    return f"Structured output FAILED on {reaction.model}: {reaction.outcome} {advice}"
+        return ""
+    if backup.ok:
+        return f" It works on {backup.model}, so use the reaction_backup settings."
+    return " The backup failed too."
 
 
 def _reasoning(off: Result, on: Result) -> str:

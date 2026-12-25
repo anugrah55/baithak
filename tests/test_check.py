@@ -8,7 +8,7 @@ from baithak.errors import ProviderError
 from baithak.llm.fake import FakeProvider, fake_reply, filler
 from baithak.llm.sarvam import LivePrice
 from baithak.simulate.prompts import RULES, WRITE_IN, reaction_messages
-from tests.helpers import CHAT, some_usage
+from tests.helpers import CHAT, THINKER, some_usage
 
 
 @pytest.fixture
@@ -68,7 +68,8 @@ def test_a_good_check_reports_every_finding(run, project):
     result, fake = run(script=answers(reaction=cached, synthesis=thinking))
     assert result.exit_code == 0, result.output
     assert len(fake.requests) == 4
-    assert f"Structured output works on {CHAT}" in result.output
+    assert f"Structured output works on {CHAT}." in result.output
+    assert f"Structured output works on {THINKER} with low reasoning." in result.output
     assert "none with it off, 350 reasoning tokens with it on" in result.output
     assert "800 of 900 input tokens came from the cache" in result.output
     assert "Characters per token" in result.output
@@ -123,6 +124,18 @@ def test_a_failed_call_is_not_mistaken_for_a_finding(run):
     down = ProviderError("Sarvam returned an error (400).", status=400)
     result, _ = run(script=answers(reaction_backup=down))
     assert "not tested, because that call failed" in result.output
+
+
+def test_a_blank_form_from_the_reasoning_model_is_reported(run):
+    def script(request):
+        reply = answers()(request)
+        if request.job != "synthesis":
+            return reply
+        return reply.model_copy(update={"text": reply.text.replace("FAKE", "")})
+
+    result, _ = run(script=script)
+    assert result.exit_code == 0
+    assert f"FAILED on {THINKER} with low reasoning: the reply left something out" in result.output
 
 
 def test_an_answer_that_needed_a_second_try_is_not_called_ok(run):

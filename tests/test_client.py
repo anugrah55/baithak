@@ -193,6 +193,14 @@ def test_a_cut_off_answer_gets_one_more_try_with_more_room(bench):
     assert reply.rupees == 2 * call_cost_of_one(b)
 
 
+def test_a_stuck_answer_is_tried_again_without_more_room(bench):
+    """Seen on the first day: a nearly finished reply, then blank lines up to the limit."""
+    stuck = fake_reply('{"word": "theek"' + "\n  " * 300, finish_reason="length")
+    b = bench(in_turn(stuck, fake_reply(GOOD)))
+    assert b.ask().value.word == "theek"
+    assert [request.max_tokens for request in b.provider.requests] == [900, 900]
+
+
 def test_more_room_never_passes_the_plan_limit(bench):
     b = bench(lambda request: fake_reply("{", finish_reason="length"))
     b.ask("synthesis")

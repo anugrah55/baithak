@@ -104,7 +104,7 @@ class LLMClient:
         tries = 1
         if problem is not None:
             tries = 2
-            raw, more = await self._send(self._second_try(request, problem), reply_type)
+            raw, more = await self._send(self._second_try(request, raw, problem), reply_type)
             spent += more
             value, problem = read_reply(raw, reply_type)
         if problem is None and self.cache:
@@ -142,8 +142,15 @@ class LLMClient:
             call_no=call_no,
         )
 
-    def _second_try(self, request: CallRequest, problem: Problem) -> CallRequest:
-        if problem != "cut_off":
+    def _second_try(
+        self, request: CallRequest, raw: ProviderReply, problem: Problem
+    ) -> CallRequest:
+        """A cut-off answer gets more room, unless it ended in endless blank lines.
+
+        Those come from a model that is stuck, and more room would only cost more.
+        """
+        stuck = raw.text[-40:].isspace()
+        if problem != "cut_off" or stuck:
             return request
         room = min(request.max_tokens * 2, self.models.limits.max_output_tokens)
         return request.model_copy(update={"max_tokens": room})

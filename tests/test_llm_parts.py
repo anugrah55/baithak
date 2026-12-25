@@ -5,6 +5,7 @@ import json
 
 import pytest
 
+from baithak.llm.client import read_reply
 from baithak.llm.fake import fake_reply, filler
 from baithak.llm.schema import strict_schema
 from baithak.llm.store import CallLog, ReplyCache
@@ -124,6 +125,25 @@ def test_the_schema_is_strict_all_the_way_down():
 def test_a_person_describes_today_before_judging_the_pitch():
     fields = list(strict_schema(Reaction)["properties"])
     assert fields[:3] == ["today_i", "first_reaction", "would_consider"]
+
+
+def test_a_blank_form_is_not_an_answer():
+    """Seen on the first day: a valid reply with "no" ticked and nothing written."""
+    blank = {
+        "today_i": "",
+        "first_reaction": " ",
+        "would_consider": "no",
+        "objections": [],
+        "price_reaction": "cannot_say",
+        "questions_before_buying": [],
+        "who_else_decides": "nobody",
+        "what_would_change_my_mind": "",
+    }
+    assert read_reply(fake_reply(json.dumps(blank)), Reaction) == (None, "wrong_shape")
+    written = {**blank, "today_i": "Canteen.", "first_reaction": "Nahi chahiye."}
+    value, problem = read_reply(fake_reply(json.dumps(written)), Reaction)
+    assert problem is None
+    assert value.objections == []
 
 
 def test_filler_fits_the_schema_and_is_marked_fake():
