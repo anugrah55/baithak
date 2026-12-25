@@ -1,5 +1,6 @@
 """The one door to every model. It handles pacing, retries, costs, saved replies and checking."""
 
+import asyncio
 import random
 import time
 from collections.abc import Callable, Sequence
@@ -69,6 +70,7 @@ class LLMClient:
         self.cache = cache
         self.throttle = throttle or Throttle(models.limits.requests_per_minute)
         self._clock = clock
+        self._money_back = asyncio.Condition()
 
     async def ask(
         self,
@@ -162,12 +164,13 @@ class LLMClient:
         spent = Decimal(0)
         for attempt in range(1, self.models.limits.max_attempts + 1):
             await self.throttle.wait()
-            held = self.meter.hold(request)
+            held = await self._hold(request)
             started = self._clock()
             try:
                 raw = await self.provider.send(request)
             except ProviderError as error:
                 rupees = self._after_failure(held, request, error)
+                await self._tell_waiting_calls()
                 spent += rupees
                 self._record(
                     request, None, rupees=rupees, result="failed", error=error, started=started
@@ -182,10 +185,24 @@ class LLMClient:
                 self._record(request, None, rupees=rupees, result="interrupted", started=started)
                 raise
             rupees = self.meter.settle(held, request.model, raw.usage)
+            await self._tell_waiting_calls()
             _, problem = read_reply(raw, reply_type)
             self._record(request, raw, rupees=rupees, result=problem or "ok", started=started)
             return raw, spent + rupees
         raise AssertionError("unreachable: the last attempt returns or raises")
+
+    async def _hold(self, request: CallRequest) -> Decimal:
+        """Set money aside. If it does not fit, wait for calls in flight, which usually cost less
+        than was set aside for them. With nothing left in flight, the meter refuses the call."""
+        async with self._money_back:
+            await self._money_back.wait_for(
+                lambda: self.meter.fits(request) or self.meter.held == 0
+            )
+            return self.meter.hold(request)
+
+    async def _tell_waiting_calls(self) -> None:
+        async with self._money_back:
+            self._money_back.notify_all()
 
     def _after_failure(self, held: Decimal, request: CallRequest, error: ProviderError) -> Decimal:
         if error.maybe_billed:

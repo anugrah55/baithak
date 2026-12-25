@@ -253,6 +253,17 @@ def test_many_calls_at_once_stay_under_the_cap(bench):
     assert b.meter.held == 0
 
 
+def test_a_call_waits_for_others_before_the_cap_refuses_it(bench):
+    """Under this cap only a few calls fit at their worst case, but all fit at their real cost."""
+    cheap = some_usage(fresh=100, output=20)
+    b = bench(lambda request: fake_reply(GOOD, usage=cheap), cap="0.15")
+    b.provider.turns = 100
+    replies = b.ask_many(40)
+    assert all(reply.value for reply in replies)
+    assert b.sent == 40
+    assert b.meter.spent_with_gst < Decimal("0.15")
+
+
 def test_an_interrupted_call_is_logged_and_counted_as_the_worst_case(bench):
     def interrupted(request):
         raise asyncio.CancelledError

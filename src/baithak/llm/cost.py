@@ -95,9 +95,13 @@ class Meter:
             )
         return price
 
+    def fits(self, request: CallRequest) -> bool:
+        amount = worst_case_cost(self.check_prices(request.model), request)
+        return add_gst(self.prices, self.spent + self.held + amount) <= self.cap
+
     def hold(self, request: CallRequest) -> Decimal:
         amount = worst_case_cost(self.check_prices(request.model), request)
-        if add_gst(self.prices, self.spent + self.held + amount) > self.cap:
+        if not self.fits(request):
             raise BudgetExceeded(
                 f"The next call could take this run past its cap of {show_rupees(self.cap)}. "
                 f"Spent so far: {show_rupees(self.spent_with_gst)} with GST. "
