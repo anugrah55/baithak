@@ -1,0 +1,37 @@
+# Words that hint at someone's religion or caste. Any clause of a persona text that contains one is
+# dropped before a model sees it. A word matches the start of a word in the text; with a $ at the
+# end it must match the whole word, so "sikh$" does not catch "sikhana" (to teach).
+#
+# The list was built from the spellings that really occur in the Hinglish texts.
+
+worship: [pooj, puj, bhajan, bhajn, bhajon, kirtan, aarti$, arti$, aartiyon, prarthan, prarthn, praarthan,
+  prayer, pray$, prays$, worship, namaz, namaaz, dua$, roza$, roze$, upvas, upvaas, vrat$, anushth, anusth,
+  mantra$, mantraon, mantron, shlok, satsang, kathavachak, kathavaachak, bhakt, devotion, hymn, gospel,
+  ritual, jyotish, kundali, havan, yagya, yajna, tilak$, janeu, hijab, burqa, burka, sattvik, satvik]
+places: [mandir, temple, masjid, mosque, gurudwar, gurdwar, church$, churches$, girja$, girjaghar, chapel,
+  dargah, ashram$, math$, madrasa, tirth, teerth, hajj, haji$, pandal$, pandalon, langar]
+people: [pandit, purohit, priest, maulvi, maulana, imam$, hafiz, sadhu$, sadhvi, sant$, swami$, sanyasi, padri, pastor$]
+beliefs: [dharm$, dharma$, dharam$, dharmik, dhaarmik, dharmikta, religio, adhyatmik, aadhyatmik, aadhyaatmik,
+  adhyaatmik, spiritual, hindu$, hinduon, hindutva, muslim, musalm, islam, islaam, sikh$, sikhon, isai$,
+  isaiyon, christian, catholic, jain$, buddh$, buddha$, bauddh, baudh$, buddhis, parsi$, bohra, sufi, vaishnav,
+  ahimsa, ahinsa, sanskrit$, vaidik, vedic, vedik, ved$, vedon, quran, kuran, bible, baibal, gita$, geeta$, ramayan,
+  mahabharat, gurbani, gurmukhi]
+gods: [bhagwan, bhagvan, bhagavan, ishwar, ishvar, allah$, khuda$, yesu, yeshu, masih$, prabhu$, devta, devi$, dev$,
+  krishna$, shiv$, shiva$, ram$, rama$, hanuman$, ganesh$, ganpati, ganapati, durga$, kali$, lakshmi$, laxmi$, saraswati$,
+  mahadev, sai$, ganga$]
+festivals: [diwali, deepawali, deepavali, holi$, navratri, navratra, garba$, dandiya, eid$, ramzan, ramadan, ramazan, ramjan,
+  muharram, christmas, chhath$, onam$, pongal$, bihu$, lohri, baisakhi, vaisakhi, janmashtami, karva, rakhi$, bathukamma,
+  kumbh$, urs$, chaturthi]
+songs: [qawwal, ghazal, ghazl, urdu, baul$, biraha$, sohar$, sohrai]
+food: [halal, jhatka, pyaj-mukt, pyaaz-mukt, beef, pork, gomans, gaumans]
+# Common first and last names, in case one slips through. Names that are also everyday words, such as
+# "das" (ten) and "lal" (red), are left out.
+names: [singh$, kumar$, kumari$, bai$, khan$, begum$, begam$, khatun$, bibi$, bano$, rani$, kaur$, ali$, abdul, mohammad, muhammad,
+  mohammed, shekh$, sheikh$, sekh$, syed$, saiyad$, ansari$, qureshi$, kureshi$, siddiqui$, pathan$, hussain$, husain$, ahmad$,
+  ahmed$, yadav$, patel$, sharma$, varma$, verma$, gupta$, mishra$, pandey$, pathak$, tiwari$, dubey$, trivedi$, sahu$, soni$,
+  chaudhary$, chauhan$, solanki$, parmar$, paramar$, rathod$, rathor$, patil$, pawar$, jadhav$, shinde$, kulkarni$, joshi$,
+  reddy$, nair$, menon$, iyer$, ammal$, ghosh$, barman$, mahato$, murmu$, soren$, tudu$, hansda$, marandi$, munda$, oraon$,
+  ramesh$, suresh$, rajesh$, mukesh$, mahesh$, dinesh$, rakesh$, sunita$, anita$, meena$]
+caste: [caste, jaatigat, jatigat, jaatiy, jatiy, janjati, janjaati, adivasi, aadivasi, tribal, tribe, anusuchit,
+  anusoochit, anushuchit, dalit, harijan, brahman$, brahmin, kshatriy, vaishya, shudra$, rajput, thakur$, bania$, baniya$, jat$, jaat$,
+  jatav, gurjar$, maratha$, kayasth, savarn, gotra, biradari, obc$, aarakshan, arakshan, ravidas, sarna$, gond$, bhil$, bhili$, santhal]

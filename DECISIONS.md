@@ -93,6 +93,7 @@ The test grouped the 18 simulated objections from the check runs on `sarvam-105b
 
 - **`synthesis` runs with reasoning off and a schema.** It costs less than one paisa for 18 objections.
 - **`"none"` does turn reasoning off.** The counter showed 4,095 reasoning tokens with it on and 0 with it off, which settles the open question from M0.
+- **`baithak check` now makes three calls, not four.** The fourth compared reasoning on and off, and that question is settled.
 - **Theme names can pick up objection numbers.** One run wrote "the monthly price of 1 is too high", so the prompt and the code have to guard against that.
 
 ### Job groups
@@ -100,3 +101,13 @@ The test grouped the 18 simulated objections from the check runs on `sarvam-105b
 - **2,904 job titles go into 12 groups** in `config/job_groups.yaml`, by the words in the title. The dataset has no groups of its own, so these are ours and easy to edit.
 - **Some groups need schooling.** The dataset picks jobs without looking at education, so it has teachers who never went to school. Teaching, office and health jobs keep only people with enough education.
 - **Titles that hint at religion or caste are never shown to a model.** Only the name of the group is.
+
+### Cleaning the persona texts
+
+The brief says never to use religion or caste, even where the free text mentions them. Many of the texts do, and a full name often gives both away.
+
+- **Names:** both texts about a person mention the same capitalised name, so that is how we find it. If it cannot be found (about 2% of people), or a text opens in lower case, the person is described by plain details only.
+- **Hints of religion or caste:** any clause with a word from `config/blocked_words.yaml` is dropped. So is any clause with a capitalised word we do not know, because that could be a god, a festival, a community or somebody else's name.
+- **How well it works:** measured on 7,174 people, about 84% of the text is kept. A few surnames slipped through, well under 1% of people, so common names were added to the blocked words.
+- **Kept on purpose:** "shakahari" (vegetarian) stays, because it is a food habit that matters for food ideas.
+- **`cultural_background` and `linguistic_background` are never downloaded.** First languages are not shown to a model either, since Urdu or Punjabi hints at religion.
