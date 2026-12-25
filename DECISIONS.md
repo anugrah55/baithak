@@ -52,7 +52,8 @@ The plan asked five questions. The owner approved the plan without answering the
 
 - **Plain `httpx`, not Sarvam's SDK.** We use one endpoint and need exact control over retries, timeouts and what is sent.
 - **Calls start 1.2 seconds apart**, which is 50 a minute. When the service says it is busy, every waiting call holds back, because the limit covers the whole account.
-- **An unusable answer gets one more try.** A cut-off answer gets twice the room, up to the plan's 4,096 tokens. After that the client reports the problem and the run goes on.
+- **An unusable answer gets one more try.** A cut-off answer gets twice the room, up to the plan's 4,096 tokens. After that the client reports the problem and the run goes on. A reply that ends in endless blank lines gets no extra room, because the model is stuck.
+- **A form with nothing written in it is not an answer.** It would otherwise count as a person who said no.
 - **Saved replies are also keyed by a call number**, which the brief does not mention. Baseline B sends 60 identical prompts, and without the number they would collapse into one saved answer. Bad answers are never saved.
 - **`baithak check` never uses saved replies**, since old answers would prove nothing.
 
@@ -65,9 +66,15 @@ The plan asked five questions. The owner approved the plan without answering the
 
 - Tests use their own fixed settings in `tests/config/`. Updating a price or changing a model in `config/` must not break them.
 
-### Still to be confirmed by the first real call
+### What the first real calls showed (25 December 2026)
 
-- Whether structured output works on `sarvam-105b-conversations`. The docs do not say. If it does not, reactions move to the `reaction_backup` settings.
-- Whether `"none"` really brings reasoning tokens to zero on `sarvam-105b`. If not, try `null`.
-- Whether the second call with the same opening is charged at the cached price.
-- How many characters make one token in Hinglish. Estimates assume 3.
+Two runs of `baithak check` made nine calls and cost ₹0.13 with GST. That is enough to prove the client works, but too few to trust any rate below.
+
+- **Reactions on `sarvam-105b-conversations`:** four of five replies were good. In the fifth, the model tried to stop before the last field, was not allowed to, and wrote blank lines up to the token limit. The second try worked.
+- **`sarvam-105b` with reasoning off:** two of two were good, with no reasoning tokens. So the backup works.
+- **`sarvam-105b` with low reasoning:** neither call did any reasoning. One copied a short text correctly, and the other returned a blank form. This is the setting planned for grouping and the report, so it has to be tested or changed before M1 relies on it.
+- **What `"none"` does is still unproven,** because reasoning did not show up with it switched on either.
+- **Input caching works:** in the second call with the same opening, 544 to 576 of about 600 input tokens were charged at the cached price.
+- **Size and speed:** a good reaction used 309 to 414 output tokens, took about a second and cost ₹0.008 to ₹0.016 before GST. One token covered about 3.7 characters of the English prompt and 3.3 of a Hinglish reply.
+- **Sameness is a risk.** Two different people, each described in one line, gave much the same objections and even the same ₹1,500 counter-offer. M1 has to show that richer people answer differently.
+- **People repeat the prompt.** The first replies said "stranger ka pitch", straight from the rules, so those words are gone.

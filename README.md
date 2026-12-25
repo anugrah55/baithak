@@ -8,7 +8,7 @@ A rehearsal room for Indian founders. Describe an idea, a price or a message, an
 
 | Step | What it adds | State |
 |---|---|---|
-| M0 | Model client, cost meter and tests | Built, waiting for its first real call |
+| M0 | Model client, cost meter and tests | Done |
 | M1 | An idea card goes in and a report comes out | Not started |
 
 There is no report yet. For now you can set it up and test your key.
@@ -26,7 +26,7 @@ cp .env.example .env              # then open .env and add your key
 uv run baithak check              # four small real calls
 ```
 
-`baithak check` tells you whether the key works, whether each model answers in the right format, and what each call cost. The estimate is about ₹0.08, and it cannot pass ₹1 unless you raise `--max-cost`.
+`baithak check` tells you whether the key works, whether each model answers in the right format, and what each call cost. The estimate is about ₹0.10, and it cannot pass ₹1 unless you raise `--max-cost`.
 
 ## What it costs
 
