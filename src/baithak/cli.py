@@ -55,13 +55,13 @@ def check(
         float, typer.Option("--max-cost", min=0, help="Most this may cost, in ₹ with GST.")
     ] = 1.0,
 ) -> None:
-    """Make four small real calls to test your key, the models and the settings."""
+    """Make three small real calls to test your key, the models and the settings."""
     with plain_errors():
         settings = config.load_config()
         cap = Decimal(str(max_cost))
         likely = add_gst(settings.prices, estimate(settings.prices, checks.planned_calls(settings)))
         typer.echo(
-            f"Four small calls, about {show_rupees(likely)} with GST. "
+            f"Three small calls, about {show_rupees(likely)} with GST. "
             f"The cap is {show_rupees(cap)}."
         )
         if dry_run:

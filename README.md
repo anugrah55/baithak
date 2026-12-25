@@ -23,10 +23,10 @@ cd baithak
 uv sync
 uv run baithak check --dry-run    # shows the likely cost, needs no key
 cp .env.example .env              # then open .env and add your key
-uv run baithak check              # four small real calls
+uv run baithak check              # three small real calls
 ```
 
-`baithak check` tells you whether the key works, whether each model answers in the right format, and what each call cost. The estimate is about ₹0.10, and it cannot pass ₹1 unless you raise `--max-cost`.
+`baithak check` tells you whether the key works, whether each model answers in the right format, and what each call cost. The estimate is about ₹0.06, and it cannot pass ₹1 unless you raise `--max-cost`.
 
 ## What it costs
 

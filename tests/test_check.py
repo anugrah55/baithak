@@ -64,20 +64,19 @@ def test_an_empty_env_file_is_explained_too(project):
 
 def test_a_good_check_reports_every_finding(run, project):
     cached = some_usage(fresh=100, cached=800, output=200, reasoning=0)
-    thinking = some_usage(fresh=900, output=600, reasoning=350)
-    result, fake = run(script=answers(reaction=cached, synthesis=thinking))
+    result, fake = run(script=answers(reaction=cached))
     assert result.exit_code == 0, result.output
-    assert len(fake.requests) == 4
+    assert len(fake.requests) == 3
     assert f"Structured output works on {CHAT}." in result.output
-    assert f"Structured output works on {THINKER} with low reasoning." in result.output
-    assert "none with it off, 350 reasoning tokens with it on" in result.output
+    assert f"Structured output works on {THINKER}." in result.output
+    assert f"Reasoning is off on {THINKER}" in result.output
     assert "800 of 900 input tokens came from the cache" in result.output
     assert "Characters per token" in result.output
     assert "2nd try" not in result.output
     assert 'Sample reply [simulated]: "FAKE"' in result.output
     [log] = project.glob("runs/check-*/calls.jsonl")
     lines = [json.loads(line) for line in log.read_text().splitlines()]
-    assert len(lines) == 4
+    assert len(lines) == 3
     assert all(line["tokens"] and line["rupees_before_gst"] > 0 for line in lines)
 
 
@@ -85,28 +84,23 @@ def test_a_model_without_structured_output_is_reported_and_the_rest_still_runs(r
     refused = ProviderError("response_format is not supported.", status=400)
     result, fake = run(script=answers(reaction=refused))
     assert result.exit_code == 0, result.output
-    assert len(fake.requests) == 4
+    assert len(fake.requests) == 3
     assert f"FAILED on {CHAT}" in result.output
     assert "use the reaction_backup settings" in result.output
 
 
 @pytest.mark.parametrize(
-    ("off", "on", "words"),
+    ("count", "words"),
     [
-        (350, 350, "Reasoning is NOT off"),
-        (0, 350, "Reasoning turns off"),
-        (None, 350, "Reasoning turns off"),
-        (0, 0, "does not show that the off setting works"),
-        (None, None, "does not show that the off setting works"),
+        (350, "Reasoning is NOT off"),
+        (0, "Reasoning is off"),
+        (None, "did not say how much was used"),
     ],
 )
-def test_the_reasoning_setting_is_judged_against_a_call_with_it_on(run, off, on, words):
-    script = answers(reaction_backup=some_usage(reasoning=off), synthesis=some_usage(reasoning=on))
-    result, fake = run(script=script)
+def test_the_backup_must_not_reason(run, count, words):
+    result, fake = run(script=answers(reaction_backup=some_usage(reasoning=count)))
     assert words in result.output
-    with_it_off, with_it_on = fake.requests[2:]
-    assert with_it_off.messages == with_it_on.messages
-    assert (with_it_off.reasoning, with_it_on.reasoning) == ("disabled", "low")
+    assert fake.requests[2].reasoning == "disabled"
 
 
 def test_reasoning_text_without_a_count_is_noticed_too(run):
@@ -127,16 +121,16 @@ def test_a_failed_call_is_not_mistaken_for_a_finding(run):
     assert "not tested, because that call failed" in result.output
 
 
-def test_a_blank_form_from_the_reasoning_model_is_reported(run):
+def test_a_blank_form_is_reported(run):
     def script(request):
         reply = answers()(request)
-        if request.job != "synthesis":
+        if request.job != "reaction_backup":
             return reply
         return reply.model_copy(update={"text": reply.text.replace("FAKE", "")})
 
     result, _ = run(script=script)
     assert result.exit_code == 0
-    assert f"FAILED on {THINKER} with low reasoning: the reply left something out" in result.output
+    assert f"FAILED on {THINKER}: the reply left something out" in result.output
 
 
 def test_an_answer_that_needed_a_second_try_is_not_called_ok(run):
@@ -146,7 +140,7 @@ def test_an_answer_that_needed_a_second_try_is_not_called_ok(run):
         return fake_reply(left.pop()) if left else answers()(request)
 
     result, fake = run(script=script)
-    assert len(fake.requests) == 5
+    assert len(fake.requests) == 4
     assert "The cost covers both" in result.output
     assert "is shaky" in result.output
 

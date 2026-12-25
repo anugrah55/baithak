@@ -87,14 +87,6 @@ STEPS = (
         reply_type=Reaction,
         likely_output_tokens=400,
     ),
-    # The same prompt again, so any difference in reasoning comes from the setting.
-    Step(
-        label="Same, low reasoning",
-        job="synthesis",
-        messages=OFFICE_WORKER,
-        reply_type=Reaction,
-        likely_output_tokens=800,
-    ),
 )
 
 
@@ -139,23 +131,23 @@ async def run_steps(client: LLMClient, steps: Sequence[Step] = STEPS) -> list[Re
 
 
 def findings(settings: Config, results: Sequence[Result]) -> list[str]:
-    """What the four calls showed, in plain sentences."""
-    reaction, same_start, reasoning_off, reasoning_on = results
+    """What the three calls showed, in plain sentences."""
+    reaction, same_start, backup = results
     return [
-        _structured_output(reaction, reaction.model) + _advice(reaction, reasoning_off),
-        _structured_output(reasoning_on, f"{reasoning_on.model} with low reasoning"),
-        _reasoning(reasoning_off, reasoning_on),
+        _structured_output(reaction) + _advice(reaction, backup),
+        _structured_output(backup),
+        _reasoning(backup),
         _caching(same_start),
         _text_length(settings, reaction),
     ]
 
 
-def _structured_output(result: Result, name: str) -> str:
+def _structured_output(result: Result) -> str:
     if not result.ok:
-        return f"Structured output FAILED on {name}: {result.outcome}"
+        return f"Structured output FAILED on {result.model}: {result.outcome}"
     if result.tries > 1:
-        return f"Structured output on {name} is shaky: it needed a second try."
-    return f"Structured output works on {name}."
+        return f"Structured output on {result.model} is shaky: it needed a second try."
+    return f"Structured output works on {result.model}."
 
 
 def _advice(reaction: Result, backup: Result) -> str:
@@ -166,25 +158,17 @@ def _advice(reaction: Result, backup: Result) -> str:
     return " The backup failed too."
 
 
-def _reasoning(off: Result, on: Result) -> str:
-    """Zero reasoning proves nothing unless the same prompt does reason with the setting on."""
-    if off.no_answer:
-        return f"Reasoning off on {off.model}: not tested, because that call failed."
-    if used := _reasoning_used(off):
-        return f"Reasoning is NOT off on {off.model}: the reply came with {used}."
-    if compared := _reasoning_used(on):
-        return f"Reasoning turns off on {off.model}: none with it off, {compared} with it on."
-    return (
-        f"No reasoning was used on {off.model}, but none was seen with it switched on either. "
-        f"So this does not show that the off setting works."
-    )
-
-
-def _reasoning_used(result: Result) -> str | None:
-    count = result.usage.reasoning_tokens if result.usage else None
-    if count:
-        return f"{count:,} reasoning tokens"
-    return "some reasoning text" if result.has_reasoning_text else None
+def _reasoning(backup: Result) -> str:
+    """Sarvam's counter can be trusted: with reasoning on, it showed 4,095 (see DECISIONS.md)."""
+    if backup.no_answer:
+        return f"Reasoning off on {backup.model}: not tested, because that call failed."
+    count = backup.usage.reasoning_tokens if backup.usage else None
+    if count or backup.has_reasoning_text:
+        used = f"{count:,} reasoning tokens" if count else "some reasoning text"
+        return f"Reasoning is NOT off on {backup.model}: the reply came with {used}."
+    if count is None:
+        return f"Reasoning off on {backup.model}: Sarvam did not say how much was used."
+    return f"Reasoning is off on {backup.model}: the reply used none."
 
 
 def _caching(second: Result) -> str:
