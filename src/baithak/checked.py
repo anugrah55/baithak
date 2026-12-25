@@ -9,7 +9,36 @@ from pydantic import AfterValidator
 from baithak.config import Written
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
-COUNTING = re.compile(r"%|\bper ?cent\b|\bpercentage\b|\bout of\b|\bmajority\b|\bhalf of\b", re.I)
+NUMBER_WORDS = "one|two|three|four|five|six|seven|eight|nine|ten|every"
+COUNTING = re.compile(
+    rf"%|\bper ?cent\b|\bpercentage\b|\bmajority\b|\bhalf (?:of )?(?:the|them|these)\b|"
+    rf"\b(?:{NUMBER_WORDS}) (?:out of|in) (?:every )?(?:{NUMBER_WORDS})\b",
+    re.IGNORECASE,
+)
+
+
+def _refuse(find: Callable[[str], set[str]], why: str) -> AfterValidator:
+    def check(text: str) -> str:
+        if found := find(text):
+            raise ValueError(f"{why}: {', '.join(sorted(found))}")
+        return text
+
+    return AfterValidator(check)
+
+
+def _has_words(text: str) -> str:
+    """A model that is stuck sometimes fills a field with "..." only."""
+    if sum(character.isalpha() for character in text) < 2:
+        raise ValueError("write real words here")
+    return text
+
+
+Sentence = Annotated[Written, AfterValidator(_has_words)]
+
+# No shares and no "six out of ten". Counting people is done in code.
+NoCounts = Annotated[
+    Sentence, _refuse(lambda text: set(COUNTING.findall(text)), "do not count or give shares")
+]
 
 
 def numbers_in(text: str) -> set[str]:
@@ -19,24 +48,12 @@ def numbers_in(text: str) -> set[str]:
 def only_numbers_from(*sources: str) -> Any:
     """Text whose every number also appears in the sources, so the model cannot make one up."""
     allowed = set().union(*(numbers_in(source) for source in sources))
-    return Annotated[Written, AfterValidator(_refuse(lambda text: numbers_in(text) - allowed))]
-
-
-def words_without_counts(*sources: str) -> Any:
-    """As above, and nothing that counts people either. Counting is done in code."""
-    allowed = set().union(*(numbers_in(source) for source in sources))
     return Annotated[
-        Written,
-        AfterValidator(
-            _refuse(lambda text: (numbers_in(text) - allowed) | set(COUNTING.findall(text)))
-        ),
+        Sentence,
+        _refuse(lambda text: numbers_in(text) - allowed, "leave out numbers you were not given"),
     ]
 
 
-def _refuse(find: Callable[[str], set[str]]) -> Callable[[str], str]:
-    def check(text: str) -> str:
-        if found := find(text):
-            raise ValueError(f"not allowed here: {', '.join(sorted(found))}")
-        return text
-
-    return check
+def words_without_counts(*sources: str) -> Any:
+    """Both rules at once."""
+    return Annotated[only_numbers_from(*sources), *NoCounts.__metadata__[-1:]]

@@ -5,22 +5,23 @@ The order of the fields matters: a person describes today before judging the pit
 
 from typing import Literal
 
-from baithak.config import Strict, Written
+from baithak.checked import Sentence
+from baithak.config import Strict
 
 Category = Literal["price", "trust", "need", "habit", "access", "family", "quality", "other"]
 
 
 class Objection(Strict):
     category: Category
-    text: Written
+    text: Sentence
 
 
 class Reaction(Strict):
     """The first two answers must have something in them. Sarvam sometimes returns a valid form with
     nothing written in it, and that would otherwise count as a person who said no."""
 
-    today_i: Written
-    first_reaction: Written
+    today_i: Sentence
+    first_reaction: Sentence
     would_consider: Literal["yes", "maybe", "no"]
     objections: list[Objection]
     price_reaction: Literal["too_high", "fair", "so_low_i_doubt_quality", "cannot_say"]

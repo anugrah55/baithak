@@ -103,3 +103,12 @@ def test_scraps_are_not_used():
 def test_blocked_words_must_be_lower_case():
     with pytest.raises(ValidationError, match="lower case: Mandir"):
         BlockedWords.model_validate(BLOCKED.model_dump() | {"places": ["Mandir"]})
+
+
+def test_a_leftover_english_they_becomes_ve_only_in_hinglish_texts():
+    about = "Bansi Savle (they) har din khana banate hain aur they roz cricket khelte hain."
+    work = "Bansi Savle ek anubhavi darzi hain jo apna kaam samay par poora karte hain."
+    assert CLEANER.clean(about, work)[0].endswith("aur ve roz cricket khelte hain")
+    about = "Bansi Savle cooks at home every day, and they often play cricket after work."
+    work = "Bansi Savle runs a small tailoring shop and keeps the accounts in order."
+    assert "they often play cricket" in CLEANER.clean(about, work)[0]

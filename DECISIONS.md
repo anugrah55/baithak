@@ -25,7 +25,8 @@ These fill gaps in section 6 of the brief. They must not change once results exi
 
 - Every prediction is rewritten as one plain English sentence. All systems' predictions are then mixed and shuffled, so the judge cannot tell who wrote what.
 - A prediction matches at most one real objection, and a real objection at most one prediction. A repeated prediction counts as a miss.
-- Swarm themes are ranked by how many different people raised them.
+- Swarm themes are ranked by how many different people raised them, and in a tie by how many of those are in the target. Counting only people in the target was considered, since outsiders often just say they have no need. The brief says "most frequent first", so that stays, and the report shows both counts.
+- Precision@10 always divides by 10. A system that finds fewer than 10 things is not rewarded for it.
 - Each fresh run draws new people, so the range covers who was asked as well as model noise.
 - A tie is not a pass. With more than 10 real objections, the best possible recall is shown next to the score.
 - The gate needs at least two businesses: one to tune on and one held out. Otherwise it is "not evaluated".
@@ -118,3 +119,33 @@ The brief says never to use religion or caste, even where the free text mentions
 - **How well it works:** measured on 7,174 people, about 84% of the text is kept. A few surnames slipped through, well under 1% of people, so common names were added to the blocked words.
 - **Kept on purpose:** "shakahari" (vegetarian) stays, because it is a food habit that matters for food ideas.
 - **`cultural_background` and `linguistic_background` are never downloaded.** First languages are not shown to a model either, since Urdu or Punjabi hints at religion.
+
+### From the card to a pitch and filters
+
+- **Two small calls, not one.** The call that writes the neutral pitch never sees the target, the founder's hopes or the business's name, so none of them can leak into it. Code copies price and place from the card, and refuses a pitch with a number that the card does not have.
+- **Both are saved next to the card** as `<card>.prepared.yaml`, and the founder can edit them. They are made again only when the card changes.
+- **Filters stay open unless the target says otherwise.** Sex is used only if the card names one, whatever the model says. An extra trait that hints at religion or caste is dropped.
+- **An unknown city or state stops the run with suggestions.** Guessing would quietly ask the wrong people. `config/city_districts.yaml` maps cities to districts that have another name.
+
+### Who is asked
+
+- **Four in five fit the target.** Every fifth person does not, so the first part of a run has the same mix as all of it. A small run is the start of a bigger one, and its replies are reused.
+- **People are picked one at a time,** each time the person whose district, age band, sex and job group have come up least.
+- **Every run number has its own third of the people,** so the three runs of an evaluation do not overlap, unless too few people fit.
+- **Too few people in the district:** the rest come from the same kind of area in the same state, and the report says so. If that is not enough either, the run stops.
+- **Hindi cards use the Hinglish persona texts,** not the Hindi edition as the brief says. Names are found by their capital letters, and Devanagari has none, so we could not remove names from the Hindi edition safely. Both editions describe the same people, and the simulated people still answer in Hindi.
+
+### Asking and grouping
+
+- **"Three at most" is gone from the prompt.** All six first replies had listed exactly three objections. It now asks for whatever would really stop the person, which may be nothing, one thing or several.
+- **A reply that breaks a rule goes back once with the reason.** Sending the same request again would probably fail the same way.
+- **Grouping takes three steps.** One call names up to 20 narrow concerns. Small batches then place each objection under one of them or none. Objections that fit nothing get a second list of up to 6 concerns, made with the first list in view so that it does not repeat it.
+- **Every objection is accounted for.** It is in one theme, or listed as fitting none, or listed as not sorted because the model gave no usable answer. Code counts people from those links.
+- **The model never sees objection numbers while naming concerns,** because one test run copied them into the text.
+
+### The report
+
+- **Text from the model is refused if it counts people, gives a share, or uses a number that the card does not have.** If the second try fails too, the report says that this part is missing.
+- **The model that writes the analysis never sees anyone's gender or place.**
+- **Interview questions about the future are refused,** because they get polite answers. If the model cannot write five about the past, the report uses standard ones and says so.
+- **How many people sound alike** counts those who raised exactly the same two or more concerns as someone else, or used nearly the same words. Words alone missed it: two people in the first check gave the same three reasons and shared only 5% of their phrases. The report warns above 20%, which is our own choice.

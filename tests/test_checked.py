@@ -21,6 +21,7 @@ def accepts(kind, text) -> bool:
         ("Lunch with 4 rotis", False),
         ("Lunch for 26 rupees", False),
         ("   ", False),
+        ("...", False),
     ],
 )
 def test_numbers_must_come_from_the_source(text, fine):
@@ -35,6 +36,9 @@ def test_numbers_must_come_from_the_source(text, fine):
         ("40% said no", False),
         ("Seven per cent said no", False),
         ("Six out of ten said no", False),
+        ("One in three said no", False),
+        ("They go out of the office for lunch", True),
+        ("One of the reasons is that they eat out of habit", True),
         ("The majority said no", False),
         ("About half of them said no", False),
         ("14 people said no", False),

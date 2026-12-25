@@ -32,7 +32,7 @@ from baithak.prepare import (
 )
 from baithak.rehearse import Crowd, gather, planned_calls, prepare, rehearse
 from baithak.report.results import Results
-from baithak.report.write import make_up, of_everyone
+from baithak.report.write import in_target, make_up, of_everyone
 
 T = TypeVar("T")
 
@@ -172,7 +172,10 @@ def run(
         results = _spend(settings, cap, folder, work)
         typer.echo("\nWhat put them off [simulated]")
         for theme in results.themes[:10]:
-            typer.echo(f"  {theme.letter}. {theme.name}: {of_everyone(theme.people, results)}")
+            typer.echo(
+                f"  {theme.letter}. {theme.name}: {of_everyone(theme.people, results)} "
+                f"({in_target(theme, results)})"
+            )
         typer.echo(f"\nReport: {folder / 'report.md'}")
 
 

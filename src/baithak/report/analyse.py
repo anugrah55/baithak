@@ -7,7 +7,7 @@ from typing import Annotated, Any, Literal
 from pydantic import AfterValidator, Field, create_model
 
 from baithak.card import IdeaCard
-from baithak.checked import words_without_counts
+from baithak.checked import NoCounts, words_without_counts
 from baithak.config import Strict
 from baithak.llm.client import LLMClient
 from baithak.llm.types import Message
@@ -67,6 +67,16 @@ FUTURE = re.compile(
     r"\b(?:would|will|gonna|(?!challenge\b)\w+(?:enge|engi|oge|ogey|unga|ungi|oonga|oongi))\b|"
     r"(?:\u0947\u0902|\u090f\u0902|\u090f\u0901|\u0947\u0901)\u0917[\u0947\u0940]|\u094b\u0917\u0947|"
     r"\u0942[\u0902\u0901]\u0917[\u093e\u0940]",
+    re.IGNORECASE,
+)
+
+# "Would you tell me about last time?" is fine: only the polite opening is about the future.
+POLITE = re.compile(
+    r"\b(?:would|will|could|can) you (?:please |kindly |like to )*"
+    r"(?:tell|show|share|describe|explain|walk)\b|"
+    r"\b(?:bat|dikh|samjh)a\w*(?:\s+(?:d|sak|chah|paa?)\w*eng[ei])?\b|"
+    r"(?:\u092c\u0924\u093e|\u0926\u093f\u0916\u093e|\u0938\u092e\u091d\u093e)\S*"
+    r"(?:\s+\S*\u0902\u0917[\u0947\u0940])?",
     re.IGNORECASE,
 )
 
@@ -135,7 +145,7 @@ async def analyse(
         must_be_true=(text, ...),
         why_it_is_risky=(text, ...),
         concerns=(Annotated[list[letters], Field(min_length=1)], ...),
-        cheap_test=(text, ...),
+        cheap_test=(NoCounts, ...),
     )
     shape = create_model(
         "Analysis",
@@ -196,8 +206,8 @@ async def write_questions(
 
 
 def _about_the_past(question: str) -> str:
-    if found := FUTURE.search(question):
-        raise ValueError(f"asks about the future: {found.group()}")
+    if found := FUTURE.search(POLITE.sub("", question)):
+        raise ValueError(f"ask what they did last time, not what they will do: {found.group()}")
     return question.strip()
 
 

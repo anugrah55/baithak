@@ -63,8 +63,9 @@ class Theme(Strict):
 
 
 class Grouping(Strict):
-    themes: tuple[Theme, ...]  # most people in the target first
-    unsorted: tuple[Said, ...]  # objections that fitted no theme, or that the model left out
+    themes: tuple[Theme, ...]  # most people first
+    fits_none: tuple[Said, ...]  # objections unlike any theme
+    failed: tuple[Said, ...] = ()  # the model gave no usable answer about these
 
 
 class NamedConcern(Strict):
@@ -91,26 +92,28 @@ async def group_objections(
 ) -> Grouping:
     left = objections_in(answers)
     found: list[tuple[NamedConcern, list[Said]]] = []
-    skipped: list[Said] = []
+    failed: list[Said] = []
     # The second round gives rare concerns that the first list missed a chance of their own.
     for most in (MOST_THEMES, MOST_EXTRA_THEMES):
         if len(left) < (1 if not found else 2):
             break
-        concerns = await _name_concerns(client, left, most, run_no)
-        placed, failed = await _sort_into(client, left, concerns, run_no)
-        skipped += failed
+        known = [concern for concern, _ in found]
+        concerns = await _name_concerns(client, left, known, most, run_no)
+        placed, unread = await _sort_into(client, left, concerns, run_no)
+        failed += unread
         found += [
             (concern, [item.where for item in left if placed.get(item.where) == number])
             for number, concern in enumerate(concerns)
         ]
-        left = [item for item in left if item.where not in placed and item.where not in failed]
+        left = [item for item in left if item.where not in placed and item.where not in unread]
     ranked = rank(found, {answer.person for answer in answers if answer.in_target})
     return Grouping(
         themes=tuple(
             Theme(letter=label(place), name=one.name, concern=one.concern, said=tuple(said))
             for place, (one, said) in enumerate(ranked)
         ),
-        unsorted=(*(item.where for item in left), *skipped),
+        fits_none=tuple(item.where for item in left),
+        failed=tuple(failed),
     )
 
 
@@ -123,21 +126,24 @@ def label(place: int) -> str:
 def rank(
     found: Sequence[tuple[NamedConcern, list[Said]]], target: set[int]
 ) -> list[tuple[NamedConcern, list[Said]]]:
-    """Most different people in the target first, then most people overall. Empty themes go."""
+    """Most different people first. In a tie, most people in the target. Empty themes go."""
 
-    def people(said: Sequence[Said]) -> set[int]:
-        return {one.person for one in said}
+    def order(theme: tuple[NamedConcern, list[Said]]) -> tuple[int, int]:
+        people = {one.person for one in theme[1]}
+        return -len(people), -len(people & target)
 
-    return sorted(
-        (theme for theme in found if theme[1]),
-        key=lambda theme: (-len(people(theme[1]) & target), -len(people(theme[1]))),
-    )
+    return sorted((theme for theme in found if theme[1]), key=order)
 
 
 async def _name_concerns(
-    client: LLMClient, items: Sequence[Objected], most: int, run_no: int
+    client: LLMClient,
+    items: Sequence[Objected],
+    known: Sequence[NamedConcern],
+    most: int,
+    run_no: int,
 ) -> list[NamedConcern]:
     said = "\n".join(f"- {item.text}" for item in items)
+    covered = "\n".join(f"- {one.name}: {one.concern}" for one in known)
     text = only_numbers_from(said)
     shape = create_model("Concern", __base__=NamedConcern, name=(text, ...), concern=(text, ...))
     # A few more than asked for is fine. A runaway list is not.
@@ -148,7 +154,11 @@ async def _name_concerns(
     )
     messages = (
         Message(role="system", content=NAMING.format(most=most)),
-        Message(role="user", content=f"What puts them off\n{said}"),
+        Message(
+            role="user",
+            content=(f"Already on the list, so leave these out\n{covered}\n\n" if known else "")
+            + f"What puts them off\n{said}",
+        ),
     )
     reply = await client.ask("synthesis", messages, concerns, run_no=run_no)
     if reply.value is None:

@@ -19,6 +19,7 @@ OPENERS = (
     "aur unki|aur unke|who|whose|while|yet|but|although|and he|and she|and they"
 )
 CLAUSE_END = re.compile(rf"\s*[,;:.!?\u2014\u2013]\s+|\s+-\s+|\s+(?=(?:{OPENERS})\b)")
+IN_HINGLISH = re.compile(r"\b(?:hain?|karte|karti|apn[aei])\b", re.IGNORECASE)
 EDGES = " ,;:.!?\u2014\u2013-"
 
 # Capitalised words that are safe to keep: they say nothing about who somebody is.
@@ -129,6 +130,9 @@ class Cleaner:
 
 def _tidy(text: str | None) -> str:
     text = re.sub("[\u200b-\u200f\u2060\ufeff]", "", text or "")
+    # About 4% of the Hinglish texts kept an English "they" where Hindi says "ve".
+    if IN_HINGLISH.search(text):
+        text = re.sub(r"\bthey\b", "ve", re.sub(r"\(they\)", "", text, flags=re.I), flags=re.I)
     return re.sub(r"\s+", " ", text.replace("\u2011", "-").replace("\u2010", "-")).strip()
 
 

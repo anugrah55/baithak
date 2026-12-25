@@ -12,7 +12,12 @@ from baithak.personas.jobs import load_job_groups
 from baithak.personas.money import Money
 from baithak.personas.people import Filters
 from baithak.prepare import Pitch
-from baithak.report.analyse import FUTURE, STANDARD_QUESTIONS, analyse, write_questions
+from baithak.report.analyse import (
+    STANDARD_QUESTIONS,
+    _about_the_past,
+    analyse,
+    write_questions,
+)
 from baithak.report.results import WARNING, Quote, make_results
 from baithak.report.write import write_report
 from baithak.simulate.group import Grouping, Said, Theme
@@ -73,7 +78,7 @@ def results_with(analysis=None, interview=None, grouping=None, answers=ANSWERS):
         filters=FILTERS,
         people=PEOPLE,
         answers=answers,
-        grouping=grouping or Grouping(themes=THEMES, unsorted=said((1, 1))),
+        grouping=grouping or Grouping(themes=THEMES, fits_none=said((1, 1))),
         analysis=analysis,
         interview=interview or questions,
         run_no=1,
@@ -154,6 +159,14 @@ def test_objections_that_fit_no_theme_are_shown_too():
     assert '"FAKE swaad kharab"' in report
 
 
+def test_objections_the_model_did_not_sort_are_not_said_to_fit_nothing():
+    failed = Grouping(themes=THEMES, fits_none=(), failed=said((1, 1)))
+    report = report_of(results_with(grouping=failed))
+    assert "### Did not fit any concern above" not in report
+    assert "### Not sorted" in report
+    assert "some counts above may be too low" in report
+
+
 def test_the_assumptions_point_to_their_concerns():
     analysis, _ = run_analysis()
     report = report_of(results_with(analysis))
@@ -166,6 +179,20 @@ def test_the_analysis_never_sees_anyones_gender_or_place():
     sent = client.provider.requests[0].messages[1].content
     assert "FAKE clerk" in sent
     assert not re.search(r"\b(?:female|male|woman|man)\b", sent)
+
+
+def test_a_refused_analysis_is_tried_again_with_the_reason():
+    def counting_once(request):
+        reply = crowd(request)
+        if len(request.messages) > 2:
+            return reply
+        return fake_reply(reply.text.replace("FAKE reason", "FAKE 30 people said so"))
+
+    analysis, client = run_analysis(counting_once)
+    assert analysis is not None
+    refused, correction = client.provider.requests[1].messages[-2:]
+    assert refused.role == "assistant" and "FAKE 30 people" in refused.content
+    assert "leave out numbers you were not given: 30" in correction.content
 
 
 def test_a_made_up_count_is_refused_and_the_report_still_works():
@@ -187,6 +214,8 @@ def test_a_made_up_count_is_refused_and_the_report_still_works():
         "क्या आप इसे खरीदेंगे?",
         "क्या आप अगले महीने इसे लेंगी?",
         "Will you try it next month?",
+        "Kya aap batayenge ki aap kitna paisa denge?",
+        "Would you tell me what you would pay?",
     ],
 )
 def test_questions_about_the_future_are_replaced_by_standard_ones(question):
@@ -203,8 +232,15 @@ def test_questions_about_the_future_are_replaced_by_standard_ones(question):
 
 @pytest.mark.parametrize("language", ["english", "hinglish", "hindi"])
 def test_questions_about_last_time_are_accepted(language):
-    for question in (*STANDARD_QUESTIONS[language], "Sabse bada challenge kya tha pichhli baar?"):
-        assert FUTURE.search(question) is None
+    polite = (
+        "Sabse bada challenge kya tha pichhli baar?",
+        "Kya aap batayenge ki pichhli baar aapne kya kiya tha?",
+        "Kya aap bata denge ki usme kitna kharcha hua tha?",
+        "क्या आप बताएंगे कि पिछली बार क्या हुआ था?",
+        "Would you tell me about the last time you ate out at lunch?",
+    )
+    for question in (*STANDARD_QUESTIONS[language], *polite):
+        assert _about_the_past(question) == question
 
 
 def test_many_near_duplicates_lead_to_a_warning():
@@ -219,8 +255,8 @@ def test_many_near_duplicates_lead_to_a_warning():
         )
         for one in same
     ]
-    nothing = Grouping(themes=(), unsorted=())
+    nothing = Grouping(themes=(), fits_none=())
     report = report_of(results_with(answers=copies, grouping=nothing))
-    assert "5 of 5 simulated people said nearly the same thing" in report
+    assert "5 of 5 simulated people gave the same reasons as someone else" in report
     assert "Nobody raised an objection" in report
-    assert "said nearly the same thing" not in report_of(results_with())
+    assert "gave the same reasons" not in report_of(results_with())

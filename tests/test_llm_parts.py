@@ -139,9 +139,11 @@ def test_a_blank_form_is_not_an_answer():
         "who_else_decides": "nobody",
         "what_would_change_my_mind": "",
     }
-    assert read_reply(fake_reply(json.dumps(blank)), Reaction) == (None, "wrong_shape")
+    value, problem, why = read_reply(fake_reply(json.dumps(blank)), Reaction)
+    assert (value, problem) == (None, "wrong_shape")
+    assert "today_i" in why
     written = {**blank, "today_i": "Canteen.", "first_reaction": "Nahi chahiye."}
-    value, problem = read_reply(fake_reply(json.dumps(written)), Reaction)
+    value, problem, _ = read_reply(fake_reply(json.dumps(written)), Reaction)
     assert problem is None
     assert value.objections == []
 

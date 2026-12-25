@@ -8,13 +8,14 @@ from baithak.llm.fake import fake_reply
 from baithak.simulate.group import (
     NamedConcern,
     Said,
+    Theme,
     group_objections,
     label,
     objections_in,
     rank,
 )
 from baithak.simulate.react import Answer
-from baithak.simulate.sameness import near_duplicates
+from baithak.simulate.sameness import near_duplicates, same_concerns
 from tests.crowd import crowd
 from tests.helpers import a_client
 
@@ -59,7 +60,7 @@ def test_every_objection_ends_up_in_exactly_one_place(settings):
         for n, words in enumerate([("daam", "swaad", "deri"), ("safai",), ("daam", "deri")] * 15, 1)
     ]
     result, client = group(settings, many)
-    placed = [said for theme in result.themes for said in theme.said] + list(result.unsorted)
+    placed = [said for theme in result.themes for said in theme.said] + list(result.fits_none)
     assert sorted(placed, key=str) == sorted((o.where for o in objections_in(many)), key=str)
     assert len(placed) == len(set(placed)) == 90
     assert len(client.provider.requests) == 1 + 4  # one list of concerns, then batches of 25
@@ -93,8 +94,9 @@ def test_objections_that_fit_nothing_get_a_second_chance(settings):
 
     result, _ = group(settings, ANSWERS, forgetful)
     assert [theme.name for theme in result.themes] == ["FAKE daam", "FAKE swaad"]
-    assert "daam" not in rounds[1].messages[1].content
-    assert result.unsorted == ()
+    covered, _, still_open = rounds[1].messages[1].content.partition("What puts them off")
+    assert "FAKE daam" in covered and "daam" not in still_open
+    assert result.fits_none == ()
 
 
 def test_objections_the_model_fails_to_sort_are_reported_not_lost(settings):
@@ -102,8 +104,8 @@ def test_objections_the_model_fails_to_sort_are_reported_not_lost(settings):
         return fake_reply("") if request.reply_name == "Sorted" else crowd(request)
 
     result, _ = group(settings, ANSWERS, broken)
-    assert result.themes == ()
-    assert len(result.unsorted) == 6
+    assert result.themes == result.fits_none == ()
+    assert len(result.failed) == 6
 
 
 def test_a_run_without_a_list_of_concerns_stops_and_says_so(settings):
@@ -122,7 +124,7 @@ def test_the_model_cannot_add_numbers_to_a_concern(settings):
 
 def test_nobody_objecting_makes_no_calls(settings):
     result, client = group(settings, [answer(1), SILENT])
-    assert result.themes == result.unsorted == ()
+    assert result.themes == result.fits_none == ()
     assert client.provider.requests == []
 
 
@@ -134,18 +136,18 @@ def test_themes_are_ranked_by_different_people_not_by_mentions():
     ranked = rank(
         [
             theme("one person three times", 1, 1, 1),
-            theme("two in the target", 1, 2),
-            theme("three outside it", 7, 8, 9),
+            theme("two, both in the target", 1, 2),
+            theme("three, none in the target", 7, 8, 9),
             theme("nobody"),
-            theme("two in the target, one outside", 1, 2, 7),
+            theme("three, two in the target", 1, 2, 7),
         ],
         target={1, 2, 3},
     )
     assert [concern.name for concern, _ in ranked] == [
-        "two in the target, one outside",
-        "two in the target",
+        "three, two in the target",
+        "three, none in the target",
+        "two, both in the target",
         "one person three times",
-        "three outside it",
     ]
 
 
@@ -162,3 +164,13 @@ def test_near_duplicates_are_people_who_said_nearly_the_same():
         SILENT,
     ]
     assert near_duplicates(answers) == {1, 2}
+
+
+def test_people_with_the_same_reasons_in_other_words_sound_alike():
+    def theme(letter, *people):
+        said = tuple(Said(person=person, position=0) for person in people)
+        return Theme(letter=letter, name="FAKE", concern="FAKE", said=said)
+
+    # 1 and 2 raise A and B. 3 adds C. 4 and 5 only raise A, which says little.
+    themes = [theme("A", 1, 2, 3, 4, 5), theme("B", 1, 2, 3), theme("C", 3)]
+    assert same_concerns(themes) == {1, 2}

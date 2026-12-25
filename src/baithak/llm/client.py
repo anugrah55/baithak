@@ -37,18 +37,27 @@ class Reply(BaseModel, Generic[T]):
     has_reasoning_text: bool = False
 
 
-def read_reply(raw: ProviderReply, reply_type: type[T]) -> tuple[T | None, Problem | None]:
+def read_reply(
+    raw: ProviderReply, reply_type: type[T]
+) -> tuple[T | None, Problem | None, str | None]:
+    """The checked answer, or what is wrong with it: a short label, and words for the model."""
     if raw.finish_reason == "length":
-        return None, "cut_off"
+        return None, "cut_off", None
     if raw.finish_reason == "content_filter":
-        return None, "filtered"
+        return None, "filtered", None
     if not raw.text.strip():
-        return None, "empty"
+        return None, "empty", None
     try:
-        return reply_type.model_validate_json(raw.text), None
+        return reply_type.model_validate_json(raw.text), None, None
     except ValidationError as error:
-        broken = any(problem["type"] == "json_invalid" for problem in error.errors())
-        return None, "not_json" if broken else "wrong_shape"
+        problems = error.errors()
+    broken = any(problem["type"] == "json_invalid" for problem in problems)
+    why = "; ".join(
+        f"{'.'.join(map(str, problem['loc'])) or 'the reply'}: "
+        f"{problem['msg'].removeprefix('Value error, ')}"
+        for problem in problems[:8]
+    )
+    return None, "not_json" if broken else "wrong_shape", why
 
 
 class LLMClient:
@@ -89,7 +98,7 @@ class LLMClient:
         request = self.build(job, messages, reply_type, run_no=run_no, call_no=call_no)
         saved = self.cache.get(request) if self.cache else None
         if saved is not None:
-            value, problem = read_reply(saved, reply_type)
+            value, problem, _ = read_reply(saved, reply_type)
             if problem is None:
                 self.meter.reuse(request.model, saved.usage)
                 self._record(request, saved, rupees=Decimal(0), result="ok", from_cache=True)
@@ -103,13 +112,14 @@ class LLMClient:
                 )
 
         raw, spent = await self._send(request, reply_type)
-        value, problem = read_reply(raw, reply_type)
+        value, problem, why = read_reply(raw, reply_type)
         tries = 1
         if problem is not None:
             tries = 2
-            raw, more = await self._send(self._second_try(request, raw, problem), reply_type)
+            again = self._second_try(request, raw, problem, why)
+            raw, more = await self._send(again, reply_type)
             spent += more
-            value, problem = read_reply(raw, reply_type)
+            value, problem, _ = read_reply(raw, reply_type)
         if problem is None and self.cache:
             self.cache.put(request, raw)
         return Reply(
@@ -146,12 +156,24 @@ class LLMClient:
         )
 
     def _second_try(
-        self, request: CallRequest, raw: ProviderReply, problem: Problem
+        self, request: CallRequest, raw: ProviderReply, problem: Problem, why: str | None
     ) -> CallRequest:
-        """A cut-off answer gets more room, unless it ended in endless blank lines.
+        """An answer that broke a rule goes back with the reason. A cut-off answer gets more room,
+        unless it ended in endless blank lines.
 
         Those come from a model that is stuck, and more room would only cost more.
         """
+        if why:
+            correction = f"That reply cannot be used. {why}. Send all of it again with this fixed."
+            return request.model_copy(
+                update={
+                    "messages": (
+                        *request.messages,
+                        Message(role="assistant", content=raw.text),
+                        Message(role="user", content=correction),
+                    )
+                }
+            )
         stuck = raw.text[-40:].isspace()
         if problem != "cut_off" or stuck:
             return request
@@ -187,8 +209,10 @@ class LLMClient:
                 raise
             rupees = self.meter.settle(held, request.model, raw.usage)
             await self._tell_waiting_calls()
-            _, problem = read_reply(raw, reply_type)
-            self._record(request, raw, rupees=rupees, result=problem or "ok", started=started)
+            _, problem, why = read_reply(raw, reply_type)
+            self._record(
+                request, raw, rupees=rupees, result=problem or "ok", why=why, started=started
+            )
             return raw, spent + rupees
         raise AssertionError("unreachable: the last attempt returns or raises")
 
@@ -224,6 +248,7 @@ class LLMClient:
         *,
         rupees: Decimal,
         result: str,
+        why: str | None = None,
         started: float | None = None,
         error: ProviderError | None = None,
         from_cache: bool = False,
@@ -236,6 +261,7 @@ class LLMClient:
             "run_no": request.run_no,
             "call_no": request.call_no,
             "result": result,
+            "why": why,
             "from_cache": from_cache,
             "seconds": None if started is None else round(self._clock() - started, 3),
             "rupees_before_gst": round(float(rupees), 6),

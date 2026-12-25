@@ -34,7 +34,7 @@ CONCERNS = {
 
 def crowd(request: CallRequest):
     """Answers every kind of request a rehearsal makes, the same way each time."""
-    user = request.messages[-1].content
+    user = request.messages[1].content
     answer = ANSWERS[request.reply_name](request, user)
     usage = Usage(
         input_tokens=sum(len(message.content) for message in request.messages) // 3,

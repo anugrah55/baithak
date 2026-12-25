@@ -39,6 +39,10 @@ def of_everyone(count: int, results: Results) -> str:
     return f"{count} of {results.answered} simulated people"
 
 
+def in_target(theme: ThemeResult, results: Results) -> str:
+    return f"{theme.people_in_target} of {results.answered_in_target} in the target"
+
+
 def _banner(results: Results) -> str:
     missing = results.asked - results.answered
     unusable = f" {missing} more gave no usable answer." if missing else ""
@@ -76,8 +80,8 @@ def _themes(results: Results) -> str:
     if not results.themes:
         return f"{heading}\n\nNobody raised an objection. Do not read that as a good sign."
     intro = (
-        "Most people in the target first. The counts show how often a language model raised a "
-        "concern while playing these people, not how common it is in India."
+        "Most common first. The counts show how often a language model raised a concern while "
+        "playing these people, not how common it is in India."
     )
     blocks = [_theme(theme, results) for theme in results.themes[:SHOWN_IN_FULL]]
     rest = [
@@ -86,9 +90,15 @@ def _themes(results: Results) -> str:
     ]
     if rest:
         blocks.append("### Raised less often\n\n" + "\n".join(rest))
-    if results.said_once:
-        lines = "\n".join(_quote(quote) for quote in results.said_once)
+    if results.fits_none:
+        lines = "\n".join(_quote(quote) for quote in results.fits_none)
         blocks.append(f"### Did not fit any concern above\n\n{lines}")
+    if results.not_sorted:
+        lines = "\n".join(_quote(quote) for quote in results.not_sorted)
+        blocks.append(
+            f"### Not sorted\n\nThe model gave no usable answer about these, so some counts above "
+            f"may be too low. Running this again is almost free and may fix it.\n\n{lines}"
+        )
     return "\n\n".join([heading, intro, *blocks])
 
 
@@ -96,8 +106,8 @@ def _theme(theme: ThemeResult, results: Results) -> str:
     quotes = "\n".join(_quote(quote) for quote in theme.quotes)
     return (
         f"### {theme.letter}. {theme.name}\n\n"
-        f"**{of_everyone(theme.people, results)}** ({theme.people_in_target} of "
-        f"{results.answered_in_target} in the target). {_plain(theme.concern)}\n\n{quotes}"
+        f"**{of_everyone(theme.people, results)}** ({in_target(theme, results)}). "
+        f"{_plain(theme.concern)}\n\n{quotes}"
     )
 
 
@@ -153,10 +163,10 @@ def _limits(results: Results) -> str:
         "Anything about income. The dataset has none, so spending, payment habits and who decides "
         "are assumptions. Only the base spending figures are official (MOSPI, 2023-24).",
     ]
-    if results.near_duplicates > TOO_MANY * results.answered:
+    if results.sound_alike > TOO_MANY * results.answered:
         limits.append(
-            f"How varied opinions are. {of_everyone(results.near_duplicates, results)} said nearly "
-            f"the same thing as someone else, so trust the counts even less than usual."
+            f"How varied opinions are. {of_everyone(results.sound_alike, results)} gave the same "
+            f"reasons as someone else, so trust the counts even less than usual."
         )
     return "## What this cannot tell you\n\n" + "\n".join(f"- {limit}" for limit in limits)
 

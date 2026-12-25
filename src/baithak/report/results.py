@@ -13,7 +13,7 @@ from baithak.prepare import Pitch
 from baithak.report.analyse import Analysis, InterviewGuide
 from baithak.simulate.group import Grouping, Said
 from baithak.simulate.react import Answer
-from baithak.simulate.sameness import near_duplicates
+from baithak.simulate.sameness import near_duplicates, same_concerns
 
 WARNING = (
     "Simulated. A language model wrote every answer and quote here. This is not market research, "
@@ -57,11 +57,12 @@ class Results(Strict):
     answered: int
     answered_in_target: int
     themes: tuple[ThemeResult, ...]
-    said_once: tuple[Quote, ...]  # objections that fitted no theme
+    fits_none: tuple[Quote, ...]  # objections unlike any theme
+    not_sorted: tuple[Quote, ...]  # objections the model gave no usable answer about
     price_reactions: dict[str, int]
     analysis: Analysis | None
     interview: InterviewGuide
-    near_duplicates: int
+    sound_alike: int
     notes: tuple[str, ...]
     rupees_with_gst: float
     reused_rupees_with_gst: float
@@ -128,11 +129,12 @@ def make_results(
         answered=len(valid),
         answered_in_target=len(target),
         themes=tuple(themes),
-        said_once=tuple(quote(said) for said in grouping.unsorted),
+        fits_none=tuple(quote(said) for said in grouping.fits_none),
+        not_sorted=tuple(quote(said) for said in grouping.failed),
         price_reactions=dict(prices.most_common()),
         analysis=analysis,
         interview=interview,
-        near_duplicates=len(near_duplicates(answers)),
+        sound_alike=len(near_duplicates(answers) | same_concerns(grouping.themes)),
         notes=tuple(notes),
         rupees_with_gst=rupees_with_gst,
         reused_rupees_with_gst=reused_rupees_with_gst,
