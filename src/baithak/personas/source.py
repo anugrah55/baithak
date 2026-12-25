@@ -4,6 +4,7 @@ Dataset: https://huggingface.co/datasets/nvidia/Nemotron-Personas-India (synthet
 """
 
 from pathlib import Path
+from typing import Literal
 
 import duckdb
 
@@ -16,8 +17,18 @@ REVISION = (
     "adefeefcc0fc3f85726d20bed0e4ed8d66372a54"  # pinned, so the same seed picks the same people
 )
 
-SPLITS: dict[Language, str] = {"hinglish": "hi_Latn_IN", "hindi": "hi_Deva_IN", "english": "en_IN"}
-DOWNLOAD_MB: dict[Language, int] = {"hinglish": 360, "hindi": 560, "english": 310}
+REMOTE = f"hf://datasets/{DATASET}@{REVISION}/data"
+
+# Names are found by their capital letters, and Devanagari has none. So Hindi cards read the
+# Hinglish texts, which describe the same people. The simulated people still answer in Hindi.
+Edition = Literal["hinglish", "english"]
+EDITION_FOR: dict[Language, Edition] = {
+    "hinglish": "hinglish",
+    "hindi": "hinglish",
+    "english": "english",
+}
+SPLITS: dict[Edition, str] = {"hinglish": "hi_Latn_IN", "english": "en_IN"}
+DOWNLOAD_MB: dict[Edition, int] = {"hinglish": 360, "english": 310}  # the second is an estimate
 LABELS_MB = 45
 
 # Labels are always read in English, so one set of filters works for every language.
@@ -47,29 +58,35 @@ def labels_file() -> Path:
 
 
 def text_file(language: Language) -> Path:
-    return folder() / f"text-{language}.parquet"
+    return folder() / f"text-{EDITION_FOR[language]}.parquet"
 
 
 def missing_mb(language: Language) -> int:
     """How much still has to be downloaded for this language."""
     labels = 0 if labels_file().exists() else LABELS_MB
-    return labels + (0 if text_file(language).exists() else DOWNLOAD_MB[language])
+    return labels + (0 if text_file(language).exists() else DOWNLOAD_MB[EDITION_FOR[language]])
 
 
 def download(language: Language) -> None:
     folder().mkdir(parents=True, exist_ok=True)
-    with duckdb.connect() as db:
+    with connect() as db:
         if not labels_file().exists():
             _fetch(db, SPLITS["english"], LABELS, labels_file())
         if not text_file(language).exists():
-            _fetch(db, SPLITS[language], TEXTS, text_file(language))
+            _fetch(db, SPLITS[EDITION_FOR[language]], TEXTS, text_file(language))
         _check(db, language)
+
+
+def connect() -> duckdb.DuckDBPyConnection:
+    db = duckdb.connect()
+    db.execute("SET enable_progress_bar=false")
+    return db
 
 
 def _fetch(
     db: duckdb.DuckDBPyConnection, split: str, columns: tuple[str, ...], target: Path
 ) -> None:
-    source = f"hf://datasets/{DATASET}@{REVISION}/data/{split}-*.parquet"
+    source = f"{REMOTE}/{split}-*.parquet"
     # Written under another name first, so a broken download is never mistaken for a finished one.
     part = target.with_suffix(".part")
     db.execute(

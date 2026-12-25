@@ -5,8 +5,9 @@ from pathlib import Path
 import pytest
 
 from baithak import config
+from tests.crowd import make_people
 
-TEST_SETTINGS = Path(__file__).resolve().parent / "config"
+TESTS = Path(__file__).resolve().parent
 
 
 @pytest.fixture(autouse=True)
@@ -23,8 +24,13 @@ def no_network(monkeypatch):
 
 @pytest.fixture(autouse=True)
 def project(tmp_path, monkeypatch) -> Path:
-    """A throwaway project folder, so no test can read the real .env or write to runs/."""
-    shutil.copytree(TEST_SETTINGS, tmp_path / "config")
+    """A throwaway project folder, so no test can read the real .env or write to runs/.
+
+    Word lists and tables are the shipped ones. Models and prices are the tests' own, so changing a
+    price cannot break a test.
+    """
+    shutil.copytree(TESTS.parent / "config", tmp_path / "config")
+    shutil.copytree(TESTS / "config", tmp_path / "config", dirs_exist_ok=True)
     monkeypatch.setattr(config, "ROOT", tmp_path)
     monkeypatch.delenv("SARVAM_API_KEY", raising=False)
     return tmp_path
@@ -33,3 +39,12 @@ def project(tmp_path, monkeypatch) -> Path:
 @pytest.fixture
 def settings(project):
     return config.load_config()
+
+
+@pytest.fixture
+def people_on_disk(project) -> Path:
+    """A small made-up people dataset, as `baithak people` would leave it."""
+    folder = project / "data" / "people"
+    folder.mkdir(parents=True)
+    make_people(folder / "labels.parquet", folder / "text-hinglish.parquet")
+    return folder
