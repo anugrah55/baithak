@@ -21,6 +21,10 @@ class BudgetExceeded(BaithakError):
     """The next call could take the run past its spending cap."""
 
 
+class PeopleMissing(BaithakError):
+    """The simulated people are not on disk, or too few of them fit."""
+
+
 class ProviderError(BaithakError):
     """The model service refused a call, failed, or could not be reached."""
 
