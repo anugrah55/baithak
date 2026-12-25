@@ -50,6 +50,25 @@ def test_a_pause_holds_back_everyone_already_waiting():
     assert left[4] - left[3] == pytest.approx(1.2)
 
 
+def test_a_pause_reaches_a_caller_who_is_already_sleeping():
+    time = FakeTime()
+    pauses = [30]
+
+    async def sleep(seconds):
+        await time.sleep(seconds)
+        if pauses:
+            throttle.pause(pauses.pop())
+
+    throttle = Throttle(50, time.clock, sleep)
+
+    async def two_callers():
+        await throttle.wait()
+        await throttle.wait()
+
+    asyncio.run(two_callers())
+    assert time.now == pytest.approx(1.2 + 30)
+
+
 def test_a_saved_reply_comes_back(tmp_path):
     cache = ReplyCache(tmp_path)
     assert cache.get(a_request()) is None
