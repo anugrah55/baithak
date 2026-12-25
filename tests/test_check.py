@@ -7,6 +7,7 @@ from typer.testing import CliRunner
 from baithak import cli
 from baithak.errors import ProviderError
 from baithak.llm.fake import FakeProvider, fake_reply, filler
+from baithak.llm.sarvam import LivePrice
 from baithak.simulate.prompts import RULES, WRITE_IN, reaction_messages
 from tests.helpers import some_usage
 
@@ -28,9 +29,13 @@ def quick_and_in_date(project):
 def run(monkeypatch):
     """Runs `baithak check` against a scripted provider and returns the result and provider."""
 
-    def go(*options, script=None):
+    def go(*options, script=None, live=None):
+        async def live_prices(base_url):
+            return live or {}
+
         fake = FakeProvider(script)
         monkeypatch.setattr(cli, "make_provider", lambda settings: fake)
+        monkeypatch.setattr(cli, "fetch_prices", live_prices)
         return CliRunner().invoke(cli.app, ["check", *options]), fake
 
     return go
@@ -109,6 +114,22 @@ def test_a_cap_below_the_estimate_stops_before_any_call(run):
     assert result.exit_code == 1
     assert "--max-cost" in result.output
     assert fake.requests == []
+
+
+def test_the_price_file_is_compared_with_the_live_list(run):
+    same = {"sarvam-105b": LivePrice(input=10, cached_input="0.25", output=25)}
+    result, _ = run(live=same)
+    assert "matches Sarvam's live price list" in result.output
+
+    dearer = {"sarvam-105b": LivePrice(input=20, cached_input="0.25", output=25)}
+    result, fake = run(live=dearer)
+    assert result.exit_code == 1
+    assert "₹10 in the file, ₹20 now" in result.output
+    assert fake.requests == []
+
+    result, _ = run(live={})
+    assert result.exit_code == 0
+    assert "were not compared" in result.output
 
 
 def test_expired_prices_stop_paid_calls_but_not_a_dry_run(run, project):

@@ -1,10 +1,12 @@
 """Sarvam's chat API. Reference: https://docs.sarvam.ai/api-reference/chat/chat-completions-v2"""
 
+from decimal import Decimal
 from typing import Any
 
 import httpx
-from pydantic import SecretStr
+from pydantic import SecretStr, ValidationError
 
+from baithak.config import Prices, Strict
 from baithak.errors import ProviderError
 from baithak.llm.types import CallRequest, ProviderReply, Usage
 
@@ -105,8 +107,9 @@ def request_body(request: CallRequest) -> dict[str, Any]:
         },
     }
     if request.reasoning == "disabled":
-        # Reasoning is on by default. Only an explicit null turns it off; leaving it out does not.
-        body["reasoning_effort"] = None
+        # Reasoning is on unless told otherwise. This is the v2 value, from GET /v2/models; the null
+        # in Sarvam's guide is for v1. `baithak check` confirms it by counting reasoning tokens.
+        body["reasoning_effort"] = "none"
     elif request.reasoning != "not_supported":
         body["reasoning_effort"] = request.reasoning
     return body
@@ -122,6 +125,43 @@ def read_usage(usage: dict[str, Any] | None) -> Usage | None:
         output_tokens=usage["completion_tokens"],
         reasoning_tokens=(usage.get("completion_tokens_details") or {}).get("reasoning_tokens"),
     )
+
+
+class LivePrice(Strict):
+    """Rupees per 1 million tokens, before GST, as Sarvam lists them today."""
+
+    input: Decimal
+    cached_input: Decimal
+    output: Decimal
+
+
+async def fetch_prices(
+    base_url: str, transport: httpx.AsyncBaseTransport | None = None
+) -> dict[str, LivePrice]:
+    """Sarvam's public price list. It needs no key, so none is sent. Empty if it cannot be read."""
+    try:
+        async with httpx.AsyncClient(timeout=15, transport=transport) as http:
+            response = await http.get(f"{base_url}/models")
+        return {
+            model["id"]: LivePrice(
+                **{name: model["pricing"][name] for name in LivePrice.model_fields}
+            )
+            for model in response.json()["data"]
+            if set(LivePrice.model_fields) <= set(model.get("pricing") or {})
+        }
+    except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError, ValidationError):
+        return {}
+
+
+def price_changes(prices: Prices, live: dict[str, LivePrice]) -> list[str]:
+    """Where our price file differs from the live list."""
+    return [
+        f"{model} {name}: ₹{getattr(ours, name)} in the file, ₹{getattr(live[model], name)} now"
+        for model, ours in prices.models.items()
+        if model in live
+        for name in LivePrice.model_fields
+        if getattr(ours, name) != getattr(live[model], name)
+    ]
 
 
 def _seconds(value: str | None) -> float | None:

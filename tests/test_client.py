@@ -196,8 +196,9 @@ def test_two_bad_answers_are_reported_but_do_not_stop_the_run(bench, text, finis
     assert (reply.value, reply.problem) == (None, problem)
     assert b.sent == 2
     assert reply.rupees == b.meter.spent > 0
+    assert b.client.cache.get(b.provider.requests[0]) is None, "a bad answer must not be saved"
     b.ask()
-    assert b.sent == 4, "a bad answer must not be saved"
+    assert b.sent == 4
 
 
 def test_nothing_is_sent_once_the_cap_is_near(bench):

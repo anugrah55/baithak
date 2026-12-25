@@ -12,10 +12,10 @@ import typer
 
 from baithak import check as checks
 from baithak import config
-from baithak.errors import BaithakError, BudgetExceeded
+from baithak.errors import BaithakError, BudgetExceeded, PricesOutOfDate
 from baithak.llm.client import LLMClient
 from baithak.llm.cost import Meter, add_gst, estimate, show_rupees
-from baithak.llm.sarvam import SarvamProvider
+from baithak.llm.sarvam import SarvamProvider, fetch_prices, price_changes
 from baithak.llm.store import CallLog
 from baithak.llm.types import Provider
 
@@ -73,14 +73,31 @@ def check(
         meter = Meter(settings.prices, cap)
         for job in settings.models.jobs.values():
             meter.check_prices(job.model)
+        provider = make_provider(settings)
+        typer.echo(_compare_with_live_prices(settings))
         log = CallLog(_new_run_folder("check") / "calls.jsonl")
-        results = asyncio.run(_run_check(settings, meter, log))
+        results = asyncio.run(_run_check(provider, settings, meter, log))
         _show_check(settings, meter, results, log.path)
 
 
-async def _run_check(settings: config.Config, meter: Meter, log: CallLog) -> list[checks.Result]:
+def _compare_with_live_prices(settings: config.Config) -> str:
+    live = asyncio.run(fetch_prices(settings.models.base_url))
+    if not live:
+        return "Could not read Sarvam's live price list, so prices were not compared."
+    changes = price_changes(settings.prices, live)
+    if changes:
+        raise PricesOutOfDate(
+            f"Sarvam's prices have changed. {'; '.join(changes)}. "
+            f"Update config/prices.yaml, then run this again."
+        )
+    return "The price file matches Sarvam's live price list."
+
+
+async def _run_check(
+    provider: Provider, settings: config.Config, meter: Meter, log: CallLog
+) -> list[checks.Result]:
     # No saved replies here: a check that reads old answers would check nothing.
-    client = LLMClient(make_provider(settings), settings.models, meter, log=log)
+    client = LLMClient(provider, settings.models, meter, log=log)
     try:
         return await checks.run_steps(client)
     finally:

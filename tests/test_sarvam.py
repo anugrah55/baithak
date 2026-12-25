@@ -1,7 +1,6 @@
 """The exact requests sent to Sarvam and how its answers are read. Nothing leaves the machine."""
 
 import asyncio
-import json
 from decimal import Decimal
 
 import httpx
@@ -11,7 +10,7 @@ from pydantic import SecretStr
 from baithak.errors import ProviderError
 from baithak.llm.client import LLMClient
 from baithak.llm.cost import Meter
-from baithak.llm.sarvam import SarvamProvider, request_body
+from baithak.llm.sarvam import SarvamProvider, fetch_prices, price_changes, request_body
 from baithak.llm.store import CallLog
 from baithak.llm.throttle import Throttle
 from baithak.llm.types import Message, Usage
@@ -62,10 +61,8 @@ def test_the_request_goes_to_v2_with_the_key_in_its_header():
     assert KEY not in request.content.decode()
 
 
-def test_disabled_reasoning_is_sent_as_an_explicit_null():
-    body = json.loads(json.dumps(request_body(a_request(reasoning="disabled"))))
-    assert "reasoning_effort" in body
-    assert body["reasoning_effort"] is None
+def test_reasoning_is_turned_off_explicitly_because_it_is_on_by_default():
+    assert request_body(a_request(reasoning="disabled"))["reasoning_effort"] == "none"
 
 
 def test_other_reasoning_settings():
@@ -202,3 +199,47 @@ def test_the_key_never_reaches_an_error_or_the_log(settings, tmp_path):
     assert "[key]" in str(caught.value)
     assert "[key]" in log
     assert KEY not in str(caught.value) + repr(caught.value) + log
+
+
+def live_list(**changes):
+    pricing = {"input": 10.0, "cached_input": 0.25, "output": 25.0, **changes}
+    by_the_page = {"id": "some-other-api", "pricing": {"per_page": 0.5}}
+    return {"data": [{"id": "sarvam-105b", "pricing": pricing}, by_the_page, {"id": "unpriced"}]}
+
+
+def fetch(handler):
+    return asyncio.run(fetch_prices("https://api.sarvam.ai/v2", httpx.MockTransport(handler)))
+
+
+def test_the_live_price_list_is_read_without_a_key(settings):
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(200, json=live_list())
+
+    live = fetch(handler)
+    assert list(live) == ["sarvam-105b"]
+    assert price_changes(settings.prices, live) == []
+    assert str(seen[0].url) == "https://api.sarvam.ai/v2/models"
+    assert "api-subscription-key" not in seen[0].headers
+
+
+def test_a_changed_price_is_spelled_out(settings):
+    live = fetch(lambda request: httpx.Response(200, json=live_list(output=40.0)))
+    [change] = price_changes(settings.prices, live)
+    assert "sarvam-105b output" in change
+    assert "₹25 in the file" in change
+    assert "₹40" in change
+
+
+@pytest.mark.parametrize("answer", ["not json", "[]", '{"data": [1]}'])
+def test_an_unreadable_price_list_is_treated_as_missing(answer):
+    assert fetch(lambda request: httpx.Response(200, text=answer)) == {}
+
+
+def test_an_unreachable_price_list_is_treated_as_missing():
+    def handler(request):
+        raise httpx.ConnectError("x")
+
+    assert fetch(handler) == {}
