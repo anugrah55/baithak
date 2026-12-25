@@ -37,11 +37,12 @@ What to fill in
 - today_i: what you do now, in one or two sentences.
 - first_reaction: your first words on hearing about it, in one or two sentences.
 - would_consider: yes, maybe or no.
-- objections: what puts you off, strongest first, three at most. Each is one concern in one \
-sentence with one category: price, trust, need, habit, access, family, quality or other. Leave the \
-list empty if nothing puts you off.
+- objections: what would really stop you or bother you, strongest first. That may be nothing, one \
+thing or several. Never add one to fill the list, and never drop one that matters. Each is one \
+concern in one sentence with one category: price, trust, need, habit, access, family, quality or \
+other.
 - price_reaction: too_high, fair, so_low_i_doubt_quality, or cannot_say if you cannot judge.
-- questions_before_buying: what you would ask before paying, three at most. It may be empty.
+- questions_before_buying: what you would ask before paying. It may be empty.
 - who_else_decides: who else has a say, or nobody.
 - what_would_change_my_mind: the one thing that could change your answer, or nothing.
 

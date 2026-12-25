@@ -1,0 +1,201 @@
+"""Sorts objections into themes: one call names the concerns, then small batches are assigned.
+
+The model never counts. Every theme keeps links to the answers behind it, and code counts those.
+"""
+
+import string
+from collections.abc import Sequence
+from typing import Annotated, Any, Literal
+
+from pydantic import Field, create_model
+
+from baithak.checked import only_numbers_from
+from baithak.config import Strict, Written
+from baithak.errors import BaithakError
+from baithak.llm.client import LLMClient
+from baithak.llm.types import Message
+from baithak.simulate.react import Answer, all_or_stop
+
+MOST_THEMES = 20
+MOST_EXTRA_THEMES = 6
+BATCH = 25
+
+NAMING = """\
+Different people in India were told about the same thing for sale. Below is what puts them off, \
+one line each. Find the separate concerns behind these lines.
+
+- A concern is one specific reason, not a topic. "These shoes hurt my feet" and "these shoes wear \
+out fast" are both about the shoes, but they are two concerns.
+- Keep different reasons apart, even when they are close. Do not merge them under a broad name. \
+Name up to {most} concerns if the lines need that many.
+- If two lines give the same reason in different words, they are one concern. No two concerns on \
+your list may mean the same.
+- Cover every line, the rare ones too.
+- Use only what the lines say. Add no concern of your own.
+
+Write in plain English. For each concern:
+- name: a short name of two to six words
+- concern: one sentence saying exactly what worries these people, but not how many of them"""
+
+SORTING = """\
+Different people in India were told about the same thing for sale. Below are the concerns they \
+raised, each with a letter, and then a numbered list of what they said.
+
+For each number, give the letter of the one concern that has the same reason. The same topic is \
+not enough. If no concern has the same reason, answer none. Do not force it.
+
+The concerns
+{concerns}"""
+
+
+class Said(Strict):
+    """A link to one objection: which person, and which of their objections."""
+
+    person: int
+    position: int
+
+
+class Theme(Strict):
+    letter: str
+    name: str
+    concern: str
+    said: tuple[Said, ...]
+
+
+class Grouping(Strict):
+    themes: tuple[Theme, ...]  # most people in the target first
+    unsorted: tuple[Said, ...]  # objections that fitted no theme, or that the model left out
+
+
+class NamedConcern(Strict):
+    name: Written
+    concern: Written
+
+
+class Objected(Strict):
+    where: Said
+    text: str
+
+
+def objections_in(answers: Sequence[Answer]) -> list[Objected]:
+    return [
+        Objected(where=Said(person=answer.person, position=position), text=objection.text)
+        for answer in answers
+        if answer.reaction
+        for position, objection in enumerate(answer.reaction.objections)
+    ]
+
+
+async def group_objections(
+    client: LLMClient, answers: Sequence[Answer], *, run_no: int = 1
+) -> Grouping:
+    left = objections_in(answers)
+    found: list[tuple[NamedConcern, list[Said]]] = []
+    skipped: list[Said] = []
+    # The second round gives rare concerns that the first list missed a chance of their own.
+    for most in (MOST_THEMES, MOST_EXTRA_THEMES):
+        if len(left) < (1 if not found else 2):
+            break
+        concerns = await _name_concerns(client, left, most, run_no)
+        placed, failed = await _sort_into(client, left, concerns, run_no)
+        skipped += failed
+        found += [
+            (concern, [item.where for item in left if placed.get(item.where) == number])
+            for number, concern in enumerate(concerns)
+        ]
+        left = [item for item in left if item.where not in placed and item.where not in failed]
+    ranked = rank(found, {answer.person for answer in answers if answer.in_target})
+    return Grouping(
+        themes=tuple(
+            Theme(letter=label(place), name=one.name, concern=one.concern, said=tuple(said))
+            for place, (one, said) in enumerate(ranked)
+        ),
+        unsorted=(*(item.where for item in left), *skipped),
+    )
+
+
+def label(place: int) -> str:
+    """A to Z, then AA, AB and so on, so a long list of themes loses none."""
+    first, last = divmod(place, 26)
+    return (string.ascii_uppercase[first - 1] if first else "") + string.ascii_uppercase[last]
+
+
+def rank(
+    found: Sequence[tuple[NamedConcern, list[Said]]], target: set[int]
+) -> list[tuple[NamedConcern, list[Said]]]:
+    """Most different people in the target first, then most people overall. Empty themes go."""
+
+    def people(said: Sequence[Said]) -> set[int]:
+        return {one.person for one in said}
+
+    return sorted(
+        (theme for theme in found if theme[1]),
+        key=lambda theme: (-len(people(theme[1]) & target), -len(people(theme[1]))),
+    )
+
+
+async def _name_concerns(
+    client: LLMClient, items: Sequence[Objected], most: int, run_no: int
+) -> list[NamedConcern]:
+    said = "\n".join(f"- {item.text}" for item in items)
+    text = only_numbers_from(said)
+    shape = create_model("Concern", __base__=NamedConcern, name=(text, ...), concern=(text, ...))
+    # A few more than asked for is fine. A runaway list is not.
+    concerns = create_model(
+        "Concerns",
+        __base__=Strict,
+        concerns=(Annotated[list[shape], Field(min_length=1, max_length=most + 5)], ...),
+    )
+    messages = (
+        Message(role="system", content=NAMING.format(most=most)),
+        Message(role="user", content=f"What puts them off\n{said}"),
+    )
+    reply = await client.ask("synthesis", messages, concerns, run_no=run_no)
+    if reply.value is None:
+        raise BaithakError(
+            f"The model could not sort the objections into themes ({reply.problem}). The answers "
+            f"are saved, so running this again costs almost nothing."
+        )
+    named: Any = reply.value
+    return [NamedConcern(name=one.name, concern=one.concern) for one in named.concerns]
+
+
+async def _sort_into(
+    client: LLMClient, items: Sequence[Objected], concerns: Sequence[NamedConcern], run_no: int
+) -> tuple[dict[Said, int], list[Said]]:
+    """Which concern each objection belongs to, and those the model gave no usable answer for.
+
+    An objection in neither fits no concern on the list.
+    """
+    letters = string.ascii_uppercase[: len(concerns)]
+    listed = "\n".join(
+        f"{letter}. {concern.name}: {concern.concern}"
+        for letter, concern in zip(letters, concerns, strict=True)
+    )
+    system = Message(role="system", content=SORTING.format(concerns=listed))
+    choice = Literal[(*letters, "none")]
+
+    async def sort_batch(batch: Sequence[Objected]) -> tuple[dict[Said, int], list[Said]]:
+        # One required field for each objection, so none can be skipped or counted twice.
+        shape = create_model(
+            "Sorted",
+            __base__=Strict,
+            **{f"n{number}": (choice, ...) for number in range(1, len(batch) + 1)},
+        )
+        lines = "\n".join(f"{number}. {item.text}" for number, item in enumerate(batch, 1))
+        messages = (system, Message(role="user", content=f"What they said\n{lines}"))
+        reply = await client.ask("synthesis", messages, shape, run_no=run_no)
+        if reply.value is None:
+            return {}, [item.where for item in batch]
+        letter_of = reply.value.model_dump()
+        placed = {
+            item.where: letters.index(letter_of[f"n{number}"])
+            for number, item in enumerate(batch, 1)
+            if letter_of[f"n{number}"] != "none"
+        }
+        return placed, []
+
+    batches = [items[start : start + BATCH] for start in range(0, len(items), BATCH)]
+    results = await all_or_stop([sort_batch(batch) for batch in batches])
+    placed = {where: number for result, _ in results for where, number in result.items()}
+    return placed, [where for _, failed in results for where in failed]
