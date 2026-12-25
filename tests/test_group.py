@@ -84,12 +84,29 @@ def test_a_concern_that_is_listed_twice_becomes_one_theme(settings):
         if request.reply_name != "Concerns":
             return reply
         once = json.loads(reply.text)["concerns"]
-        again = {"name": "FAKE daam again", "concern": "FAKE people worry about daam again"}
+        again = {"name": "FAKE daam again", "concern": "FAKE daam"}
         return fake_reply(json.dumps({"concerns": [*once, again]}))
 
     result, _ = group(settings, ANSWERS, stutters)
     assert [theme.name for theme in result.themes] == ["FAKE daam", "FAKE swaad"]
     assert len(result.themes[0].said) == 3
+
+
+def test_a_list_of_thirty_concerns_is_fine_but_an_endless_one_is_not(settings):
+    """The first real run named 30 concerns for 60 people, and was refused for it."""
+
+    def naming(count):
+        names = ["FAKE daam", *(f"FAKE word{'x' * n}" for n in range(count))]
+        concerns = [{"name": name, "concern": "FAKE"} for name in names]
+        text = json.dumps({"concerns": concerns})
+        return lambda request: (
+            fake_reply(text) if request.reply_name == "Concerns" else crowd(request)
+        )
+
+    result, _ = group(settings, ANSWERS, naming(29))
+    assert result.themes[0].name == "FAKE daam"
+    with pytest.raises(BaithakError, match="wrong_shape"):
+        group(settings, ANSWERS, naming(60))
 
 
 def test_objections_that_fit_nothing_get_a_second_chance(settings):
@@ -129,7 +146,8 @@ def test_a_run_without_a_list_of_concerns_stops_and_says_so(settings):
 
 def test_the_model_cannot_add_numbers_to_a_concern(settings):
     def counting(request):
-        text = json.dumps({"concerns": [{"name": "FAKE", "concern": "FAKE 14 people said so"}]})
+        concern = {"name": "FAKE", "concern": "FAKE 14 people said so"}
+        text = json.dumps({"concerns": [concern]})
         return fake_reply(text) if request.reply_name == "Concerns" else crowd(request)
 
     with pytest.raises(BaithakError, match="wrong_shape"):

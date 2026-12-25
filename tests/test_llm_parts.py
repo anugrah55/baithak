@@ -11,7 +11,7 @@ from baithak.llm.schema import strict_schema
 from baithak.llm.store import CallLog, ReplyCache
 from baithak.llm.throttle import Throttle
 from baithak.llm.types import Message
-from baithak.simulate.schema import Reaction
+from baithak.simulate.schema import Objection, Reaction
 from tests.helpers import THINKER, FakeTime, a_request
 
 
@@ -125,6 +125,18 @@ def test_the_schema_is_strict_all_the_way_down():
 def test_a_person_describes_today_before_judging_the_pitch():
     fields = list(strict_schema(Reaction)["properties"])
     assert fields[:3] == ["today_i", "first_reaction", "would_consider"]
+
+
+@pytest.mark.parametrize(
+    ("written", "kept"),
+    [
+        ("Meri shift mein problem hogi, access.", "Meri shift mein problem hogi"),
+        ("Mujhe variety pasand hai. need", "Mujhe variety pasand hai."),
+        ("Mujhe in par bilkul nahi hai trust", "Mujhe in par bilkul nahi hai trust"),
+    ],
+)
+def test_a_category_written_into_the_sentence_is_taken_out(written, kept):
+    assert Objection(text=written, category="other").text == kept
 
 
 def test_a_blank_form_is_not_an_answer():

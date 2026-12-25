@@ -77,11 +77,11 @@ def _concerns(request: CallRequest, user: str) -> dict:
 def _repeats(request: CallRequest, user: str) -> dict:
     """Two concerns repeat each other if they are about the same word."""
     first: dict[str, str] = {}
-    listed = re.findall(r"^([A-Z])\. FAKE (\w+)", request.messages[0].content, re.M)
+    listed = re.findall(r"^([A-Z]+)\. FAKE (\w+)", request.messages[0].content, re.M)
     repeats = {letter: first.setdefault(word, letter) for letter, word in listed}
     return {
-        letter: "none" if earlier == letter else earlier
-        for letter, earlier in list(repeats.items())[1:]
+        letter: {"settled_by": "FAKE", "repeats": "none" if earlier == letter else earlier}
+        for letter, earlier in repeats.items()
     }
 
 

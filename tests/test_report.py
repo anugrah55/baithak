@@ -19,7 +19,7 @@ from baithak.report.analyse import (
     write_questions,
 )
 from baithak.report.results import WARNING, Quote, make_results
-from baithak.report.write import write_report
+from baithak.report.write import make_up, write_report
 from baithak.simulate.group import Grouping, Said, Theme
 from tests.crowd import crowd
 from tests.helpers import a_client
@@ -180,6 +180,18 @@ def test_the_analysis_never_sees_anyones_gender_or_place():
     assert "FAKE clerk" in sent
     assert MONEY.monthly_household_spend_band not in sent
     assert not re.search(r"\b(?:female|male|woman|man)\b", sent)
+
+
+def test_ages_and_spending_are_listed_in_order():
+    bands = ["₹10,000 to ₹15,000", "under ₹5,000", "₹5,000 to ₹7,500"]
+    crowded = [
+        person(n).model_copy(
+            update={"money": MONEY.model_copy(update={"monthly_household_spend_band": band})}
+        )
+        for n, band in enumerate(bands, 1)
+    ]
+    rows = [value for name, value, *_ in make_up(crowded, load_job_groups()) if "spend" in name]
+    assert rows == ["under ₹5,000", "₹5,000 to ₹7,500", "₹10,000 to ₹15,000"]
 
 
 def test_a_refused_analysis_is_tried_again_with_the_reason():

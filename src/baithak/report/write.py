@@ -1,5 +1,6 @@
 """Writes the results as a Markdown report a founder can read."""
 
+import re
 from collections import Counter
 from collections.abc import Callable, Mapping, Sequence
 
@@ -10,6 +11,8 @@ from baithak.report.results import Quote, Results, ThemeResult
 from baithak.simulate.sameness import TOO_MANY
 
 SHOWN_IN_FULL = 12
+SPENDING = "Household spending a month"
+IN_ORDER = {"Age", SPENDING}
 
 PRICE_WORDS = {
     "too_high": "too high",
@@ -187,15 +190,23 @@ def make_up(people: Sequence[Person], jobs: JobGroups) -> list[tuple[str, str, i
         ("Age", lambda person: age_band(person.age)),
         ("Work", lambda person: jobs.by_key[person.job_group].name),
         ("Place", lambda person: person.district),
-        ("Household spending a month", lambda p: p.money.monthly_household_spend_band),
+        (SPENDING, lambda person: person.money.monthly_household_spend_band),
     )
     rows = []
     for name, value_of in traits:
         inside = Counter(value_of(person) for person in people if person.in_target)
         outside = Counter(value_of(person) for person in people if not person.in_target)
-        for value in sorted(inside | outside, key=lambda v: (-(inside[v] + outside[v]), v)):
-            rows.append((name, value, inside[value], outside[value]))
+        values = sorted(inside | outside, key=lambda v: (-(inside[v] + outside[v]), v))
+        if name in IN_ORDER:
+            values.sort(key=_first_number)
+        rows += [(name, value, inside[value], outside[value]) for value in values]
     return rows
+
+
+def _first_number(value: str) -> int:
+    """Sorts "under ₹5,000" before "₹5,000 to ₹7,500"."""
+    number = int(re.sub(r"\D", "", value.split(" to ")[0]))
+    return number - value.startswith("under")
 
 
 def make_up_table(people: Sequence[Person], jobs: JobGroups) -> str:

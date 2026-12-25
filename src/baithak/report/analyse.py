@@ -7,7 +7,7 @@ from typing import Annotated, Any, Literal
 from pydantic import AfterValidator, Field, create_model
 
 from baithak.card import IdeaCard
-from baithak.checked import NoCounts, words_without_counts
+from baithak.checked import NoCounts, hide_numbers, words_without_counts
 from baithak.config import Strict
 from baithak.llm.client import LLMClient
 from baithak.llm.types import Message
@@ -163,8 +163,9 @@ async def analyse(
             f"The offer\n{pitch.text()}",
             f"Who it is for\n{card.target}",
             f"The concerns, most common first\n{listed(themes)}",
-            f"Open to it: they said yes or maybe\n{_said_by(people, answers, 'yes', 'maybe')}",
-            f"Not open to it: they said no\n{_said_by(people, answers, 'no')}",
+            f"Open to it: they said yes or maybe\n"
+            f"{_said_by(people, answers, pitch, 'yes', 'maybe')}",
+            f"Not open to it: they said no\n{_said_by(people, answers, pitch, 'no')}",
         ]
     )
     messages = (Message(role="system", content=ANALYSIS), Message(role="user", content=given))
@@ -230,18 +231,20 @@ def listed(themes: Sequence[Theme]) -> str:
     return "\n".join(f"{theme.letter}. {theme.name}: {theme.concern}" for theme in themes)
 
 
-def _said_by(people: Mapping[int, Person], answers: Sequence[Answer], *choices: str) -> str:
+def _said_by(
+    people: Mapping[int, Person], answers: Sequence[Answer], pitch: Pitch, *choices: str
+) -> str:
     lines = [
-        _one_line(people[answer.person], answer)
+        _one_line(people[answer.person], answer, pitch)
         for answer in answers
         if answer.reaction and answer.reaction.would_consider in choices
     ]
     return "\n".join(lines) or "- nobody"
 
 
-def _one_line(person: Person, answer: Answer) -> str:
-    """One person for the model to read. Gender is left out, so it cannot be used, and so are
-    spending figures, which the model kept quoting back."""
+def _one_line(person: Person, answer: Answer, pitch: Pitch) -> str:
+    """One person for the model to read. Gender is left out, so it cannot be used. So are amounts
+    of money that are not in the offer, because "they would pay ₹1,800" would be a forecast."""
     money, said = person.money, answer.reaction
     who = (
         f"{'In the target' if person.in_target else 'Outside the target'}. {person.age}, "
@@ -249,7 +252,8 @@ def _one_line(person: Person, answer: Answer) -> str:
         f"{WATCHES_PRICES[money.price_sensitivity]} "
         f"{PAYS[money.usual_payment]} {DECIDES[money.who_decides]}"
     )
-    return (
-        f"- {who} Today: {said.today_i} Reaction: {said.first_reaction} "
+    words = (
+        f"Today: {said.today_i} Reaction: {said.first_reaction} "
         f"Could change their mind: {said.what_would_change_my_mind or 'nothing'}"
     )
+    return f"- {who} {hide_numbers(words, pitch.text())}"

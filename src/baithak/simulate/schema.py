@@ -3,12 +3,20 @@
 The order of the fields matters: a person describes today before judging the pitch.
 """
 
+import re
 from typing import Literal
+
+from pydantic import field_validator
 
 from baithak.checked import Sentence
 from baithak.config import Strict
 
 Category = Literal["price", "trust", "need", "habit", "access", "family", "quality", "other"]
+
+
+LABEL_AT_THE_END = re.compile(
+    r"(?<=[.,;])\s*(?:price|trust|need|habit|access|family|quality|other)\.?$", re.IGNORECASE
+)
 
 
 class Objection(Strict):
@@ -17,6 +25,12 @@ class Objection(Strict):
 
     text: Sentence
     category: Category
+
+    @field_validator("text")
+    @classmethod
+    def _without_label(cls, text: str) -> str:
+        """The model sometimes writes the category at the end of the sentence as well."""
+        return LABEL_AT_THE_END.sub("", text).rstrip(" ,;")
 
 
 class Reaction(Strict):

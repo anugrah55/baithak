@@ -19,6 +19,7 @@ from baithak.simulate.react import Answer, all_or_stop
 
 MOST_THEMES = 20
 MOST_EXTRA_THEMES = 6
+LONGEST_LIST = 40  # before repeats are dropped. More than this is a model that cannot stop
 BATCH = 25
 
 NAMING = """\
@@ -45,9 +46,10 @@ REPEATS = """\
 Different people in India were told about the same thing for sale. Below are the concerns they \
 raised, each with a letter. The list was made in a hurry and some concerns are on it twice.
 
-For each concern after the first, give the letter of the earlier concern it repeats. It repeats \
-one if the same change by the seller would settle both, whatever the personal reasons behind them. \
-The same topic is not enough: if it needs a change of its own, answer none.
+Go through the list in order. For each concern:
+- settled_by: the one change by the seller that would settle it, in a few words
+- repeats: if that same change would also settle an earlier concern, the letter of that earlier \
+concern. If it needs a change of its own, none, even when the topic is the same.
 
 The concerns
 {concerns}"""
@@ -85,6 +87,9 @@ class Grouping(Strict):
 
 
 class NamedConcern(Strict):
+    """The name comes first. With the sentence first, a model rewrites the lines one by one instead
+    of finding what they have in common."""
+
     name: Written
     concern: Written
 
@@ -163,11 +168,10 @@ async def _name_concerns(
     covered = "\n".join(f"- {one.name}: {one.concern}" for one in known)
     text = only_numbers_from(said)
     shape = create_model("Concern", __base__=NamedConcern, name=(text, ...), concern=(text, ...))
-    # A few more than asked for is fine. A runaway list is not.
     concerns = create_model(
         "Concerns",
         __base__=Strict,
-        concerns=(Annotated[list[shape], Field(min_length=1, max_length=most + 5)], ...),
+        concerns=(Annotated[list[shape], Field(min_length=1, max_length=LONGEST_LIST)], ...),
     )
     messages = (
         Message(role="system", content=NAMING.format(most=most)),
@@ -184,7 +188,7 @@ async def _name_concerns(
             f"are saved, so running this again costs almost nothing."
         )
     named: Any = reply.value
-    return [NamedConcern(name=one.name, concern=one.concern) for one in named.concerns]
+    return [NamedConcern.model_validate(one.model_dump()) for one in named.concerns]
 
 
 async def _drop_repeats(
@@ -193,14 +197,22 @@ async def _drop_repeats(
     """A list made in one go often names a concern twice. The first mention stays."""
     if len(concerns) < 2:
         return list(concerns)
-    letters = string.ascii_uppercase[: len(concerns)]
+    letters = [label(place) for place in range(len(concerns))]
+    # Writing down what would settle a concern, just before deciding, makes the decision better.
     shape = create_model(
         "Repeats",
         __base__=Strict,
         **{
-            letter: (Literal[(*letters[:place], "none")], ...)
+            letter: (
+                create_model(
+                    f"Look{letter}",
+                    __base__=Strict,
+                    settled_by=(Written, ...),
+                    repeats=(Literal[(*letters[:place], "none")], ...),
+                ),
+                ...,
+            )
             for place, letter in enumerate(letters)
-            if place
         },
     )
     system = Message(role="system", content=REPEATS.format(concerns=_lettered(concerns)))
@@ -208,18 +220,18 @@ async def _drop_repeats(
     reply = await client.ask("synthesis", (system, ask), shape, run_no=run_no)
     if reply.value is None:
         return list(concerns)
-    repeats = reply.value.model_dump()
+    looks = reply.value.model_dump()
     return [
         concern
         for letter, concern in zip(letters, concerns, strict=True)
-        if repeats.get(letter, "none") == "none"
+        if looks[letter]["repeats"] == "none"
     ]
 
 
 def _lettered(concerns: Sequence[NamedConcern]) -> str:
     return "\n".join(
-        f"{letter}. {concern.name}: {concern.concern}"
-        for letter, concern in zip(string.ascii_uppercase, concerns, strict=False)
+        f"{label(place)}. {concern.name}: {concern.concern}"
+        for place, concern in enumerate(concerns)
     )
 
 
@@ -230,7 +242,7 @@ async def _sort_into(
 
     An objection in neither fits no concern on the list.
     """
-    letters = string.ascii_uppercase[: len(concerns)]
+    letters = [label(place) for place in range(len(concerns))]
     system = Message(role="system", content=SORTING.format(concerns=_lettered(concerns)))
     choice = Literal[(*letters, "none")]
 
