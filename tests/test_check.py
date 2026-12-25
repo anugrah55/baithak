@@ -73,6 +73,7 @@ def test_a_good_check_reports_every_finding(run, project):
     assert "none with it off, 350 reasoning tokens with it on" in result.output
     assert "800 of 900 input tokens came from the cache" in result.output
     assert "Characters per token" in result.output
+    assert "2nd try" not in result.output
     assert 'Sample reply [simulated]: "FAKE"' in result.output
     [log] = project.glob("runs/check-*/calls.jsonl")
     lines = [json.loads(line) for line in log.read_text().splitlines()]
@@ -146,7 +147,7 @@ def test_an_answer_that_needed_a_second_try_is_not_called_ok(run):
 
     result, fake = run(script=script)
     assert len(fake.requests) == 5
-    assert "2nd try" in result.output
+    assert "The cost covers both" in result.output
     assert "is shaky" in result.output
 
 

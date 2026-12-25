@@ -128,6 +128,8 @@ def _show_check(
                 show_rupees(result.rupees),
             )
         )
+    if any(result.tries > 1 for result in results):
+        typer.echo("2nd try: the tokens are for the second reply only. The cost covers both.")
     typer.echo("")
     for finding in checks.findings(settings, results):
         typer.echo(f"- {finding}")
