@@ -1,0 +1,54 @@
+# Baithak: rules for every session
+
+Baithak is a rehearsal room for Indian founders. It shows likely objections and questions to test with real people. It never predicts sales. These rules come from sections 0, 6, 8 and 9 of the owner's build brief. `DECISIONS.md` records what was chosen and why.
+
+## How we work
+
+- Plan first, then wait for the owner's OK before writing code.
+- One milestone at a time: M0 base, M1 card to report plus evaluation, M2 web app, M3 extra simulations, M4 real interviews. At the end of each, show it running, what it cost and what is uncertain. Do not start the next one without the owner's OK.
+- Check current docs before using a library or API. If they disagree with the brief, follow the docs and tell the owner.
+- Never invent data: no made-up customers, interview notes, market figures or test results. Ask for anything only the owner can provide.
+- Keep it small. Add no framework, database or service the current milestone does not need.
+
+## Evaluation: the gate for M1
+
+The question: does asking many personas find real objections better than just asking the model?
+
+- **Inputs:** `eval/<business>/` holds `idea.yaml` and `real_objections.yaml`. The owner writes the real objections before seeing any model output. The card must not contain objections already heard in those interviews.
+- **Three systems**, each returning a ranked top 10 in the same format:
+  - Swarm: the full pipeline.
+  - Baseline A, just ask: one strong `sarvam-105b` call for the 10 objections Indian customers are most likely to raise.
+  - Baseline B, no personas: the same pipeline, model, number of calls and grouping, with the persona and money layers removed.
+- **Judging:** the judge is not told which system wrote what. A match is the same concern, not merely the same topic. Each real objection counts once. The owner spot-checks at least 20%.
+- **Report:** recall@10, precision@10, and unmatched items the owner marks as worth asking anyway.
+- **Runs:** three fresh runs per system. Show the mean and the range.
+- **Tuning:** tune prompts on business 1 only. Do not touch the others until the final comparison.
+- **Pass:** the swarm's mean recall@10 beats both baselines on every business not tuned on. This is a direction, not proof.
+- **Fail:** stop, say so plainly and suggest changes. Do not start M2, and do not change the scoring to make it pass.
+- **No notes yet:** use fixtures whose names start with `FAKE_` and report the gate as **not evaluated**.
+
+The scoring details fixed before any results are in `DECISIONS.md`. Before an evaluation, or any other batch of runs, show the total estimate and wait for the owner's OK.
+
+## Hard rules
+
+- Simulated quotes are always labelled as simulated, exports included. Build nothing that produces testimonials or reviews, or that removes the label.
+- Nothing is ever sent to real people: no WhatsApp, SMS or email integration.
+- Interview notes need consent. Strip names, phone numbers and emails locally before any model call, keep notes out of git, provide a delete command, and follow India's Digital Personal Data Protection Act, 2023.
+- Credit Nemotron-Personas-India (CC BY 4.0) in the README and the report footer.
+- Keys live in `.env`; commit only `.env.example`. Use only the keys there, never ones from the shell or elsewhere on this machine. Never print a key, open `.env`, or ask for a key in chat.
+
+Two more from the rest of the brief: never use religion or caste to select, describe or predict anyone, and never copy MiroFish code into this repo (it is AGPL-3.0).
+
+## Engineering
+
+- Unit tests cover sampling, the money layer, cost maths, parsing, counting and scoring. Tests use the fake model client and never touch the network.
+- With no API key, build against the fake client and say what is needed.
+- Small commits with clear messages. Record choices in `DECISIONS.md`.
+- The README takes a new person from clone to first report in five minutes.
+
+```
+uv run pytest                    # offline tests
+uv run ruff check . && uv run ruff format --check .
+uv run baithak check --dry-run   # what the real check would cost, no key needed
+uv run baithak check             # a few small real calls
+```
