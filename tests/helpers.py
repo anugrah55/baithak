@@ -1,9 +1,15 @@
 """Small builders shared by the tests."""
 
 import asyncio
+from decimal import Decimal
 
 from pydantic import BaseModel
 
+from baithak.config import Config
+from baithak.llm.client import LLMClient
+from baithak.llm.cost import Meter
+from baithak.llm.fake import FakeProvider
+from baithak.llm.throttle import Throttle
 from baithak.llm.types import CallRequest, Message, Usage
 
 # The two models in tests/config/.
@@ -35,6 +41,17 @@ def some_usage(fresh=1000, cached=None, output=200, reasoning=None) -> Usage:
         cached_tokens=cached,
         output_tokens=output,
         reasoning_tokens=reasoning,
+    )
+
+
+def a_client(settings: Config, script=None, *, cap=100, **options) -> LLMClient:
+    """A client on the fake provider, with no waiting between calls."""
+    return LLMClient(
+        FakeProvider(script, turns=3),
+        settings.models,
+        Meter(settings.prices, Decimal(cap)),
+        throttle=Throttle(per_minute=1_000_000),
+        **options,
     )
 
 
