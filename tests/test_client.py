@@ -218,7 +218,7 @@ def test_many_calls_at_once_stay_under_the_cap(bench):
     assert b.meter.held == 0
 
 
-def test_an_interrupted_call_is_counted_as_the_worst_case(bench):
+def test_an_interrupted_call_is_logged_and_counted_as_the_worst_case(bench):
     def interrupted(request):
         raise asyncio.CancelledError
 
@@ -227,3 +227,6 @@ def test_an_interrupted_call_is_counted_as_the_worst_case(bench):
         b.ask()
     assert b.meter.spent > 0
     assert b.meter.held == 0
+    [line] = b.lines
+    assert line["result"] == "interrupted"
+    assert line["rupees_before_gst"] > 0

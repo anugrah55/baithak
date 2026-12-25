@@ -159,7 +159,8 @@ class LLMClient:
                 continue
             except BaseException:
                 # Interrupted mid-call. The service may still bill it.
-                self.meter.settle(held, request.model, None)
+                rupees = self.meter.settle(held, request.model, None)
+                self._record(request, None, rupees=rupees, result="interrupted", started=started)
                 raise
             rupees = self.meter.settle(held, request.model, raw.usage)
             _, problem = read_reply(raw, reply_type)
