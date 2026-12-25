@@ -45,7 +45,7 @@ The plan asked five questions. The owner approved the plan without answering the
 ### Money
 
 - **The cap includes GST** at an assumed 18%, because that is what leaves the account. The log records rupees before GST, to match Sarvam's price list.
-- **Each call sets aside the most it could cost before it is sent.** If that does not fit under the cap, the call is refused. This holds even with many calls in flight. The price is that a run with a tight cap can stop a little early.
+- **Each call sets aside the most it could cost before it is sent.** If that does not fit under the cap, the call is refused. This holds even with many calls in flight. A call that does not fit first waits for running calls to finish, since they usually cost less than was set aside.
 - **When the real cost is unknown, the highest possible cost is counted.** This covers timeouts, interrupted calls and replies without token counts.
 
 ### Calls
@@ -73,8 +73,24 @@ Two runs of `baithak check` made nine calls and cost ₹0.13 with GST, worked ou
 - **Reactions on `sarvam-105b-conversations`:** four of five replies were good. The fifth stopped one field short and wrote blank lines up to the token limit. Our guess is that the model wanted to end there while the schema still required the last field. The second try worked.
 - **`sarvam-105b` with reasoning off:** two of two were good, with no reasoning tokens, so the backup works. `"none"` most likely does its job. The same prompt counted 607 input tokens with it, exactly as on the model that never reasons, and 603 with `low`.
 - **`sarvam-105b` with low reasoning:** neither call did any reasoning. One copied a short text correctly, and the other returned a blank form. Our guess is that the schema forces JSON from the first token, which leaves no room to think. Sarvam's guide describes a similar clash on `qwen38-27b`.
-- **First step of M1:** `synthesis` still uses low reasoning with a schema, the pairing that returned the blank form. Try low reasoning without a schema and check the JSON ourselves. If that fails, use reasoning off with a schema, which worked both times.
+- **First step of M1:** find settings for `synthesis`, because it used low reasoning with a schema, the pairing that returned the blank form. The test is described under M1.
 - **Input caching works:** in the second call with the same opening, 544 to 576 of about 600 input tokens were charged at the cached price.
 - **Size and speed:** a good reaction used 309 to 414 output tokens, took about a second and cost ₹0.008 to ₹0.016 before GST. One token covered about 3.7 characters of the English prompt and 3.3 of a Hinglish reply.
 - **Sameness is a risk.** Two different simulated people, each described in one line, gave much the same objections and even the same ₹1,500 counter-offer. All six complete reactions listed exactly three objections, all six included price, and five said no. "Three at most" may be working as a quota, which would flatten the theme counts in M1.
 - **Simulated people repeat the prompt.** One said "ek stranger ka pitch" [simulated], straight from the rules, so words like that are gone from them.
+
+## M1: from idea card to report
+
+### Settings for grouping, tested first (25 December 2026)
+
+The test grouped the 18 simulated objections from the check runs on `sarvam-105b`, up to four times per setting. It cost ₹0.40 with GST. Two more calls were interrupted, so Sarvam's bill may show up to ₹0.15 more.
+
+| Setting | Result |
+|---|---|
+| Low reasoning, no schema | 3 of 3 failed. The model spent all 4,096 tokens thinking and never answered |
+| Low reasoning, schema | 3 of 3 were unusable, with themes named "..." |
+| Reasoning off, schema | 4 of 4 were good: the same five themes each time, every objection used once |
+
+- **`synthesis` runs with reasoning off and a schema.** It costs less than one paisa for 18 objections.
+- **`"none"` does turn reasoning off.** The counter showed 4,095 reasoning tokens with it on and 0 with it off, which settles the open question from M0.
+- **Theme names can pick up objection numbers.** One run wrote "the monthly price of 1 is too high", so the prompt and the code have to guard against that.
