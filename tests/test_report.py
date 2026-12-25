@@ -178,6 +178,7 @@ def test_the_analysis_never_sees_anyones_gender_or_place():
     _, client = run_analysis()
     sent = client.provider.requests[0].messages[1].content
     assert "FAKE clerk" in sent
+    assert MONEY.monthly_household_spend_band not in sent
     assert not re.search(r"\b(?:female|male|woman|man)\b", sent)
 
 
@@ -193,6 +194,25 @@ def test_a_refused_analysis_is_tried_again_with_the_reason():
     refused, correction = client.provider.requests[1].messages[-2:]
     assert refused.role == "assistant" and "FAKE 30 people" in refused.content
     assert "leave out numbers you were not given: 30" in correction.content
+
+
+def test_the_analysis_is_told_who_was_open_to_it():
+    """Left to work this out alone, a model once wrote that someone who said no had said maybe."""
+    _, client = run_analysis()
+    sent = client.provider.requests[0].messages[1].content
+    open_to_it, _, not_open = sent.partition("Not open to it: they said no\n")
+    assert "Open to it: they said yes or maybe\n- nobody" in open_to_it
+    assert not_open.count("\n- ") == 4
+
+
+def test_whom_to_find_must_be_in_english():
+    def in_hinglish(request):
+        reply = json.loads(crowd(request).text)
+        whom = "Aise office-goers ko dhoondiye jo ghar se door rehte hain"
+        return fake_reply(json.dumps({**reply, "whom_to_find_in_english": whom}))
+
+    guide = asyncio.run(write_questions(a_client_for(in_hinglish), CARD, THEMES))
+    assert not guide.written_by_model
 
 
 def test_a_made_up_count_is_refused_and_the_report_still_works():

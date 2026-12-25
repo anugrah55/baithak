@@ -12,8 +12,11 @@ Category = Literal["price", "trust", "need", "habit", "access", "family", "quali
 
 
 class Objection(Strict):
-    category: Category
+    """The text comes first. With the category first, a model picks a label and then writes
+    something to fit it, and everybody ends up with one line about trust, habit and price."""
+
     text: Sentence
+    category: Category
 
 
 class Reaction(Strict):

@@ -1,4 +1,5 @@
-"""Sorts objections into themes: one call names the concerns, then small batches are assigned.
+"""Sorts objections into themes. One call names the concerns, a second one drops repeats, and then
+small batches of objections are placed under what is left.
 
 The model never counts. Every theme keeps links to the answers behind it, and code counts those.
 """
@@ -22,27 +23,42 @@ BATCH = 25
 
 NAMING = """\
 Different people in India were told about the same thing for sale. Below is what puts them off, \
-one line each. Find the separate concerns behind these lines.
+one line each. List the separate concerns behind these lines.
 
-- A concern is one specific reason, not a topic. "These shoes hurt my feet" and "these shoes wear \
-out fast" are both about the shoes, but they are two concerns.
-- Keep different reasons apart, even when they are close. Do not merge them under a broad name. \
-Name up to {most} concerns if the lines need that many.
-- If two lines give the same reason in different words, they are one concern. No two concerns on \
-your list may mean the same.
-- Cover every line, the rare ones too.
+How to tell concerns apart
+- Look only at what is wrong with the offer in their eyes. Ignore who says it and their personal \
+reasons. "These shoes cost too much for my salary" and "these shoes cost more than my last pair" \
+are one concern: they cost too much.
+- If the same change by the seller would settle two lines, they are one concern. If they need \
+different changes, they are two. "These shoes hurt my feet" and "these shoes wear out fast" are \
+both about the shoes, but they are two concerns.
+- So a concern is one specific reason, not a topic. No two concerns on your list may mean the same.
+- Cover every line, the rare ones too. Name up to {most} concerns if the lines need that many.
 - Use only what the lines say. Add no concern of your own.
 
 Write in plain English. For each concern:
 - name: a short name of two to six words
-- concern: one sentence saying exactly what worries these people, but not how many of them"""
+- concern: one sentence saying exactly what worries people about the offer. Leave out who they \
+are, how they live and how many they are"""
+
+REPEATS = """\
+Different people in India were told about the same thing for sale. Below are the concerns they \
+raised, each with a letter. The list was made in a hurry and some concerns are on it twice.
+
+For each concern after the first, give the letter of the earlier concern it repeats. It repeats \
+one if the same change by the seller would settle both, whatever the personal reasons behind them. \
+The same topic is not enough: if it needs a change of its own, answer none.
+
+The concerns
+{concerns}"""
 
 SORTING = """\
 Different people in India were told about the same thing for sale. Below are the concerns they \
 raised, each with a letter, and then a numbered list of what they said.
 
-For each number, give the letter of the one concern that has the same reason. The same topic is \
-not enough. If no concern has the same reason, answer none. Do not force it.
+For each number, give the letter of the concern that says what is wrong with the offer in that \
+person's eyes. Ignore who says it and their personal reasons. The same topic is not enough: if no \
+concern on the list fits, answer none. Do not force it.
 
 The concerns
 {concerns}"""
@@ -98,7 +114,8 @@ async def group_objections(
         if len(left) < (1 if not found else 2):
             break
         known = [concern for concern, _ in found]
-        concerns = await _name_concerns(client, left, known, most, run_no)
+        named = await _name_concerns(client, left, known, most, run_no)
+        concerns = await _drop_repeats(client, named, run_no)
         placed, unread = await _sort_into(client, left, concerns, run_no)
         failed += unread
         found += [
@@ -170,6 +187,42 @@ async def _name_concerns(
     return [NamedConcern(name=one.name, concern=one.concern) for one in named.concerns]
 
 
+async def _drop_repeats(
+    client: LLMClient, concerns: Sequence[NamedConcern], run_no: int
+) -> list[NamedConcern]:
+    """A list made in one go often names a concern twice. The first mention stays."""
+    if len(concerns) < 2:
+        return list(concerns)
+    letters = string.ascii_uppercase[: len(concerns)]
+    shape = create_model(
+        "Repeats",
+        __base__=Strict,
+        **{
+            letter: (Literal[(*letters[:place], "none")], ...)
+            for place, letter in enumerate(letters)
+            if place
+        },
+    )
+    system = Message(role="system", content=REPEATS.format(concerns=_lettered(concerns)))
+    ask = Message(role="user", content="Which concerns repeat an earlier one?")
+    reply = await client.ask("synthesis", (system, ask), shape, run_no=run_no)
+    if reply.value is None:
+        return list(concerns)
+    repeats = reply.value.model_dump()
+    return [
+        concern
+        for letter, concern in zip(letters, concerns, strict=True)
+        if repeats.get(letter, "none") == "none"
+    ]
+
+
+def _lettered(concerns: Sequence[NamedConcern]) -> str:
+    return "\n".join(
+        f"{letter}. {concern.name}: {concern.concern}"
+        for letter, concern in zip(string.ascii_uppercase, concerns, strict=False)
+    )
+
+
 async def _sort_into(
     client: LLMClient, items: Sequence[Objected], concerns: Sequence[NamedConcern], run_no: int
 ) -> tuple[dict[Said, int], list[Said]]:
@@ -178,11 +231,7 @@ async def _sort_into(
     An objection in neither fits no concern on the list.
     """
     letters = string.ascii_uppercase[: len(concerns)]
-    listed = "\n".join(
-        f"{letter}. {concern.name}: {concern.concern}"
-        for letter, concern in zip(letters, concerns, strict=True)
-    )
-    system = Message(role="system", content=SORTING.format(concerns=listed))
+    system = Message(role="system", content=SORTING.format(concerns=_lettered(concerns)))
     choice = Literal[(*letters, "none")]
 
     async def sort_batch(batch: Sequence[Objected]) -> tuple[dict[Said, int], list[Said]]:

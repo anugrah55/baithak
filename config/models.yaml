@@ -15,12 +15,12 @@ jobs:
   reaction:                             # one simulated person answers the pitch
     model: sarvam-105b-conversations
     reasoning: not_supported
-    temperature: 0.6
+    temperature: 0.9                    # 0.6 gave more replies that sound alike
     max_tokens: 900
   reaction_backup:                      # used if structured output fails on the model above
     model: sarvam-105b
     reasoning: disabled
-    temperature: 0.6
+    temperature: 0.9
     max_tokens: 900
   synthesis:                            # neutral pitch, grouping and report writing. Keep reasoning
     model: sarvam-105b                  # off: with it on, replies were blank or never finished

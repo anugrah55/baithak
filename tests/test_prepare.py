@@ -66,9 +66,9 @@ def test_price_and_place_are_copied_from_the_card(settings, card):
     client = a_client(settings, answering({"what_it_is": "Lunch tiffin", "channel": "WhatsApp"}))
     assert asyncio.run(write_pitch(client, card)).text() == (
         "What it is: Lunch tiffin\n"
-        "Price: ₹2,600 per month\n"
         "Where: Indore, Madhya Pradesh\n"
-        "How to get it: WhatsApp"
+        "How to get it: WhatsApp\n"
+        "Price: ₹2,600 per month"
     )
 
 

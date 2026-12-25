@@ -25,7 +25,7 @@ people. It does not show what real people want or do.
 Rules
 - Use only what you are given. Never add facts, prices, competitors or market figures.
 - Do not count. Write no numbers of people, no percentages, and no words like majority or half. \
-The only numbers you may use are those in the offer.
+The only numbers you may use are those in the offer. Never quote anyone's age or spending.
 - Never predict sales or demand.
 - Describe people by their work, situation, money and what they do today. Never mention gender, \
 religion, caste, language or region.
@@ -39,10 +39,9 @@ risky if the idea depends on it and the concerns below put it in doubt. For each
   - concerns: the letters of the concerns behind it, one or more
   - cheap_test: one sentence on the cheapest way to check it with real people this week, by \
 looking at what they do or have done, not by asking what they would do
-- leaned_in: two to four sentences on the people who were open to the offer. What is their \
-situation, and what drew them?
-- held_back: two to four sentences on the people who were not. What is their situation, and what \
-stopped them?"""
+- leaned_in: two to four sentences on the people listed as open to it. What do their situations \
+have in common, and what drew them? Describe the group, not one person after another.
+- held_back: the same for the people listed as not open to it. What stopped them?"""
 
 QUESTIONS = """\
 A founder in India is going to talk to five real people. Write five questions that find out what \
@@ -53,13 +52,16 @@ Rules
 annoyed them, who else was involved. Never ask what they would do, would like or would pay.
 - Never mention the founder's offer, its price or its features. These people should not guess what \
 is being sold.
-- Ask open questions, one thing at a time, that do not hint at the answer you hope for.
-- Together, the questions should cover the concerns and what the founder wants to learn.
+- Never name a worry or hint at an answer. Not "Were you worried that it was unsafe?" but "What \
+was on your mind?"
+- Ask one thing at a time. Do not join two questions with "and".
+- Together, the questions should make room for the concerns and for what the founder wants to \
+learn, without mentioning them.
 
 Fill in
-- whom_to_find: in English, one or two sentences on what kind of people to look for and where they \
-can be found in {city}. Include at least one person who does not fit the description.
-- questions: exactly five, in {language}, the way you would politely ask someone you just met"""
+- questions: exactly five, in {language}, the way you would politely ask someone you just met
+- whom_to_find_in_english: one or two sentences on what kind of people to look for and where they \
+can be found in {city}. Include one person who has the same need but does not fit the description"""
 
 # Asking about the future gets polite answers, not true ones. Hindi marks the future with the end of
 # the word: "khareedenge" is "will buy". "Challenge" only looks like one.
@@ -79,6 +81,8 @@ POLITE = re.compile(
     r"(?:\s+\S*\u0902\u0917[\u0947\u0940])?",
     re.IGNORECASE,
 )
+
+HINGLISH = re.compile(r"\b(?:ke|ki|ka|ko|se|mein|hai|hain|aur|jo|jaise)\b|[\u0900-\u097f]+", re.I)
 
 # Used only when the model cannot write five questions that follow the rules.
 STANDARD_QUESTIONS: Mapping[Language, tuple[str, ...]] = {
@@ -159,8 +163,8 @@ async def analyse(
             f"The offer\n{pitch.text()}",
             f"Who it is for\n{card.target}",
             f"The concerns, most common first\n{listed(themes)}",
-            "What each person said\n"
-            + "\n".join(_one_line(people[a.person], a) for a in answers if a.reaction),
+            f"Open to it: they said yes or maybe\n{_said_by(people, answers, 'yes', 'maybe')}",
+            f"Not open to it: they said no\n{_said_by(people, answers, 'no')}",
         ]
     )
     messages = (Message(role="system", content=ANALYSIS), Message(role="user", content=given))
@@ -180,8 +184,11 @@ async def write_questions(
     shape = create_model(
         "InterviewGuide",
         __base__=Strict,
-        whom_to_find=(words_without_counts(card.target), ...),
         questions=(Annotated[list[question], Field(min_length=5, max_length=5)], ...),
+        whom_to_find_in_english=(
+            Annotated[words_without_counts(card.target), AfterValidator(_in_english)],
+            ...,
+        ),
     )
     given = "\n\n".join(
         [
@@ -202,7 +209,15 @@ async def write_questions(
             written_by_model=False,
         )
     said: Any = reply.value
-    return InterviewGuide(whom_to_find=said.whom_to_find, questions=tuple(said.questions))
+    return InterviewGuide(
+        whom_to_find=said.whom_to_find_in_english, questions=tuple(said.questions)
+    )
+
+
+def _in_english(text: str) -> str:
+    if len(HINGLISH.findall(text)) > 2:
+        raise ValueError("write this field in English")
+    return text
 
 
 def _about_the_past(question: str) -> str:
@@ -215,16 +230,26 @@ def listed(themes: Sequence[Theme]) -> str:
     return "\n".join(f"{theme.letter}. {theme.name}: {theme.concern}" for theme in themes)
 
 
+def _said_by(people: Mapping[int, Person], answers: Sequence[Answer], *choices: str) -> str:
+    lines = [
+        _one_line(people[answer.person], answer)
+        for answer in answers
+        if answer.reaction and answer.reaction.would_consider in choices
+    ]
+    return "\n".join(lines) or "- nobody"
+
+
 def _one_line(person: Person, answer: Answer) -> str:
-    """One person for the model to read. Gender is left out, so it cannot be used."""
+    """One person for the model to read. Gender is left out, so it cannot be used, and so are
+    spending figures, which the model kept quoting back."""
     money, said = person.money, answer.reaction
     who = (
         f"{'In the target' if person.in_target else 'Outside the target'}. {person.age}, "
-        f"{person.job}, household of {money.household_size}, spends "
-        f"{money.monthly_household_spend_band} a month. {WATCHES_PRICES[money.price_sensitivity]} "
+        f"{person.job}, household of {money.household_size}. "
+        f"{WATCHES_PRICES[money.price_sensitivity]} "
         f"{PAYS[money.usual_payment]} {DECIDES[money.who_decides]}"
     )
     return (
-        f"- {who} Today: {said.today_i} Answer: {said.would_consider}. {said.first_reaction} "
+        f"- {who} Today: {said.today_i} Reaction: {said.first_reaction} "
         f"Could change their mind: {said.what_would_change_my_mind or 'nothing'}"
     )

@@ -32,7 +32,7 @@ from baithak.prepare import (
 from baithak.report.analyse import ANALYSIS, QUESTIONS, analyse, write_questions
 from baithak.report.results import Results, make_results
 from baithak.report.write import write_report
-from baithak.simulate.group import BATCH, NAMING, SORTING, group_objections
+from baithak.simulate.group import BATCH, NAMING, REPEATS, SORTING, group_objections
 from baithak.simulate.prompts import reaction_messages
 from baithak.simulate.react import Voice, ask_everyone
 
@@ -174,6 +174,7 @@ def planned_calls(
     calls = [
         call(asking, len(shared.content) + person, 400, count),
         call(writing, len(NAMING) + objections * OBJECTION_CHARS, 900),
+        call(writing, len(REPEATS) + THEMES_CHARS, 150),
         call(writing, len(SORTING) + THEMES_CHARS + BATCH * OBJECTION_CHARS, 200, batches),
         call(writing, len(ANALYSIS) + THEMES_CHARS + count * ANSWER_CHARS, 1_000),
         call(writing, len(QUESTIONS) + THEMES_CHARS, 350),

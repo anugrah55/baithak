@@ -63,7 +63,7 @@ def test_every_objection_ends_up_in_exactly_one_place(settings):
     placed = [said for theme in result.themes for said in theme.said] + list(result.fits_none)
     assert sorted(placed, key=str) == sorted((o.where for o in objections_in(many)), key=str)
     assert len(placed) == len(set(placed)) == 90
-    assert len(client.provider.requests) == 1 + 4  # one list of concerns, then batches of 25
+    assert len(client.provider.requests) == 1 + 1 + 4  # name, look for repeats, sort by 25
 
 
 def test_themes_link_back_to_the_words_behind_them(settings):
@@ -76,6 +76,20 @@ def test_themes_link_back_to_the_words_behind_them(settings):
         Said(person=3, position=0),
     )
     assert {said.person for said in taste.said} == {1, 4}
+
+
+def test_a_concern_that_is_listed_twice_becomes_one_theme(settings):
+    def stutters(request):
+        reply = crowd(request)
+        if request.reply_name != "Concerns":
+            return reply
+        once = json.loads(reply.text)["concerns"]
+        again = {"name": "FAKE daam again", "concern": "FAKE people worry about daam again"}
+        return fake_reply(json.dumps({"concerns": [*once, again]}))
+
+    result, _ = group(settings, ANSWERS, stutters)
+    assert [theme.name for theme in result.themes] == ["FAKE daam", "FAKE swaad"]
+    assert len(result.themes[0].said) == 3
 
 
 def test_objections_that_fit_nothing_get_a_second_chance(settings):
