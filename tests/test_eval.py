@@ -8,12 +8,15 @@ import pytest
 from typer.testing import CliRunner
 
 from baithak import cli
+from baithak.card import load_card
 from baithak.errors import BaithakError
 from baithak.evals import evaluate
 from baithak.evals.business import business_folder, load_business, without_personal_details
 from baithak.evals.score import SYSTEMS
 from baithak.evals.sheet import read_sheet
 from baithak.llm.fake import FakeProvider, fake_reply
+from baithak.personas.people import Filters
+from baithak.prepare import Pitch, Prepared, fingerprint, save_prepared
 from tests.conftest import TESTS
 from tests.crowd import crowd
 
@@ -22,7 +25,26 @@ MADE_UP = TESTS / "fixtures" / "FAKE_tiffin"
 
 @pytest.fixture
 def business(project):
-    return shutil.copytree(MADE_UP, project / "eval" / "FAKE_tiffin")
+    """Its pitch and filters are already there, so `eval` goes on to the comparison."""
+    folder = shutil.copytree(MADE_UP, project / "eval" / "FAKE_tiffin")
+    card = load_card(folder / "idea.yaml")
+    pitch = Pitch(
+        what_it_is="FAKE lunch tiffin delivered to the office",
+        where=card.where,
+        channel="FAKE order on WhatsApp and pay by UPI",
+        price=card.plain_price,
+    )
+    filters = Filters(
+        state="Madhya Pradesh",
+        districts=("Indore",),
+        zone="urban",
+        age_to=60,
+        jobs=("office", "teaching"),
+        lives_without_family=True,
+    )
+    prepared = Prepared(made_from=fingerprint(card), pitch=pitch, filters=filters)
+    save_prepared(folder / "idea.yaml", prepared)
+    return folder
 
 
 @pytest.fixture
@@ -141,6 +163,19 @@ def test_only_folders_in_eval_are_allowed(project, business):
     for path in (outside, project / "eval" / "link", project / "eval", business / "results"):
         with pytest.raises(BaithakError, match="not a folder in"):
             business_folder(path)
+
+
+def test_the_first_run_only_makes_the_pitch_and_the_filters(baithak, business):
+    (business / "idea.prepared.yaml").unlink()
+    _, fake = baithak("eval", business, answer="n\n")
+    assert fake.requests == []
+    first, fake = baithak("eval", business)
+    assert {request.reply_name for request in fake.requests} == {"NeutralPitch", "TargetFilters"}
+    assert "Nothing has been compared yet" in first.output
+    assert not list((business / "results").glob("evaluation-*.json"))
+    second, fake = baithak("eval", business)
+    assert "Start 3 runs of each system" in second.output
+    assert "NeutralPitch" not in {request.reply_name for request in fake.requests}
 
 
 def test_an_evaluation_asks_first_and_no_means_no(baithak, business):

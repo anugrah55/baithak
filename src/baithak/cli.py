@@ -277,7 +277,9 @@ def evaluate_business(
 ) -> None:
     """Compare the swarm and both baselines with what real people objected to.
 
-    The first time this asks before it spends anything. After that it is free, and reads the marks.
+    The first run only makes the pitch and the filters, so that you can check them. The next one
+    makes the comparison. Both ask before they spend anything. After that it is free, and reads the
+    marks.
     """
     with plain_errors():
         settings = config.load_config()
@@ -295,16 +297,36 @@ def evaluate_business(
         cap = _show_estimate(settings, planned, max_cost, dry_run)
         if dry_run:
             return
-        _ask_before_evaluating(settings, business, sum(calls.count for calls in planned), cap)
-
-        async def work(client: LLMClient) -> Evaluation:
-            ready = prepared or await _prepare_and_show(client, business.card, card_path, dataset)
-            return await evaluation.evaluate(
-                client, settings, business, ready, dataset, say=typer.echo
+        replies = business.results / "saved-replies"
+        if prepared is None:
+            typer.confirm(
+                "\nFirst a model turns the card into a pitch and filters, with two small calls. "
+                "Make them now?",
+                abort=True,
             )
-
+            _spend(
+                settings,
+                cap,
+                business.results,
+                lambda client: _prepare_and_show(
+                    client, business.card, card_path, dataset, carry_on=False
+                ),
+                saved_replies=replies,
+            )
+            typer.echo(
+                "\nNothing has been compared yet. Check the pitch and the filters now, because "
+                "changing them later means starting over. Then run this again."
+            )
+            return
+        _ask_before_evaluating(settings, business, sum(calls.count for calls in planned), cap)
         done = _spend(
-            settings, cap, business.results, work, saved_replies=business.results / "saved-replies"
+            settings,
+            cap,
+            business.results,
+            lambda client: evaluation.evaluate(
+                client, settings, business, prepared, dataset, say=typer.echo
+            ),
+            saved_replies=replies,
         )
         evaluation.save_evaluation(business, done)
         _show_evaluation(business, done)
@@ -441,7 +463,7 @@ def _spend(
 
 
 async def _prepare_and_show(
-    client: LLMClient, card: IdeaCard, card_path: Path, dataset: People
+    client: LLMClient, card: IdeaCard, card_path: Path, dataset: People, *, carry_on: bool = True
 ) -> Prepared:
     if prepared_file(card_path).exists():
         typer.echo(f"{card_path.name} has changed, so its pitch and filters are made again.")
@@ -451,7 +473,7 @@ async def _prepare_and_show(
     for note in notes:
         typer.echo(f"Note: {note}")
     typer.echo(f"Saved in {saved_to}. If something looks wrong, change it there.")
-    if sys.stdin.isatty():
+    if carry_on and sys.stdin.isatty():
         typer.confirm("Carry on with these?", default=True, abort=True)
     return prepared
 
