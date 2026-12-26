@@ -74,9 +74,11 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
    ```
 
 3. Run `uv run baithak eval eval/<business>/`. It shows every line it will send and the cost, and asks before it starts.
-4. Fill in the sheet it writes, which checks the judge, and run the same command again for free.
+4. Fill in the sheet it writes, and run the same command again for free. One row in five is enough on the business you tune on. On a business you kept back, fill in all 90, because your marks decide there.
 
 The gate passes only if the simulated people beat both baselines on every business that was kept back. It needs at least two real businesses. The rules are in [DECISIONS.md](DECISIONS.md).
+
+So far only parts of this have run with real calls, on the fictional tiffin card and made-up objections. The judge, a model that matches guesses to real objections, got about three in four matches right. That is why your marks decide and not its verdicts.
 
 ## Privacy
 

@@ -34,11 +34,16 @@ These fill gaps in section 6 of the brief. They must not change once results exi
 Added on 26 December 2026 while building the harness, still before any results:
 
 - **"Same concern" has one test everywhere:** the same change by the seller would settle both. The grouping, baseline A and the judge all use these words.
-- **The owner checks the judge blind.** The sheet hides who wrote a guess and what the judge decided. The owner fills in at least the first fifth of the shuffled rows, and their marks beat the judge's.
-- **Below 80% agreement, the judge is not trusted.** The gate then waits until the owner has marked every row, so their marks decide.
+- **The owner checks the judge blind.** The sheet hides who wrote a guess and what the judge decided. The owner fills in at least the first fifth of the shuffled rows, and their marks beat the judge's. (Since 27 December: every row on a kept-back business.)
+- **Below 80% agreement, the judge is not trusted.** The gate then waits until the owner has marked every row, so their marks decide. (Replaced on 27 December.)
 - **A business counts as held out only if it was scored once,** with one set of prompts, settings and real objections. Scoring it again after a change means it has been seen.
 - **A faulty run is not scored.** That means more than 10% unusable answers, objections that could not be sorted, or a failed look for repeated concerns, since repeats count as misses. The good replies are saved, so trying again is cheap.
 - **Baseline A runs with reasoning off and a notes field first.** With reasoning on, `sarvam-105b` gave no usable lists in our grouping tests, which would have made this baseline too easy to beat.
+
+Changed on 27 December 2026, after testing the judge on made-up objections (results at the end of M1). No real business had been scored yet, and neither change favours a system:
+
+- **On a kept-back business the owner marks every row.** The judge got too much wrong to decide a gate that can hang on two or three matches. It only suggests the closest objection now. For the business used for tuning, one row in five is still enough. This replaces the 80% rule, which the weak judge would have passed: most rows match nothing, and that is easy to agree on.
+- **The judge first names the change that would settle the real objection,** and then says whether it would settle the guess too. It writes the objection out, because with a bare number it sometimes named the wrong one.
 
 ### Defaults in use until the owner says otherwise
 
@@ -47,8 +52,8 @@ The plan asked five questions. The owner approved the plan without answering the
 1. A trait the data lacks, such as "living away from family", is added to in-target people as a labelled assumption.
 2. Both baselines get the target group in one line, because the swarm learns it through its filters.
 3. Analysis is in English. Quotes and the five interview questions are in the card's language.
-4. Which businesses, cities and languages the interview notes cover: **not answered yet**.
-5. Whether a second provider will act as judge: **not answered yet**.
+4. Which businesses, cities and languages the interview notes cover. On 27 December the owner left open choices to us. Language: Hindi or Hinglish, because those persona texts are already downloaded. The businesses and cities depend on whom the owner can interview: **still open**.
+5. Whether a second provider will act as judge: no. The owner's marks decide on kept-back businesses, so a second judge would add little. This also keeps the interview lines with one company instead of two.
 
 ## M0: the base
 
@@ -178,3 +183,27 @@ The example card was asked with 6, 6 and then 60 people, plus two prompt tests w
 - **This is a known handicap for the evaluation.** Split concerns waste places in the top ten of the swarm and baseline B, but not of baseline A. It stays as it is until there is a tuning business. First thing to try then: match concerns in a call of their own, after sorting. Several concerns had "deliver on time" as their fix, and the model still did not call them repeats.
 - **A few objections land in the wrong place.** Of the 171 in the last grouping, 6 are clearly misplaced and 4 more are arguable. One of the 6 is quoted in the report: it says WhatsApp and UPI are fine, under "Unfamiliar payment method". Answering with a concern's name instead of its letter changed 12 of 171 and was no better, so letters stay.
 - **The model never sees the schema.** Adding about 13,750 characters to it did not raise the input tokens. So the prompt itself has to explain every field. It also means that our own code comments, which went out inside the schema until 26 December, did not affect any answer.
+
+### What the first real baseline and judge tests showed (27 December 2026)
+
+The owner approved at most ₹2 for both. The baselines cost ₹1.02 with GST and the judge tests ₹0.64. `baithak eval` as a whole has still never run with real calls.
+
+**The lists for the tiffin card.** This is one card and there are no real objections to compare with, so it is an early sign and not a result.
+
+- **The simulated people change little in the top ten.** By our reading, seven of the swarm's ten concerns are also in baseline B's list. One of them matches only loosely (distrust of UPI, where B has fear of fraud), and late delivery takes two of the seven places. Only the swarm has family approval, eating out as they please, and cooking their own food. The first and the last came mostly from people outside the target (6 of 8, and 3 of 5).
+- **One question to the model gave six points that the swarm's top ten lacks:** paying a month in advance, dietary needs, flatmates who disagree, uneven taste, no refunds, and portions that are too small. It cost ₹0.02. The swarm cost ₹1.32.
+- **To look at on the tuning business:** all 60 voices of baseline B are in the target, but 12 of the swarm's 60 are not. Their concerns can take places in its top ten.
+- **Baseline B sometimes gets stuck.** 7 of its 67 replies ran into endless blank lines and were cut off. The second try always worked, and the lost replies cost ₹0.19.
+
+**The judge.** Claude made up two sets of objections and marked 30 guesses against each before the judge saw them. The judge got every set in three different orders.
+
+| | First set, old judge | First set, changed judge | Second set, changed judge |
+|---|---|---|---|
+| Matches it got right | 19 of 33 | 25 of 33 | 28 of 39 |
+| False matches in the other rows | 2 of 57 | 3 of 57 | 11 of 51 |
+| Same verdict in all three orders | 25 of 30 | 23 of 30 | 15 of 30 |
+
+- **What was wrong:** the old judge refused guesses about late delivery because the made-up customer also mentioned a thirty-minute lunch. It also mixed up the numbers of objections.
+- **The change helped, but not enough.** The first set led to the change. The second was written before the change and not used for it, so it is the fairer test.
+- **If the judge also does badly on the tuning business,** first try the majority of three orders. On these saved replies that gave 18 of 24 matches right and 2 false ones in 36 rows. A single order gave about 18 and 5.
+- **To repeat this** after changing the judge, run `uv run python tests/try_the_judge.py`. The sets and marks are in `tests/fixtures/FAKE_judge.yaml`.

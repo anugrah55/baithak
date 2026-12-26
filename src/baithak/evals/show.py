@@ -81,7 +81,9 @@ def about_the_check(evaluation: Evaluation, marks: Marks, sheet: Path) -> str:
         which = "every row" if every else f"at least rows 1 to {check.needed}"
         return (
             f"Next, check the judge. Fill in {which} of {sheet} and save it as CSV. The next empty "
-            f"one is row {check.first_empty}. Then run this again, which is free."
+            f"one is row {check.first_empty}. The closest objection in the sheet is only the "
+            f"judge's guess, so look through the numbered list in results.md before you write n. "
+            f"Then run this again, which is free."
         )
     return (
         f"You marked {check.marked} rows. You or the judge saw a match in {check.matches} of them, "

@@ -19,7 +19,7 @@ The question: does asking many personas find real objections better than just as
   - Swarm: the full pipeline.
   - Baseline A, just ask: one strong `sarvam-105b` call for the 10 objections Indian customers are most likely to raise.
   - Baseline B, no personas: the same pipeline, model, number of calls and grouping, with the persona and money layers removed.
-- **Judging:** the judge is not told which system wrote what. A match is the same concern, not merely the same topic. Each real objection counts once. The owner spot-checks at least 20%.
+- **Judging:** the judge is not told which system wrote what. A match is the same concern, not merely the same topic. Each real objection counts once. The owner spot-checks at least 20%, and marks every row on a business that was not tuned on.
 - **Report:** recall@10, precision@10, and unmatched items the owner marks as worth asking anyway.
 - **Runs:** three fresh runs per system. Show the mean and the range.
 - **Tuning:** tune prompts on business 1 only. Do not touch the others until the final comparison.
@@ -53,4 +53,5 @@ uv run ruff check . && uv run ruff format --check .
 uv run baithak check --dry-run   # what the real check would cost, no key needed
 uv run baithak check             # a few small real calls
 uv run baithak run ideas/dabba.yaml --dry-run
+uv run python tests/try_the_judge.py   # paid, about ₹0.50: run it after changing the judge
 ```

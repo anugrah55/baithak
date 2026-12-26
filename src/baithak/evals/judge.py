@@ -78,7 +78,7 @@ async def judge(
     client: LLMClient, pitch: Pitch, real: Sequence[str], guesses: Sequence[str]
 ) -> list[Decision]:
     # The judge writes the objection out. With a bare number it sometimes named the wrong one.
-    listed = _numbered(real).splitlines()
+    listed = [f"{number}. {text}" for number, text in enumerate(real, 1)]
     rules = JUDGE.format(pitch=pitch.text(), real="\n".join(listed))
     system = Message(role="system", content=rules)
     one = create_model(

@@ -1,0 +1,75 @@
+# MADE UP, to test the judge. Claude wrote the objections and the marks on 27 December 2026, before
+# the judge saw them. Nobody was interviewed and nobody said any of this.
+#
+# guesses: the real top tens for the fictional tiffin card, all written by a model [simulated].
+# marks:   for each guess, the number of the objection that is the same concern, or 0 for none.
+#          In a list, the first number is the mark and the others would also be fine.
+pitch:
+  what_it_is: Home-cooked lunch tiffin delivered to the office, Monday to Saturday
+  price: ₹2,600 per month
+  where: Indore, Madhya Pradesh
+  channel: Orders are placed on WhatsApp. Payment is made by UPI
+guesses:
+  swarm:
+  - 'Price is too high: The monthly cost of ₹2,600 is too expensive for their budget and total spending.'
+  - 'Lack of menu variety: Eating the same fixed menu every day will become boring and will not satisfy their cravings.'
+  - 'Unfamiliar payment method: They usually deal in cash and do not fully trust or prefer using digital payments like UPI.'
+  - 'Inconvenient ordering routine: Having to order via WhatsApp and make a payment every day adds an unwanted daily hassle.'
+  - 'Food quality and hygiene: They cannot trust an unknown person''s home-cooked food to be clean, fresh, or safe without tasting it first.'
+  - 'Requires family approval: They must ask their husband or family members for permission before starting this new daily expense.'
+  - 'Uncertain delivery timing: They are unsure if the tiffin will reach their office on time because their exact workplace location is unknown.'
+  - 'Disrupts personal routine: Receiving a daily tiffin from Monday to Saturday disrupts their habit of eating out as they please.'
+  - 'Preference for home-cooked meals: They are used to cooking and carrying their own food, so relying on someone else''s tiffin feels wrong.'
+  - 'Delivery reliability: Depending on an outsider regularly feels risky to their routine if the delivery is not perfectly on time.'
+  just_ask:
+  - 'Trust in daily food hygiene: Living away from family makes them highly anxious about whether the daily cooked food will be clean and safe to eat every day for a month.'
+  - 'WhatsApp ordering is inconvenient: They worry that relying on WhatsApp to place daily or weekly orders is unreliable and might lead to missed meals or miscommunication.'
+  - 'Monthly payment blocks cash flow: Paying ₹2,600 upfront via UPI ties up their money and makes it hard to stop the service if the food quality drops halfway through the month.'
+  - 'Fear of repetitive, oily food: Since they are used to diverse home-cooked meals, they fear getting bored of the same limited menu or eating overly oily food for thirty days straight.'
+  - 'Delivery timing misses lunch window: They worry the tiffin will arrive too early or too late, forcing them to eat cold food or miss their office lunch break entirely.'
+  - 'No customization for dietary needs: Living away from family means they might have specific dietary preferences or restrictions that a standard tiffin service will not accommodate.'
+  - 'Roommates or flatmates disagree: Because they share PG rooms or flats, getting everyone to agree on and pay for the same tiffin menu for a whole month might cause conflict.'
+  - 'Taste varies day to day: They expect consistent, home-like taste daily, and fear that a different cook or ingredient batch will ruin the flavor on random days.'
+  - 'UPI payment lacks refund safety: They are hesitant to send money via UPI without a formal receipt or refund policy in case they need to cancel after paying for the month.'
+  - 'Food quantity might be too little: Living away from home, they are used to hearty meals, and they worry the standard tiffin portion might leave them hungry by mid-afternoon.'
+  no_personas:
+  - 'Fear of boring or repetitive food: People worry they will get bored of eating the exact same menu every day because there will not be enough variety.'
+  - 'Order and payment process is inconvenient: People worry that placing orders and making payments daily or monthly through WhatsApp and UPI is a hassle, slow, or requires too much effort.'
+  - 'Monthly price is too high: People feel that paying 2,600 rupees a month is too expensive and does not fit well within their tight monthly budget.'
+  - 'Delivery might be late or unreliable: People worry that if the delivery is late, they will miss their meetings, get hungry, or their whole daily routine will be disturbed.'
+  - 'Doubt about food quality and taste: People doubt whether the food will actually taste like home-cooked meals or if the ingredients, like oil and spices, will be of good quality.'
+  - 'Fear of food fraud or scams: People are afraid that paying an unknown person online might lead to fraud or scams because they do not know the seller personally.'
+  - 'Concern about food hygiene and safety: People do not trust that the food will be fresh and hygienic since they cannot see the kitchen or the delivery person preparing or handling it.'
+  - 'Uncertainty about delivery personnel: People are tense about not knowing who the delivery person will be or how long it will take them to reach the office.'
+  - 'Wasted food and money on missed days: People worry that if they have to work late or go out on a weekday, the fixed 6-day plan will waste food and lose money.'
+  - 'Dislike of eating at the office desk: People do not like the idea of eating at their office desk because there is not enough space or a comfortable habit for it.'
+sets:
+- name: first set, which led to the change in the judge
+  objections:
+  - I would have to pay for the whole month before I have tasted a single meal.
+  - It costs more than I spend at the canteen.
+  - On days when I am on leave or travelling, I would still be paying for food I do not eat.
+  - The food will be cold by lunchtime, and our office has no microwave.
+  - The same dal and sabzi every day gets boring.
+  - I only get thirty minutes for lunch, so a late tiffin means I do not eat.
+  - Security in my building does not let delivery people come up.
+  - Lunch is when I sit outside with my colleagues, and I do not want to give that up.
+  marks:
+    swarm: [2, 5, 0, 0, [0, 1], 0, 6, [0, 8], 0, 6]
+    just_ask: [0, 0, [1, 0], 5, [6, 4], 0, 0, 0, [0, 1, 3], 0]
+    no_personas: [5, 0, 2, 6, [0, 1], 0, 0, [0, 6], 3, [0, 8]]
+- name: second set, written before that change and not used for it
+  objections:
+  - Last year I got food poisoning from a tiffin, so I would want to see the kitchen first.
+  - Salary 7 tareekh ko aati hai, usse pehle ek saath ₹2,600 dena mushkil hai.
+  - Main roz WhatsApp pe message karna bhool jaungi, mujhse yeh yaad nahi rehta.
+  - My team goes out for lunch every Friday, and that day's tiffin would be wasted.
+  - My trainer has put me on a high-protein diet, and a normal tiffin does not fit it.
+  - I would have to convince my father first, because he handles all the money at home.
+  - My office moved to a new building on the bypass, and no tiffin service comes that far.
+  - I tried one earlier, and for two days nobody came and nobody picked up the phone.
+  - Ek baar UPI pe thagi ho chuki hai, ab kisi anjaan ko pehle paisa nahi bhejti.
+  marks:
+    swarm: [0, 0, [9, 0], 3, 1, 6, [0, 7, 8], [0, 4], 0, 8]
+    just_ask: [1, [0, 3], 2, 0, [0, 8], 5, 0, 0, [0, 9], 0]
+    no_personas: [0, 3, 0, 8, [0, 1], 9, 1, [0, 7, 8], 4, 0]
