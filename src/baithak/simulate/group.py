@@ -22,7 +22,15 @@ MOST_EXTRA_THEMES = 6
 LONGEST_LIST = 40  # before repeats are dropped. More than this is a model that cannot stop
 BATCH = 25
 
-NAMING = """\
+# The evaluation uses this too, so every system and the judge tell concerns apart in the same way.
+ONE_CONCERN = """\
+- If the same change by the seller would settle two lines, they are one concern. If they need \
+different changes, they are two. "These shoes hurt my feet" and "these shoes wear out fast" are \
+both about the shoes, but they are two concerns.
+"""
+
+NAMING = (
+    """\
 Different people in India were told about the same thing for sale. Below is what puts them off, \
 one line each. List the separate concerns behind these lines.
 
@@ -30,9 +38,9 @@ How to tell concerns apart
 - Look only at what is wrong with the offer in their eyes. Ignore who says it and their personal \
 reasons. "These shoes cost too much for my salary" and "these shoes cost more than my last pair" \
 are one concern: they cost too much.
-- If the same change by the seller would settle two lines, they are one concern. If they need \
-different changes, they are two. "These shoes hurt my feet" and "these shoes wear out fast" are \
-both about the shoes, but they are two concerns.
+"""
+    + ONE_CONCERN
+    + """\
 - So a concern is one specific reason, not a topic. No two concerns on your list may mean the same.
 - Cover every line, the rare ones too. Name up to {most} concerns if the lines need that many.
 - Use only what the lines say. Add no concern of your own.
@@ -41,6 +49,7 @@ Write in plain English. For each concern:
 - name: a short name of two to six words
 - concern: one sentence saying exactly what worries people about the offer. Leave out who they \
 are, how they live and how many they are"""
+)
 
 REPEATS = """\
 Different people in India were told about the same thing for sale. Below are the concerns they \

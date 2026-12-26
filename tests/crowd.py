@@ -109,8 +109,40 @@ def _analysis(request: CallRequest, user: str) -> dict:
     }
 
 
+def _just_ask(request: CallRequest, user: str) -> dict:
+    words = list(CONCERNS)[-10:]
+    return {
+        "notes": "FAKE notes",
+        "objections": [
+            {"name": f"FAKE {word}", "concern": f"FAKE people worry about {word}"} for word in words
+        ],
+    }
+
+
+def _plain_lines(request: CallRequest, user: str) -> dict:
+    lines = re.findall(r"^(\d+)\. FAKE (\w+)", user, re.M)
+    return {f"n{number}": f"FAKE {word} in plain words" for number, word in lines}
+
+
+def _judged(request: CallRequest, user: str) -> dict:
+    """A guess is the same concern as a real objection about the same word."""
+    listed = request.messages[0].content.partition("The real objections\n")[2]
+    real = {word: number for number, word in re.findall(r"^(\d+)\. FAKE (\w+)", listed, re.M)}
+    return {
+        f"n{number}": {
+            "closest": real.get(word, "1"),
+            "difference": "FAKE nothing" if word in real else "FAKE everything",
+            "same_concern": word in real,
+        }
+        for number, word in re.findall(r"^(\d+)\. FAKE (\w+)", user, re.M)
+    }
+
+
 ANSWERS = {
     "Reaction": _reaction,
+    "JustAsk": _just_ask,
+    "PlainLines": _plain_lines,
+    "Judged": _judged,
     "NeutralPitch": lambda request, user: {
         "what_it_is": "FAKE lunch tiffin delivered to the office",
         "channel": "FAKE order on WhatsApp and pay by UPI",

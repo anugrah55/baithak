@@ -114,12 +114,12 @@ async def rehearse(
     """Ask, sort and write up. Each step is saved as soon as it is done."""
     _save_yaml(folder / "card.yaml", card)
     _save_yaml(folder / "prepared.yaml", prepared)
-    _save_lines(folder / "people.jsonl", crowd.people)
+    save_lines(folder / "people.jsonl", crowd.people)
     pitch = prepared.pitch.text()
     answers = await ask_everyone(
         client, pitch, crowd.voices, card.language, run_no=run_no, on_answer=on_answer
     )
-    _save_lines(folder / "answers.jsonl", answers, simulated=True)
+    save_lines(folder / "answers.jsonl", answers, simulated=True)
     say("Sorting what they said into concerns.")
     grouping = await group_objections(client, answers, run_no=run_no)
     say("Writing the report.")
@@ -216,6 +216,6 @@ def _save_yaml(path: Path, value: BaseModel) -> None:
     path.write_text(text, encoding="utf-8")
 
 
-def _save_lines(path: Path, values: Sequence[BaseModel], **extra: Any) -> None:
+def save_lines(path: Path, values: Sequence[BaseModel], **extra: Any) -> None:
     lines = (json.dumps({**extra, **v.model_dump(mode="json")}, ensure_ascii=False) for v in values)
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")

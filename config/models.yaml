@@ -27,3 +27,8 @@ jobs:
     reasoning: disabled
     temperature: 0.3
     max_tokens: 4096
+  judge:                                # evaluation only: matches guesses to real objections
+    model: sarvam-105b
+    reasoning: disabled
+    temperature: 0
+    max_tokens: 4096
