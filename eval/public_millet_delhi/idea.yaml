@@ -1,13 +1,13 @@
 # A test card, written for the evaluation. The business is fictional.
-# Place and people follow the study: a clinic in East Delhi. The study gives no price, so this is what
-# BigBasket asked for 1 kg of a multi-millet mix in December 2026:
+# Place and people follow the study: a clinic in East Delhi. The study gives no price. A web search in
+# December 2026 showed ₹160 for 1 kg of a multi-millet mix at BigBasket. We could not open the page:
 # https://bigbasket.com/pd/40172982/aashirvaad-natures-super-foods-multi-millet-mix-1-kg-pouch
 name: Millet flour test
 what_it_is: Flour made from three millets (bajra, jowar and ragi) for making rotis at home
 price: "₹160 per 1 kg pack"
 target: People aged 30 and over who have diabetes or high blood pressure
 location: {city: Delhi, state: Delhi, zone: urban, district: East}
-channel: Sold in some grocery shops in East Delhi; payment in cash or by UPI
+channel: Sold in grocery shops in East Delhi; payment in cash or by UPI
 language: hinglish
 
 # These two never reach the simulated people.

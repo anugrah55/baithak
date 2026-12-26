@@ -232,13 +232,17 @@ We looked for open studies where people in a Hindi-speaking part of India gave a
 
 - **One study for each list.** It holds every reason that customers gave for themselves, in our words, with the study's share next to it. What doctors, researchers or officials say is left out.
 - **Two reasons are merged only if the same change by the seller would settle both.** That is the test the judge uses too. A reason is left out if the card already settles it. Every merge and every reason left out is noted at the top of `real_objections.yaml`.
-- **The cards hint at none of the reasons.** Prices come from the study, or for the millet flour from a shop page. The businesses are made up.
+- **The cards hint at none of the reasons.** The solar and cup prices follow the studies. For the millet flour the study has none, so it is what a web search showed for a similar product. The businesses are made up.
 - **Place:** where the study was done, if enough simulated people there speak Hindi. For the cup that rules out Bathinda, so the card uses the district in the study's six home states with the most women who fit, which is Lucknow with 451.
 - **In git:** folders that start with `eval/public_` are kept, so the history shows that the lists came first. Baithak refuses interview material in such a folder.
 
 ### Who marks the guesses
 
-Claude marks every row of all three sheets, before any score is shown. The sheet does not say who wrote a guess. Until all rows are marked, Claude does not open the evaluation file, the saved replies or the call log, and does not use `baithak run` or `baithak baseline` on these cards. Both kept-back sheets are marked and committed before either is scored. The owner's own check of one row in five stays open, and the verdict says so until it is done.
+Claude marks every row of all three sheets, before any score is shown. The sheet does not say who wrote a guess. Until all rows are marked, Claude does not open the evaluation file, the saved replies or the call log, and does not use `baithak run` or `baithak baseline` on these cards. Both kept-back sheets are marked and committed before either is scored. Before that, each sheet is read once more, grouped by the objection given, so that guesses that say the same get the same mark. The owner's own check of one row in five stays open, and the verdict says so until it is done.
+
+### Before the first comparison
+
+`baithak eval` now stops after it has made the pitch and the filters. For all three offers these are made, checked and committed first. They are changed by hand only if they misread the card or hint at a listed reason. The solar comparison comes first, and both kept-back ones only after the last allowed change.
 
 ### What may still change after the solar results
 
@@ -246,7 +250,7 @@ Claude had read the kept-back lists before tuning, so it could tilt the prompts 
 
 1. After sorting, one more call that joins concerns which the same change would settle. It applies to the swarm and baseline B, and stays only if the two together then find more of the solar objections over their three runs.
 2. The judge decides by the majority of three orders. This stays only if it then agrees with the marks more often. On kept-back offers it only changes which objection the sheet suggests.
-3. Only people in the target count when the swarm's concerns are ranked. The first rules kept everybody, and this may change that, but only if the swarm then finds more of the solar objections over its three runs.
+3. Only people in the target count when the swarm's concerns are ranked. The first rules kept everybody, and this may change that, but only if the swarm then finds more of the solar objections over its three runs. If the solar filters leave hardly anybody outside the target, this cannot be tested and is not adopted.
 
 The prompts for the simulated people, the pitch and the baselines stay as they are. So do the lists, the cards, the number of people and the scoring. After that nothing changes, and each kept-back offer is scored once.
 
@@ -254,6 +258,7 @@ The prompts for the simulated people, the pitch and the baselines stay as they a
 
 - **The studies asked about the product in general,** not about this card at this price. A simulated person may raise something true that no study asked about. It then counts as a miss, unless it matches a listed reason.
 - **The cup study asked women at a hospital.** The simulated women match them in age and schooling only.
+- **Every fifth simulated person is outside the target.** For the cup, many of those are men or older women. "I have no need for this" can then take a place in the swarm's top ten, which baseline B never loses. Change 3 above is the only remedy allowed.
 - **Sarvam's model may have read the studies.** It was [updated in November 2026](https://www.sarvam.ai/blogs/sarvam-105b-1711/), and Sarvam names no cut-off date. All three systems use the same model, so this helps all of them.
 - **Claude chose the studies, wrote the lists, built the pipeline and marks the rows.** Fixed rules and hidden scores limit the harm, but they do not replace somebody independent.
 - **Two kept-back offers are few.** Even a pass is a direction and not proof.
