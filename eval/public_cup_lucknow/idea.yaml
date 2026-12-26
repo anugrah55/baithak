@@ -1,0 +1,18 @@
+# A test card, written for the evaluation. The business is fictional.
+# The study was done at a teaching hospital in northern India and approved by AIIMS Bathinda. Most of
+# the women came from Punjab, Haryana, Himachal Pradesh, Rajasthan, Uttar Pradesh or Uttarakhand. Few
+# simulated people in Bathinda speak Hindi, so the card uses Lucknow. Of all districts in those states,
+# it has the most simulated women who fit (451).
+# The price follows the study, where users had paid ₹300 to ₹550.
+name: Menstrual cup test
+what_it_is: A reusable silicone menstrual cup, worn inside the body during periods in place of a pad
+price: "₹380 one time for one cup"
+target: Women aged 18 to 49 who have finished class 12 and use sanitary pads
+location: {city: Lucknow, state: Uttar Pradesh, zone: urban}
+channel: Ordered online and delivered at home; payment by UPI or cash on delivery
+language: hinglish
+
+# These two never reach the simulated people.
+today_they: Sanitary pads, for about ₹130 a month
+want_to_learn:
+  - Why would someone say no?

@@ -53,7 +53,7 @@ The plan asked five questions. The owner approved the plan without answering the
 1. A trait the data lacks, such as "living away from family", is added to in-target people as a labelled assumption.
 2. Both baselines get the target group in one line, because the swarm learns it through its filters.
 3. Analysis is in English. Quotes and the five interview questions are in the card's language.
-4. Which businesses, cities and languages the interview notes cover. On 27 December the owner left open choices to us. Language: Hindi or Hinglish, because those persona texts are already downloaded. The businesses and cities depend on whom the owner can interview: **still open**.
+4. Which businesses, cities and languages the interview notes cover. On 27 December the owner left open choices to us. Language: Hindi or Hinglish, because those persona texts are already downloaded. The businesses and cities came later the same day, from public sources (see the last section).
 5. Whether a second provider will act as judge: no. The owner's marks decide on kept-back businesses, so a second judge would add little. This also keeps the interview lines with one company instead of two.
 
 ## M0: the base
@@ -208,3 +208,52 @@ The owner approved at most ₹2 for both. The baselines cost ₹1.02 with GST an
 - **The change helped, but not enough.** The first set led to the change. The second was written before the change and not used for it, so it is the fairer test.
 - **If the judge also does badly on the tuning business,** first try the majority of three orders. On these saved replies that gave 18 of 24 matches right and 2 false ones in 36 rows. A single order gave about 18 and 5.
 - **To repeat this** after changing the judge, run `uv run python tests/try_the_judge.py`. The sets and marks are in `tests/fixtures/FAKE_judge.yaml`.
+
+## Real objections from public sources (27 December 2026)
+
+The owner decided against doing interviews and asked us to collect real objections from the internet. Everything in this section was written before Baithak said anything about these three offers.
+
+### Which offers
+
+We looked for open studies where people in a Hindi-speaking part of India gave at least eight different reasons against something that a small company could sell. Three fit:
+
+| Offer | Source | Who was asked | Reasons | Used for |
+|---|---|---|---|---|
+| Rooftop solar, East Delhi | [CEEW, July 2019](https://www.ceew.in/sites/default/files/CEEW-Scaling-Rooftop-Solar-Report-17July19.pdf) | 419 households | 14 | tuning |
+| Millet flour, East Delhi | [Indian Journal of Community Medicine, July 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13537790/) | 369 patients of one clinic | 10 | kept back |
+| Menstrual cup, northern India | [Indian Journal of Community Medicine, March 2026](https://pmc.ncbi.nlm.nih.gov/articles/PMC13160204/) | 248 nurses, doctors and students | 13 | kept back |
+
+- **Why studies, and not X or Reddit:** our web searches found no useful threads there. A study also says who was asked and how many, and anyone can check our lists against it.
+- **The split:** the two kept-back studies include interviews and are from 2026. In the solar study, people rated a list that the researchers had written, so it is the weakest of the three and goes to tuning.
+- **Both kept-back offers count.** Neither can be dropped or replaced after its scores are known.
+- **Looked at but not used:** second-hand clothes ([WRI](https://www.wri.org/research/secondhand-shopping-understanding-consumer-behavior-toward-pre-owned-clothing-india), only two reasons reported), electric cooking ([IISD](https://www.iisd.org/system/files/2026-02/india-clean-cooking.pdf), about six reasons from 25 city homes), generic medicine ([Tamil Nadu](https://pmc.ncbi.nlm.nih.gov/articles/PMC13634126/)), solar in [Kerala](https://doi.org/10.1093/ce/zkae065) and [Karnataka](https://doi.org/10.46609/ijsser.2026.v11i08.043), and studies on electric scooters and elder care whose full text is not open.
+
+### How the lists and cards were written
+
+- **One study for each list.** It holds every reason that customers gave for themselves, in our words, with the study's share next to it. What doctors, researchers or officials say is left out.
+- **Two reasons are merged only if the same change by the seller would settle both.** That is the test the judge uses too. A reason is left out if the card already settles it. Every merge and every reason left out is noted at the top of `real_objections.yaml`.
+- **The cards hint at none of the reasons.** Prices come from the study, or for the millet flour from a shop page. The businesses are made up.
+- **Place:** where the study was done, if enough simulated people there speak Hindi. For the cup that rules out Bathinda, so the card uses the district in the study's six home states with the most women who fit, which is Lucknow with 451.
+- **In git:** folders that start with `eval/public_` are kept, so the history shows that the lists came first. Baithak refuses interview material in such a folder.
+
+### Who marks the guesses
+
+Claude marks every row of all three sheets, before any score is shown. The sheet does not say who wrote a guess. Until all rows are marked, Claude does not open the evaluation file, the saved replies or the call log, and does not use `baithak run` or `baithak baseline` on these cards. The owner's own check of one row in five stays open, and the verdict says so until it is done.
+
+### What may still change after the solar results
+
+Claude had read the kept-back lists before tuning, so it could tilt the prompts towards them without meaning to. That is why only these three changes are allowed:
+
+1. After sorting, one more call that joins concerns which the same change would settle. It applies to the swarm and baseline B, and stays only if the two together then find more of the solar objections over their three runs.
+2. The judge decides by the majority of three orders. This stays only if it then agrees with the marks more often. On kept-back offers it only changes which objection the sheet suggests.
+3. Only people in the target count when the swarm's concerns are ranked. The first rules kept everybody, and this may change that, but only if the swarm then finds more of the solar objections over its three runs.
+
+The prompts for the simulated people, the pitch and the baselines stay as they are. So do the lists, the cards, the number of people and the scoring. After that nothing changes, and each kept-back offer is scored once.
+
+### What this evaluation cannot show
+
+- **The studies asked about the product in general,** not about this card at this price. A simulated person may raise something true that no study asked about. It then counts as a miss, unless it matches a listed reason.
+- **The cup study asked women at a hospital.** The simulated women match them in age and schooling only.
+- **Sarvam's model may have read the studies.** It was [updated in November 2026](https://www.sarvam.ai/blogs/sarvam-105b-1711/), and Sarvam names no cut-off date. All three systems use the same model, so this helps all of them.
+- **Claude chose the studies, wrote the lists, built the pipeline and marks the rows.** Fixed rules and hidden scores limit the harm, but they do not replace somebody independent.
+- **Two kept-back offers are few.** Even a pass is a direction and not proof.

@@ -60,9 +60,9 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
 
 ## Does it work?
 
-**Not known yet.** The question is whether asking many simulated people finds real objections better than just asking the model once. `baithak eval` answers it with real interviews:
+**Not known yet.** The question is whether asking many simulated people finds real objections better than just asking the model once. `baithak eval` answers it with what real people said:
 
-1. Make a folder in `eval/` with `idea.yaml`, which must not hold anything you heard in the interviews.
+1. Make a folder in `eval/` with `idea.yaml`, which must not give away any of the real objections.
 2. Before you see any output, list what people objected to in `real_objections.yaml`:
 
    ```yaml
@@ -73,12 +73,22 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
      - one line for each separate objection
    ```
 
+   If you did no interviews and use what a study or a public page says, give links instead of `consent`:
+
+   ```yaml
+   public_sources: [https://example.org/a-study]
+   ```
+
+   Start the folder's name with `public_` then. Git keeps those folders and ignores all others. Write the objections in your own words, without names or handles.
+
 3. Run `uv run baithak eval eval/<business>/`. It shows every line it will send and the cost, and asks before it starts.
-4. Fill in the sheet it writes, and run the same command again for free. The scores stay hidden until then. One row in five is enough on the business you tune on. On a business you kept back, fill in all 90, because your marks decide there.
+4. Fill in the sheet it writes, and run the same command again for free. The scores stay hidden until then. One row in five is enough on the business you tune on. On a business you kept back, fill in all 90, because the marks decide there. If somebody else fills it in, they put their name in the last column.
 
 The gate passes only if the simulated people beat both baselines on every business that was kept back. It needs at least two real businesses. The rules are in [DECISIONS.md](DECISIONS.md).
 
-So far only parts of this have run with real calls, on the fictional tiffin card and made-up objections. In the fairer of two tests, the judge (a model that matches guesses to real objections) got 28 of 39 matches right, and saw 11 in the other 51 rows that were not there. That is why your marks decide, and not its verdicts.
+Three offers are ready in `eval/`, with objections from published studies: rooftop solar for tuning, and millet flour and a menstrual cup kept back. None of them has been scored yet.
+
+So far only parts of this have run with real calls, on the fictional tiffin card and made-up objections. In the fairer of two tests, the judge (a model that matches guesses to real objections) got 28 of 39 matches right, and saw 11 in the other 51 rows that were not there. That is why marks made by hand decide, and not its verdicts.
 
 ## Privacy
 
@@ -86,7 +96,7 @@ So far only parts of this have run with real calls, on the fictional tiffin card
 - **Baithak never opens your interview notes.** It sends only the lines in `real_objections.yaml`. Phone numbers, emails, UPI ids and the names you list are taken out on your computer first.
 - **Sarvam keeps what you send** until you change that in your [data policy settings](https://indus.sarvam.ai/settings/workspace/data-policy). Set Model APIs to "No retention" before you evaluate. It does not remove what was stored earlier.
 - **Deleting:** `baithak forget` deletes a business from your computer. It cannot delete backups, or copies at Sarvam.
-- **Out of git:** `.env`, `data/`, `eval/` and `runs/`. The key is read only from `.env`, never from your shell.
+- **Out of git:** `.env`, `data/`, `runs/`, and everything in `eval/` except folders that start with `public_`. Baithak refuses interview material in those. The key is read only from `.env`, never from your shell.
 
 These steps are meant to follow India's Digital Personal Data Protection Act, 2023. They are not legal advice.
 

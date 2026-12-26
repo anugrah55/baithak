@@ -1,0 +1,25 @@
+# What 419 households in East Delhi said keeps them from putting solar panels on their roof.
+#
+# Source: "Scaling Rooftop Solar: Understanding Consumer Perspectives in East Delhi", CEEW, July 2019,
+# Figure 14. The researchers gave people 14 reasons, and people rated how much each one matters. So
+# these are not people's own words. Figure 15 shows that more people called each reason important than
+# unimportant.
+# Below are all 14 in the order of Figure 14, in our words. Nothing was merged or left out.
+public_sources:
+  - https://www.ceew.in/sites/default/files/CEEW-Scaling-Rooftop-Solar-Report-17July19.pdf
+used_for: tuning
+objections:
+  - I do not know enough about rooftop solar
+  - I do not know which solar company I can trust
+  - I doubt that the system will work as well as they say
+  - I do not know the steps for getting it installed
+  - It costs too much money at the start
+  - It would save too little on my electricity bill
+  - It ties up my roof for many years
+  - It takes too many years to earn the money back
+  - The interest on a loan for it is too high
+  - The government subsidy takes too long to arrive
+  - My electricity bill is small anyway, so I do not need it
+  - It does not give power during a power cut
+  - Upkeep would cost more money later on
+  - The power company takes too long to approve it

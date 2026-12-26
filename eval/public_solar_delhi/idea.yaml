@@ -1,0 +1,14 @@
+# A test card, written for the evaluation. The business is fictional.
+# Place and price follow the study: East Delhi, and about ₹60,000 per kW for a home.
+name: Rooftop solar test
+what_it_is: Solar panels put up on the roof of your own house, which make electricity for the house
+price: "₹1,80,000 one time for a 3 kW system, before any government subsidy"
+target: Families who own their house and its roof
+location: {city: Delhi, state: Delhi, zone: urban, district: East}
+channel: Book by phone or on the website, then someone visits the house; payment by bank transfer
+language: hinglish
+
+# These two never reach the simulated people.
+today_they: Electricity from the power company, and an inverter for power cuts
+want_to_learn:
+  - Why would a family say no?

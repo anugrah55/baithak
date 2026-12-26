@@ -1,0 +1,33 @@
+# What worries women about menstrual cups.
+#
+# Source: "Concerns and Willingness to Use Menstrual Cup Among Healthcare Personnel", Indian Journal of
+# Community Medicine, 4 March 2026. 248 nurses, doctors and students aged 18 to 49 at a teaching
+# hospital in northern India answered a survey, and 31 gave interviews. The shares are from the text on
+# concerns, and the rest is from the same text and the quotes in Table 3.
+#
+# Merged, because one change would settle both:
+# - knowing too little, not knowing how to sterilise it, and being nervous about the first time
+# - infection and toxic shock syndrome
+# - spilling, and doubt that it holds enough blood
+# - coming out while coughing, and shifting when the body moves
+# - pain when putting it in or taking it out, feeling uncomfortable, and trouble walking
+# - damage from boiling, and lasting only a few uses
+# Left out, because the card settles it: "it can be used for one cycle only" (the card says reusable),
+# and smell, which one person expected because "it is made from cotton" (the card says silicone).
+public_sources:
+  - https://pmc.ncbi.nlm.nih.gov/articles/PMC13160204/
+used_for: final
+objections:
+  - I do not know enough about it, or how to use and sterilise it properly    # 71.8%
+  - Putting it in and taking it out would hurt, and it would be uncomfortable  # 58.1%
+  - It could give me an infection                                             # 55.6%
+  - Blood could spill or leak, because it may not hold enough                 # 48.7%
+  - It could slip or come out when I cough, strain or move                    # 40.6% and 35.5%
+  - It could get stuck inside my body                                         # 26.5%
+  - I could lose my virginity                                                 # 6.8%
+  - Handling it and using the same cup again and again is messy and unhygienic
+  - The material could give me a rash or an allergy
+  - The cup costs too much
+  - It could upset my hormones
+  - It could make period cramps worse
+  - It will not last, because boiling could damage it

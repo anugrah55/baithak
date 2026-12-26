@@ -14,15 +14,15 @@ Baithak is a rehearsal room for Indian founders. It shows likely objections and 
 
 The question: does asking many personas find real objections better than just asking the model?
 
-- **Inputs:** `eval/<business>/` holds `idea.yaml` and `real_objections.yaml`. The owner writes the real objections before seeing any model output. The card must not contain objections already heard in those interviews.
+- **Inputs:** `eval/<business>/` holds `idea.yaml` and `real_objections.yaml`. The real objections are written before anyone sees model output, and the card must not contain them. They come from the owner's interviews or, by the owner's decision of 27 December 2026, from public sources. Those are in `eval/public_*/`, which git keeps.
 - **Three systems**, each returning a ranked top 10 in the same format:
   - Swarm: the full pipeline.
   - Baseline A, just ask: one strong `sarvam-105b` call for the 10 objections Indian customers are most likely to raise.
   - Baseline B, no personas: the same pipeline, model, number of calls and grouping, with the persona and money layers removed.
-- **Judging:** the judge is not told which system wrote what. A match is the same concern, not merely the same topic. Each real objection counts once. The owner spot-checks at least 20%, and marks every row on a business that was not tuned on.
+- **Judging:** the judge is not told which system wrote what. A match is the same concern, not merely the same topic. Each real objection counts once. On a business that was not tuned on, every row is marked by hand. Claude may do that for public sources, but only from the sheet: until all rows are marked, do not open the evaluation file, saved replies or call log, and do not run the card in any other way. The owner spot-checks at least 20%.
 - **Report:** recall@10, precision@10, and unmatched items the owner marks as worth asking anyway.
 - **Runs:** three fresh runs per system. Show the mean and the range.
-- **Tuning:** tune prompts on business 1 only. Do not touch the others until the final comparison.
+- **Tuning:** tune prompts on business 1 only. Do not touch the others until the final comparison. For the public sources, only the three changes listed in `DECISIONS.md` are allowed.
 - **Pass:** the swarm's mean recall@10 beats both baselines on every business not tuned on. This is a direction, not proof.
 - **Fail:** stop, say so plainly and suggest changes. Do not start M2, and do not change the scoring to make it pass.
 - **No notes yet:** use fixtures whose names start with `FAKE_` and report the gate as **not evaluated**.
@@ -34,7 +34,7 @@ The scoring details fixed before any results are in `DECISIONS.md`. Before an ev
 - Simulated quotes are always labelled as simulated, exports included. Build nothing that produces testimonials or reviews, or that removes the label.
 - Nothing is ever sent to real people: no WhatsApp, SMS or email integration.
 - Interview notes need consent. Strip names, phone numbers and emails locally before any model call, keep notes out of git, provide a delete command, and follow India's Digital Personal Data Protection Act, 2023.
-- Do not open interview notes in `eval/` yourself. Reading them in a coding session also sends them to a model. Work with `FAKE_` data, or with results the owner chose to share.
+- Do not open interview notes in `eval/` yourself. Reading them in a coding session also sends them to a model. Work with `FAKE_` data, public sources, or results the owner chose to share.
 - Credit Nemotron-Personas-India (CC BY 4.0) in the README and the report footer.
 - Keys live in `.env`; commit only `.env.example`. Use only the keys there, never ones from the shell or elsewhere on this machine. Never print a key, open `.env`, or ask for a key in chat.
 

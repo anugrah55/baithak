@@ -1,0 +1,24 @@
+# Why patients of a clinic in Kalyanpuri, East Delhi, do not eat millets, or not more of them.
+#
+# Source: "Millet Consumption Patterns, Perceptions, and Barriers among Non-Communicable Disease
+# Patients in an Urban Resettlement Colony of Delhi", Indian Journal of Community Medicine, 1 July 2026.
+# 369 patients aged 30 and over answered a survey, and some also gave interviews. The survey counts
+# are from Table 3, where 305 people gave reasons. The rest is from the interview tables.
+#
+# Merged: "never heard of it" and "no specific benefit known". Explaining what it is settles both.
+# Left out, because they are not a customer's own reason: little news coverage, what farmers earn, no
+# millets in ration shops, and a doubt that millets will ever be popular.
+public_sources:
+  - https://pmc.ncbi.nlm.nih.gov/articles/PMC13537790/
+used_for: final
+objections:
+  - Nobody else at home eats it, so I cannot either                    # 40.3%
+  - It is hard to find, because many shops do not sell it              # 31.8%
+  - It is expensive                                                    # 29.1%
+  - I do not like the taste                                            # 14.2%
+  - It takes too long to cook                                          # 7.5%
+  - I do not know how to cook it                                       # a few, and theme 1
+  - It does not keep, and turns bitter within about two weeks          # interviews, and a few
+  - It heats the body, so it is only for winter                        # interviews
+  - It upsets my stomach, with bloating, indigestion or constipation   # interviews
+  - I do not know what it is or what it is good for                    # interviews
