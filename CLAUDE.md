@@ -34,6 +34,7 @@ The scoring details fixed before any results are in `DECISIONS.md`. Before an ev
 - Simulated quotes are always labelled as simulated, exports included. Build nothing that produces testimonials or reviews, or that removes the label.
 - Nothing is ever sent to real people: no WhatsApp, SMS or email integration.
 - Interview notes need consent. Strip names, phone numbers and emails locally before any model call, keep notes out of git, provide a delete command, and follow India's Digital Personal Data Protection Act, 2023.
+- Do not open interview notes in `eval/` yourself. Reading them in a coding session also sends them to a model. Work with `FAKE_` data, or with results the owner chose to share.
 - Credit Nemotron-Personas-India (CC BY 4.0) in the README and the report footer.
 - Keys live in `.env`; commit only `.env.example`. Use only the keys there, never ones from the shell or elsewhere on this machine. Never print a key, open `.env`, or ask for a key in chat.
 
@@ -51,4 +52,5 @@ uv run pytest                    # offline tests
 uv run ruff check . && uv run ruff format --check .
 uv run baithak check --dry-run   # what the real check would cost, no key needed
 uv run baithak check             # a few small real calls
+uv run baithak run ideas/dabba.yaml --dry-run
 ```

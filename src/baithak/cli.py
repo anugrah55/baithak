@@ -375,8 +375,8 @@ def _show_estimate(
     likely = add_gst(settings.prices, estimate(settings.prices, planned))
     calls = sum(group.count for group in planned)
     typer.echo(
-        f"\nAbout {calls} calls, likely under {show_rupees(likely)} with GST. The cap is "
-        f"{show_rupees(cap)}."
+        f"\nAbout {calls} calls, likely under {show_rupees(likely)} with GST. Replies that are "
+        f"already saved are free. The cap is {show_rupees(cap)}."
     )
     if dry_run:
         _warn_if_prices_are_old(settings)

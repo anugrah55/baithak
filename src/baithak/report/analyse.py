@@ -11,8 +11,9 @@ from baithak.checked import NoCounts, hide_numbers, words_without_counts
 from baithak.config import Strict
 from baithak.llm.client import LLMClient
 from baithak.llm.types import Message
+from baithak.personas.clean import load_blocked_words
 from baithak.personas.describe import DECIDES, PAYS, WATCHES_PRICES, Person
-from baithak.prepare import Pitch
+from baithak.prepare import SAYS_GENDER, Pitch
 from baithak.simulate.group import Theme
 from baithak.simulate.prompts import WRITE_IN, Language
 from baithak.simulate.react import Answer
@@ -61,7 +62,8 @@ learn, without mentioning them.
 Fill in
 - questions: exactly five, in {language}, the way you would politely ask someone you just met
 - whom_to_find_in_english: one or two sentences on what kind of people to look for and where they \
-can be found in {city}. Include one person who has the same need but does not fit the description"""
+can be found in {city}. Describe them by work, situation and place, never by gender, religion, \
+caste or community. Include one person who has the same need but does not fit the description"""
 
 # Asking about the future gets polite answers, not true ones. Hindi marks the future with the end of
 # the word: "khareedenge" is "will buy". "Challenge" only looks like one.
@@ -141,7 +143,8 @@ async def analyse(
 ) -> Analysis | None:
     if not themes:
         return None
-    text = words_without_counts(pitch.text())
+    neutral = _leaves_out_religion(card)
+    text = Annotated[words_without_counts(pitch.text()), neutral]
     # The full name, not only the letter: a model that slips by one letter cites the wrong concern.
     letter_of = {f"{theme.letter}. {theme.name}": theme.letter for theme in themes}
     assumption = create_model(
@@ -150,7 +153,7 @@ async def analyse(
         must_be_true=(text, ...),
         why_it_is_risky=(text, ...),
         concerns=(Annotated[list[Literal[tuple(letter_of)]], Field(min_length=1)], ...),
-        cheap_test=(NoCounts, ...),
+        cheap_test=(Annotated[NoCounts, neutral], ...),
     )
     shape = create_model(
         "Analysis",
@@ -182,13 +185,15 @@ async def analyse(
 async def write_questions(
     client: LLMClient, card: IdeaCard, themes: Sequence[Theme], *, run_no: int = 1
 ) -> InterviewGuide:
-    question = Annotated[str, Field(min_length=10), AfterValidator(_about_the_past)]
+    neutral = _leaves_out_religion(card)
+    question = Annotated[str, Field(min_length=10), AfterValidator(_about_the_past), neutral]
+    whom = words_without_counts(card.target)
     shape = create_model(
         "InterviewGuide",
         __base__=Strict,
         questions=(Annotated[list[question], Field(min_length=5, max_length=5)], ...),
         whom_to_find_in_english=(
-            Annotated[words_without_counts(card.target), AfterValidator(_in_english)],
+            Annotated[whom, AfterValidator(_in_english), neutral, _leaves_out_gender(card)],
             ...,
         ),
     )
@@ -214,6 +219,33 @@ async def write_questions(
     return InterviewGuide(
         whom_to_find=said.whom_to_find_in_english, questions=tuple(said.questions)
     )
+
+
+def _leaves_out_religion(card: IdeaCard) -> AfterValidator:
+    """Nobody is described or picked by religion or caste. Words from the card itself are fine,
+    because somebody may be selling Diwali sweets."""
+    blocked = load_blocked_words().pattern()
+
+    def found_in(text: str) -> set[str]:
+        return {found.group().lower() for found in blocked.finditer(text)}
+
+    own = found_in(f"{card.what_it_is} {card.target}")
+
+    def check(text: str) -> str:
+        if found := found_in(text) - own:
+            raise ValueError(f"leave out religion, caste and community: {', '.join(sorted(found))}")
+        return text
+
+    return AfterValidator(check)
+
+
+def _leaves_out_gender(card: IdeaCard) -> AfterValidator:
+    def check(text: str) -> str:
+        if (found := SAYS_GENDER.search(text)) and not SAYS_GENDER.search(card.target):
+            raise ValueError(f"describe them without their gender: {found.group()}")
+        return text
+
+    return AfterValidator(check)
 
 
 def _in_english(text: str) -> str:

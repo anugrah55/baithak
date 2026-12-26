@@ -227,6 +227,50 @@ def test_whom_to_find_must_be_in_english():
     assert not guide.written_by_model
 
 
+def find(whom, card=CARD):
+    """The interview guide when the model answers with these words."""
+
+    def says(request):
+        reply = json.loads(crowd(request).text)
+        return fake_reply(json.dumps({**reply, "whom_to_find_in_english": whom}))
+
+    return asyncio.run(write_questions(a_client_for(says), card, THEMES))
+
+
+@pytest.mark.parametrize(
+    "whom",
+    [
+        "Hindu families who live near the office",
+        "Office workers you meet outside a temple",
+        "People of an upper caste in Vijay Nagar",
+        "A family man who works in the same area",
+    ],
+)
+def test_nobody_is_picked_by_religion_caste_or_gender(whom):
+    guide = find(whom)
+    assert not guide.written_by_model
+    assert guide.whom_to_find.startswith("Office-goers living away from family, in Indore.")
+
+
+def test_words_from_the_card_itself_are_fine():
+    sweets = CARD.model_copy(
+        update={"what_it_is": "A box of Diwali sweets", "target": "Working women in offices"}
+    )
+    whom = "Women who bought Diwali gifts for their office last year"
+    assert find(whom, sweets).whom_to_find == whom
+
+
+def test_the_analysis_cannot_mention_religion_either():
+    def mentions_it(request):
+        return fake_reply(crowd(request).text.replace("FAKE held back", "FAKE Hindu families"))
+
+    analysis, client = run_analysis(mentions_it)
+    assert analysis is None
+    assert "leave out religion, caste and community: hindu" in (
+        client.provider.requests[1].messages[-1].content
+    )
+
+
 def test_a_made_up_count_is_refused_and_the_report_still_works():
     def counting(request):
         text = crowd(request).text.replace("FAKE reason", "FAKE 30 people said so")

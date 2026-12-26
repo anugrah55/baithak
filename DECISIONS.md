@@ -31,6 +31,15 @@ These fill gaps in section 6 of the brief. They must not change once results exi
 - A tie is not a pass. With more than 10 real objections, the best possible recall is shown next to the score.
 - The gate needs at least two businesses: one to tune on and one held out. Otherwise it is "not evaluated".
 
+Added on 26 December 2026 while building the harness, still before any results:
+
+- **"Same concern" has one test everywhere:** the same change by the seller would settle both. The grouping, baseline A and the judge all use these words.
+- **The owner checks the judge blind.** The sheet hides who wrote a guess and what the judge decided. The owner fills in at least the first fifth of the shuffled rows, and their marks beat the judge's.
+- **Below 80% agreement, the judge is not trusted.** The gate then waits until the owner has marked every row, so their marks decide.
+- **A business counts as held out only if it was scored once,** with one set of prompts, settings and real objections. Scoring it again after a change means it has been seen.
+- **A faulty run is not scored.** That means more than 10% unusable answers, or objections that could not be sorted. The good replies are saved, so trying again is cheap.
+- **Baseline A runs with reasoning off and a notes field first.** With reasoning on, `sarvam-105b` gave no usable lists in our grouping tests, which would have made this baseline too easy to beat.
+
 ### Defaults in use until the owner says otherwise
 
 The plan asked five questions. The owner approved the plan without answering them one by one, so 1 to 3 follow the recommendation made there.
@@ -139,13 +148,31 @@ The brief says never to use religion or caste, even where the free text mentions
 
 - **"Three at most" is gone from the prompt.** All six first replies had listed exactly three objections. It now asks for whatever would really stop the person, which may be nothing, one thing or several.
 - **A reply that breaks a rule goes back once with the reason.** Sending the same request again would probably fail the same way.
-- **Grouping takes three steps.** One call names up to 20 narrow concerns. Small batches then place each objection under one of them or none. Objections that fit nothing get a second list of up to 6 concerns, made with the first list in view so that it does not repeat it.
+- **Grouping takes four steps.** One call names the concerns. A second one drops those that repeat an earlier one. Small batches then place each objection under a concern or none. Objections that fit nothing get a second round, with the first list in view.
+- **To find repeats, the model first writes what would settle each concern.** Without that it once merged "Difficulty managing daily orders" into "Monthly price is too high". Asked for in the naming step instead, it made the model rewrite lines one by one, up to 69 concerns, until the reply was cut off.
+- **A list of up to 40 concerns is accepted.** The prompt asks for at most 20, but the first real run named 30, and refusing it threw away a run that was already paid for.
 - **Every objection is accounted for.** It is in one theme, or listed as fitting none, or listed as not sorted because the model gave no usable answer. Code counts people from those links.
 - **The model never sees objection numbers while naming concerns,** because one test run copied them into the text.
 
 ### The report
 
 - **Text from the model is refused if it counts people, gives a share, or uses a number that the card does not have.** If the second try fails too, the report says that this part is missing.
-- **The model that writes the analysis never sees anyone's gender or place.**
+- **The model that writes the analysis never sees anyone's gender or place,** nor amounts of money that are not in the offer. It kept quoting the prices people had suggested, which reads like a forecast.
+- **People who were open and people who were not are listed apart for it.** Left to work this out, it once wrote that someone who said no had said maybe.
+- **Religion and caste are refused in code** in the analysis, the questions and "whom to find", unless the card itself uses the word. "Whom to find" also leaves out gender, unless the card names one. None of the 161 real replies so far mentioned religion or caste.
 - **Interview questions about the future are refused,** because they get polite answers. If the model cannot write five about the past, the report uses standard ones and says so.
 - **How many people sound alike** counts those who raised exactly the same two or more concerns as someone else, or used nearly the same words. Words alone missed it: two people in the first check gave the same three reasons and shared only 5% of their phrases. The report warns above 20%, which is our own choice.
+
+### What the real runs showed (25 and 26 December 2026)
+
+The example card was asked with 6, 6 and then 60 people, plus two tests with 10. All of M1 so far cost about ₹3.70 with GST, tests included.
+
+- **A fresh run with 60 people costs about ₹1.30 with GST.** The estimate says "under ₹2.08", because it does not count on the provider's cache. About 70% of what the 60 answers sent was in fact charged at the cached price.
+- **Category first made everybody sound the same.** People picked "trust, habit, price" and wrote a line for each. With the text first, and no reciting of job and budget, the reasons became more personal.
+- **Three objections is still the habit.** 43 of 60 gave exactly three, 4 gave none, 5 gave two and 8 gave four.
+- **Nobody said yes.** 26 said maybe and 34 said no. That is fine for finding objections, and one more reason never to read the answers as demand.
+- **Most first reactions are about WhatsApp or UPI,** wherever that line stands in the pitch.
+- **The assumed money details drive many answers.** Price came up most, and it depends on spending figures that are partly assumed.
+- **Counts move when the same answers are grouped again.** Between two groupings with slightly different prompts, price went from 37 to 33 people and menu variety from 19 to 23. Small differences in rank mean nothing.
+- **A few objections land in the wrong place.** In the first grouping I read 108 of the 171 by eye, and about 7 looked misplaced. Answering with a concern's name instead of its letter changed 12 of 171 and was no better, so letters stay.
+- **The model never sees the schema.** Adding about 13,750 characters to it did not raise the input tokens. So the prompt itself has to explain every field. It also means that our own code comments, which went out inside the schema until 26 December, did not affect any answer.
