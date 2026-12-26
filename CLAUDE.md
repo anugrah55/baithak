@@ -53,5 +53,5 @@ uv run ruff check . && uv run ruff format --check .
 uv run baithak check --dry-run   # what the real check would cost, no key needed
 uv run baithak check             # a few small real calls
 uv run baithak run ideas/dabba.yaml --dry-run
-uv run python tests/try_the_judge.py   # paid, about ₹0.50: run it after changing the judge
+uv run python tests/try_the_judge.py   # paid, about ₹0.50, so ask first; for changes to the judge
 ```

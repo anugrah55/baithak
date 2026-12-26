@@ -19,6 +19,13 @@ from baithak.report.results import CREDIT, WARNING
 
 MADE_UP = "This is made-up test data, so these numbers say nothing about Baithak."
 ANSWERS = "raised in {count} of {total} simulated answers"
+HIDDEN = "The scores stay hidden until your marks are in, so that they cannot sway you."
+
+
+def is_checked(evaluation: Evaluation, marks: Marks) -> bool:
+    """Until then nothing may show how a system does. Even a count that moves after one mark would
+    give away who wrote that guess."""
+    return spot_check(evaluation, marks).first_empty is None
 
 
 def rows(evaluation: Evaluation, marks: Marks) -> list[tuple[str, ...]]:
@@ -104,6 +111,8 @@ def verdict(gate: Gate) -> str:
 
 
 def write_up(evaluation: Evaluation, marks: Marks, gate: Gate, sheet: Path) -> str:
+    notes = "\n".join(f"- {note}" for note in notes_on(evaluation))
+    table = f"{in_markdown(rows(evaluation, marks))}\n\n{notes}"
     parts = [
         f"# Evaluation of {evaluation.business}",
         f"> {MADE_UP if evaluation.is_fake else WARNING}",
@@ -111,8 +120,7 @@ def write_up(evaluation: Evaluation, marks: Marks, gate: Gate, sheet: Path) -> s
         f"₹{evaluation.rupees_with_gst:.2f} with GST.",
         verdict(gate),
         "## Results",
-        in_markdown(rows(evaluation, marks)),
-        "\n".join(f"- {note}" for note in notes_on(evaluation)),
+        table if is_checked(evaluation, marks) else HIDDEN,
         about_the_check(evaluation, marks, sheet),
         "## The real objections",
         _real_objections(evaluation, marks),
@@ -123,10 +131,8 @@ def write_up(evaluation: Evaluation, marks: Marks, gate: Gate, sheet: Path) -> s
 
 
 def _real_objections(evaluation: Evaluation, marks: Marks) -> str:
-    """Which system found what waits for the owner's check, because it gives away who wrote what."""
-    if spot_check(evaluation, marks).first_empty:
-        listed = "\n".join(f"{number}. {text}" for number, text in enumerate(evaluation.real, 1))
-        return f"{listed}\n\nWhich system found which one is shown once your check is done."
+    if not is_checked(evaluation, marks):
+        return "\n".join(f"{number}. {text}" for number, text in enumerate(evaluation.real, 1))
     found = scores(evaluation, marks)
     table = [("", "Real objection", *(SYSTEMS[score.system] for score in found))]
     for number, text in enumerate(evaluation.real, 1):
@@ -136,7 +142,7 @@ def _real_objections(evaluation: Evaluation, marks: Marks) -> str:
 
 
 def _worth_asking(evaluation: Evaluation, marks: Marks) -> str:
-    if spot_check(evaluation, marks).first_empty:
+    if not is_checked(evaluation, marks):
         return ""
     lines = [
         f"- {guess.plain} ({SYSTEMS[guess.system]})"

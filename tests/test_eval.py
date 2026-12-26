@@ -134,11 +134,9 @@ def test_an_estimate_needs_no_key_no_people_and_no_answer(business):
     assert "Dry run: no calls were made." in result.output
 
 
-def test_three_runs_of_three_systems_end_in_a_table(baithak, business):
+def test_three_runs_of_three_systems_are_compared(baithak, business):
     result, fake = baithak("eval", business)
     assert result.exit_code == 0, result.output
-    for name in SYSTEMS.values():
-        assert re.search(rf"^{name} +\d+, \d+, \d+ ", result.output, re.M)
     assert "made-up test data" in result.output
     assert "Gate for M1: NOT EVALUATED" in result.output
     assert "Cost: ₹" in result.output
@@ -180,9 +178,34 @@ def test_the_sheet_does_not_say_who_wrote_a_guess_or_what_the_judge_thinks(baith
     assert "row,guess,closest real objection" in sheet
     for hint in ("swarm", "just_ask", "no_personas", "Baseline", "true", "false"):
         assert hint not in sheet
-    assert "Which system found which one is shown once" in (
-        business / "results" / "results.md"
-    ).read_text("utf-8")
+
+
+@pytest.mark.parametrize("used_for", ["tuning", "final"])
+def test_no_score_is_shown_before_the_owner_has_marked_enough(baithak, business, used_for):
+    file = business / "real_objections.yaml"
+    file.write_text(file.read_text("utf-8").replace(": tuning", f": {used_for}"), "utf-8")
+    first, _ = baithak("eval", business)
+    results = business / "results"
+    done = evaluate.load_evaluation(the_only(results, "evaluation-*.json"))
+    needed = done.rows_to_check
+    assert (needed == len(done.guesses)) == (used_for == "final")
+
+    def table(output):
+        return [re.search(rf"^{name} +\d+, \d+, \d+ ", output, re.M) for name in SYSTEMS.values()]
+
+    def marked(count):
+        fill_in(
+            the_only(results, "to-check-*.csv"), {row: ("n", "y") for row in range(1, count + 1)}
+        )
+        return baithak("eval", business)[0].output
+
+    for output in (first.output, marked(needed - 1)):
+        assert not any(table(output)) and "Recall@" not in output
+        written = (results / "results.md").read_text("utf-8")
+        assert not re.search(r"swarm|baseline|recall@|runs \|", written, re.IGNORECASE)
+        assert "6. FAKE parking for the delivery person" in written
+    assert all(table(marked(needed)))
+    assert "| Swarm |" in (results / "results.md").read_text("utf-8")
 
 
 def test_running_again_is_free_and_reads_the_marks(baithak, business):

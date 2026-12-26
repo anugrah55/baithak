@@ -43,6 +43,7 @@ Added on 26 December 2026 while building the harness, still before any results:
 Changed on 27 December 2026, after testing the judge on made-up objections (results at the end of M1). No real business had been scored yet, and neither change favours a system:
 
 - **On a kept-back business the owner marks every row.** The judge got too much wrong to decide a gate that can hang on two or three matches. It only suggests the closest objection now. For the business used for tuning, one row in five is still enough. This replaces the 80% rule, which the weak judge would have passed: most rows match nothing, and that is easy to agree on.
+- **Scores stay hidden until the needed rows are marked,** in the terminal and in `results.md`. Otherwise the owner would see who is ahead while deciding, and a count that moves after one mark would show who wrote that guess. Marks do not change after the scores have been shown.
 - **The judge first names the change that would settle the real objection,** and then says whether it would settle the guess too. It writes the objection out, because with a bare number it sometimes named the wrong one.
 
 ### Defaults in use until the owner says otherwise
@@ -192,7 +193,7 @@ The owner approved at most ₹2 for both. The baselines cost ₹1.02 with GST an
 
 - **The simulated people change little in the top ten.** By our reading, seven of the swarm's ten concerns are also in baseline B's list. One of them matches only loosely (distrust of UPI, where B has fear of fraud), and late delivery takes two of the seven places. Only the swarm has family approval, eating out as they please, and cooking their own food. The first and the last came mostly from people outside the target (6 of 8, and 3 of 5).
 - **One question to the model gave six points that the swarm's top ten lacks:** paying a month in advance, dietary needs, flatmates who disagree, uneven taste, no refunds, and portions that are too small. It cost ₹0.02. The swarm cost ₹1.32.
-- **To look at on the tuning business:** all 60 voices of baseline B are in the target, but 12 of the swarm's 60 are not. Their concerns can take places in its top ten.
+- **To look at on the tuning business:** all 60 voices of baseline B are in the target, but 12 of the swarm's 60 are not. Their concerns can take places in its top ten: if only the 48 in the target counted, family approval and cooking their own food would both drop out.
 - **Baseline B sometimes gets stuck.** 7 of its 67 replies ran into endless blank lines and were cut off. The second try always worked, and the lost replies cost ₹0.19.
 
 **The judge.** Claude made up two sets of objections and marked 30 guesses against each before the judge saw them. The judge got every set in three different orders.

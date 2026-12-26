@@ -370,9 +370,12 @@ def _show_evaluation(business: Business, done: Evaluation) -> None:
     typer.echo(f"\n{done.business}")
     if done.is_fake:
         typer.echo(show.MADE_UP)
-    typer.echo(f"\n{show.in_columns(show.rows(done, marks))}\n")
-    for note in show.notes_on(done):
-        typer.echo(f"- {note}")
+    if show.is_checked(done, marks):
+        typer.echo(f"\n{show.in_columns(show.rows(done, marks))}\n")
+        for note in show.notes_on(done):
+            typer.echo(f"- {note}")
+    else:
+        typer.echo(f"\n{show.HIDDEN}")
     typer.echo(f"\n{show.about_the_check(done, marks, sheet)}")
     typer.echo(f"\n{show.verdict(outcome)}")
     typer.echo(f"\nWritten up in {report}")
