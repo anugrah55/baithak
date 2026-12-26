@@ -238,7 +238,7 @@ We looked for open studies where people in a Hindi-speaking part of India gave a
 
 ### Who marks the guesses
 
-Claude marks every row of all three sheets, before any score is shown. The sheet does not say who wrote a guess. Until all rows are marked, Claude does not open the evaluation file, the saved replies or the call log, and does not use `baithak run` or `baithak baseline` on these cards. The owner's own check of one row in five stays open, and the verdict says so until it is done.
+Claude marks every row of all three sheets, before any score is shown. The sheet does not say who wrote a guess. Until all rows are marked, Claude does not open the evaluation file, the saved replies or the call log, and does not use `baithak run` or `baithak baseline` on these cards. Both kept-back sheets are marked and committed before either is scored. The owner's own check of one row in five stays open, and the verdict says so until it is done.
 
 ### What may still change after the solar results
 
