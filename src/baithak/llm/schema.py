@@ -4,7 +4,8 @@ from typing import Any
 
 from pydantic import BaseModel
 
-KEPT = {"type", "enum", "const", "description"}
+# Not "description": Pydantic fills it with our docstrings, which are notes for developers.
+KEPT = {"type", "enum", "const"}
 
 
 def strict_schema(model: type[BaseModel]) -> dict[str, Any]:

@@ -139,6 +139,12 @@ def test_a_category_written_into_the_sentence_is_taken_out(written, kept):
     assert Objection(text=written, category="other").text == kept
 
 
+def test_our_notes_to_developers_are_not_sent():
+    """Pydantic puts docstrings into a schema, and one of ours names typical objections."""
+    assert Reaction.__doc__ and Objection.__doc__
+    assert "description" not in json.dumps(strict_schema(Reaction))
+
+
 def test_a_blank_form_is_not_an_answer():
     """Seen on the first day: a valid reply with "no" ticked and nothing written."""
     blank = {
