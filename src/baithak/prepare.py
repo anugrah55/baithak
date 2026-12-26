@@ -73,8 +73,8 @@ class Pitch(Strict):
     channel: Written
 
     def text(self) -> str:
-        """The price comes last. People react to the last thing they hear, and with the ordering
-        method there, most of them began by finding WhatsApp odd."""
+        """The price comes last. With the ordering method there, nearly every first reaction was
+        about WhatsApp or UPI. Moving it did not help much, but the price is a better last word."""
         return (
             f"What it is: {self.what_it_is}\n"
             f"Where: {self.where}\n"

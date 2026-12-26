@@ -93,13 +93,13 @@ def _sorted(request: CallRequest, user: str) -> dict:
 
 
 def _analysis(request: CallRequest, user: str) -> dict:
-    letters = re.findall(r"^([A-Z]+)\. FAKE", user, re.M)
+    concerns = re.findall(r"^([A-Z]+\. FAKE [^:]+):", user, re.M)
     return {
         "assumptions": [
             {
                 "must_be_true": f"FAKE assumption {word}",
                 "why_it_is_risky": "FAKE reason",
-                "concerns": [letters[place % len(letters)]],
+                "concerns": [concerns[place % len(concerns)]],
                 "cheap_test": "FAKE test",
             }
             for place, word in enumerate(["one", "two", "three", "four", "five"])

@@ -36,7 +36,7 @@ Fill in
 risky if the idea depends on it and the concerns below put it in doubt. For each one:
   - must_be_true: one sentence that could turn out to be false
   - why_it_is_risky: one or two sentences on what these simulated people said
-  - concerns: the letters of the concerns behind it, one or more
+  - concerns: the concerns behind it, one or more
   - cheap_test: one sentence on the cheapest way to check it with real people this week, by \
 looking at what they do or have done, not by asking what they would do
 - leaned_in: two to four sentences on the people listed as open to it. What do their situations \
@@ -142,13 +142,14 @@ async def analyse(
     if not themes:
         return None
     text = words_without_counts(pitch.text())
-    letters = Literal[tuple(theme.letter for theme in themes)]
+    # The full name, not only the letter: a model that slips by one letter cites the wrong concern.
+    letter_of = {f"{theme.letter}. {theme.name}": theme.letter for theme in themes}
     assumption = create_model(
         "RiskyAssumption",
         __base__=Strict,
         must_be_true=(text, ...),
         why_it_is_risky=(text, ...),
-        concerns=(Annotated[list[letters], Field(min_length=1)], ...),
+        concerns=(Annotated[list[Literal[tuple(letter_of)]], Field(min_length=1)], ...),
         cheap_test=(NoCounts, ...),
     )
     shape = create_model(
@@ -174,7 +175,7 @@ async def analyse(
         return None
     said = reply.value.model_dump()
     for one in said["assumptions"]:
-        one["concerns"] = tuple(dict.fromkeys(one["concerns"]))
+        one["concerns"] = tuple(dict.fromkeys(letter_of[name] for name in one["concerns"]))
     return Analysis.model_validate(said)
 
 

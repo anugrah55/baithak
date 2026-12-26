@@ -15,7 +15,7 @@ jobs:
   reaction:                             # one simulated person answers the pitch
     model: sarvam-105b-conversations
     reasoning: not_supported
-    temperature: 0.9                    # 0.6 gave more replies that sound alike
+    temperature: 0.9                    # our choice, for variety. 0.6 also worked
     max_tokens: 900
   reaction_backup:                      # used if structured output fails on the model above
     model: sarvam-105b

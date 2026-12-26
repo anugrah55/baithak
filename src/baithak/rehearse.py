@@ -36,12 +36,13 @@ from baithak.simulate.group import BATCH, NAMING, REPEATS, SORTING, group_object
 from baithak.simulate.prompts import reaction_messages
 from baithak.simulate.react import Voice, ask_everyone
 
-# Rough sizes for the estimate, in characters of input and tokens of output.
-USUAL_PERSON_CHARS = 950
-USUAL_OBJECTIONS = 2.5
-OBJECTION_CHARS = 90
-ANSWER_CHARS = 560
-THEMES_CHARS = 2_500
+# Sizes for the estimate, in characters of input, measured on the first run with 60 people. The
+# estimate ignores the provider's cache, so a run usually costs about a third less.
+USUAL_PERSON_CHARS = 870
+USUAL_OBJECTIONS = 2.9
+OBJECTION_CHARS = 115
+ANSWER_CHARS = 590
+THEMES_CHARS = 2_000
 
 
 @dataclass
@@ -156,35 +157,51 @@ def planned_calls(
     count: int,
 ) -> list[PlannedCalls]:
     """What a run will send. It uses the real prompts where they are known, else usual sizes."""
-    asking = settings.models.jobs["reaction"].model
-    writing = settings.models.jobs["synthesis"].model
-    pitch = prepared.pitch if prepared else plain_pitch(card)
-    shared, _ = reaction_messages(pitch.text(), "", card.language)
     person = (
         sum(len(one.described_as) for one in people) / len(people) if people else USUAL_PERSON_CHARS
     )
+    calls = [
+        *calls_to_ask(settings, card, prepared, person, count),
+        a_call(settings, "synthesis", len(ANALYSIS) + THEMES_CHARS + count * ANSWER_CHARS, 900),
+        a_call(settings, "synthesis", len(QUESTIONS) + THEMES_CHARS, 250),
+    ]
+    return calls if prepared else [*calls, *calls_to_prepare(settings)]
+
+
+def calls_to_ask(
+    settings: Config, card: IdeaCard, prepared: Prepared | None, person_chars: float, count: int
+) -> list[PlannedCalls]:
+    """Asking everyone, and sorting what they say into concerns."""
+    pitch = prepared.pitch if prepared else plain_pitch(card)
+    shared, _ = reaction_messages(pitch.text(), "", card.language)
     objections = round(count * USUAL_OBJECTIONS)
     batches = -(-objections // BATCH)
-
-    def call(model: str, chars: float, output: int, times: int = 1) -> PlannedCalls:
-        return PlannedCalls(
-            model=model, count=times, input_chars=round(chars), output_tokens=output
-        )
-
-    calls = [
-        call(asking, len(shared.content) + person, 400, count),
-        call(writing, len(NAMING) + objections * OBJECTION_CHARS, 900),
-        call(writing, len(REPEATS) + THEMES_CHARS, 150),
-        call(writing, len(SORTING) + THEMES_CHARS + BATCH * OBJECTION_CHARS, 200, batches),
-        call(writing, len(ANALYSIS) + THEMES_CHARS + count * ANSWER_CHARS, 1_000),
-        call(writing, len(QUESTIONS) + THEMES_CHARS, 350),
+    sorting = len(SORTING) + THEMES_CHARS + BATCH * OBJECTION_CHARS
+    return [
+        a_call(settings, "reaction", len(shared.content) + person_chars, 400, count),
+        a_call(settings, "synthesis", len(NAMING) + objections * OBJECTION_CHARS, 1_000),
+        a_call(settings, "synthesis", len(REPEATS) + THEMES_CHARS, 450),
+        a_call(settings, "synthesis", sorting, 250, batches),
+        a_call(settings, "synthesis", THEMES_CHARS, 80, 3),  # what is left gets a second look
     ]
-    if prepared is None:
-        calls += [
-            call(writing, len(PITCH_RULES) + 300, 80),
-            call(writing, len(FILTER_RULES) + 900, 120),
-        ]
-    return calls
+
+
+def calls_to_prepare(settings: Config) -> list[PlannedCalls]:
+    return [
+        a_call(settings, "synthesis", len(PITCH_RULES) + 300, 80),
+        a_call(settings, "synthesis", len(FILTER_RULES) + 900, 120),
+    ]
+
+
+def a_call(
+    settings: Config, job: str, chars: float, output_tokens: int, times: int = 1
+) -> PlannedCalls:
+    return PlannedCalls(
+        model=settings.models.jobs[job].model,
+        count=times,
+        input_chars=round(chars),
+        output_tokens=output_tokens,
+    )
 
 
 def plain_pitch(card: IdeaCard) -> Pitch:
