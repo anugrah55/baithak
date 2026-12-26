@@ -1,0 +1,8 @@
+# Made up, for tests only. There is no such business.
+name: FAKE Dabba
+what_it_is: FAKE home-cooked lunch tiffin delivered to the office, Monday to Saturday
+price: "₹2,600 per month"
+target: Office-goers living away from family
+location: {city: Indore, state: Madhya Pradesh, zone: urban}
+channel: Orders on WhatsApp, payment by UPI
+language: hinglish

@@ -1,0 +1,260 @@
+import csv
+import json
+import re
+import shutil
+from itertools import pairwise
+
+import pytest
+from typer.testing import CliRunner
+
+from baithak import cli
+from baithak.errors import BaithakError
+from baithak.evals import evaluate
+from baithak.evals.business import business_folder, load_business, without_personal_details
+from baithak.evals.score import SYSTEMS
+from baithak.evals.sheet import read_sheet
+from baithak.llm.fake import FakeProvider, fake_reply
+from tests.conftest import TESTS
+from tests.crowd import crowd
+
+MADE_UP = TESTS / "fixtures" / "FAKE_tiffin"
+
+
+@pytest.fixture
+def business(project):
+    return shutil.copytree(MADE_UP, project / "eval" / "FAKE_tiffin")
+
+
+@pytest.fixture
+def baithak(monkeypatch, people_on_disk):
+    """Runs a command with the scripted crowd and ten people instead of 60."""
+
+    async def no_live_prices(base_url):
+        return {}
+
+    monkeypatch.setattr(cli, "fetch_prices", no_live_prices)
+    monkeypatch.setattr(evaluate, "PEOPLE", 10)
+
+    def go(*words, script=crowd, answer="y\n"):
+        fake = FakeProvider(script)
+        monkeypatch.setattr(cli, "make_provider", lambda settings: fake)
+        return CliRunner().invoke(cli.app, [str(word) for word in words], input=answer), fake
+
+    return go
+
+
+def the_only(folder, pattern):
+    (path,) = folder.glob(pattern)
+    return path
+
+
+def fill_in(sheet, marks):
+    """Writes marks into the last two columns, as a person would in a spreadsheet."""
+    with sheet.open(encoding="utf-8-sig", newline="") as file:
+        cells = list(csv.reader(file))
+    for row, (same, worth) in marks.items():
+        cells[row][3:] = [same, worth]
+    with sheet.open("w", encoding="utf-8-sig", newline="") as file:
+        csv.writer(file).writerows(cells)
+
+
+@pytest.mark.parametrize(
+    ("said", "kept"),
+    [
+        ("Ramesh ji says 2,600 is too much", "[name] ji says 2,600 is too much"),
+        ("call +91 98765-43210 or 0731 234 5678", "call [phone] or [phone]"),
+        ("mail a.b@example.in or pay ab@okbank", "mail [contact] or pay [contact]"),
+        ("₹12000-15000 a month, for 26 days", "₹12000-15000 a month, for 26 days"),
+        ("RAMESHWAR is a town", "RAMESHWAR is a town"),
+    ],
+)
+def test_personal_details_are_taken_out(said, kept):
+    assert without_personal_details(said, ["Ramesh"]) == kept
+
+
+def test_the_judge_gets_no_names_or_numbers_and_the_notes_are_never_read(baithak, business):
+    (business / "notes.txt").write_text("FAKE private words of an interview", "utf-8")
+    _, fake = baithak("eval", business)
+    sent = "\n".join(message.content for request in fake.requests for message in request.messages)
+    assert "FAKE daam is too much, says [name], phone [phone]" in sent
+    for private in ("Fakewala", "00000", "private words"):
+        assert private not in sent
+
+
+def test_nothing_is_used_without_consent(business):
+    file = business / "real_objections.yaml"
+    file.write_text(file.read_text("utf-8").replace("consent: yes", "consent: no"), "utf-8")
+    with pytest.raises(BaithakError, match="only if they agreed"):
+        load_business(business)
+
+
+def test_only_folders_in_eval_are_allowed(project, business):
+    outside = project / "ideas"
+    outside.mkdir()
+    (project / "eval" / "link").symlink_to(outside)
+    for path in (outside, project / "eval" / "link", project / "eval", business / "results"):
+        with pytest.raises(BaithakError, match="not a folder in"):
+            business_folder(path)
+
+
+def test_an_evaluation_asks_first_and_no_means_no(baithak, business):
+    result, fake = baithak("eval", business, answer="n\n")
+    assert result.exit_code == 1
+    assert "What the judge reads:\n  1. FAKE daam is too much, says [name]" in result.output
+    assert "No retention" in result.output
+    assert fake.requests == []
+    assert not (business / "results").exists()
+
+
+def test_an_estimate_needs_no_key_no_people_and_no_answer(business):
+    result = CliRunner().invoke(cli.app, ["eval", str(business), "--dry-run"])
+    assert result.exit_code == 0, result.output
+    assert re.search(r"About \d{3} calls, likely under ₹", result.output)
+    assert "Dry run: no calls were made." in result.output
+
+
+def test_three_runs_of_three_systems_end_in_a_table(baithak, business):
+    result, fake = baithak("eval", business)
+    assert result.exit_code == 0, result.output
+    for name in SYSTEMS.values():
+        assert re.search(rf"^{name} +\d+, \d+, \d+ ", result.output, re.M)
+    assert "made-up test data" in result.output
+    assert "Gate for M1: NOT EVALUATED" in result.output
+    assert "Cost: ₹" in result.output
+    done = json.loads(the_only(business / "results", "evaluation-*.json").read_text("utf-8"))
+    runs = {(guess["system"], guess["run_no"]) for guess in done["guesses"]}
+    assert len(runs) == 9
+    asked = [request for request in fake.requests if request.reply_name == "Reaction"]
+    assert len(asked) == 3 * 2 * 10
+
+
+def test_each_run_asks_new_people_and_baseline_b_only_knows_the_target(baithak, business):
+    _, fake = baithak("eval", business)
+    asked = [request for request in fake.requests if request.reply_name == "Reaction"]
+    people = [request for request in asked if request.call_no == 0]
+    nobody = [request for request in asked if request.call_no > 0]
+    assert len({request.messages[1].content for request in people}) == 30
+    (words,) = {request.messages[1].content for request in nobody}
+    assert "Office-goers living away from family" in words
+    assert len({(request.run_no, request.call_no) for request in nobody}) == 30
+    # The rules and the offer are the same for both.
+    assert len({request.messages[0].content for request in asked}) == 1
+
+
+def test_the_judge_cannot_tell_who_wrote_a_guess(baithak, business):
+    _, fake = baithak("eval", business)
+    done = json.loads(the_only(business / "results", "evaluation-*.json").read_text("utf-8"))
+    # Unshuffled, the nine lists would follow one another, with only eight changes between them.
+    order = [(guess["system"], guess["run_no"]) for guess in done["guesses"]]
+    assert sum(one != other for one, other in pairwise(order)) > len(order) / 2
+    for request in fake.requests:
+        if request.job == "judge":
+            text = "\n".join(message.content for message in request.messages).lower()
+            assert not re.search(r"swarm|baseline|persona|simulated|just_ask", text)
+
+
+def test_the_sheet_does_not_say_who_wrote_a_guess_or_what_the_judge_thinks(baithak, business):
+    baithak("eval", business)
+    sheet = the_only(business / "results", "to-check-*.csv").read_text("utf-8-sig")
+    assert "row,guess,closest real objection" in sheet
+    for hint in ("swarm", "just_ask", "no_personas", "Baseline", "true", "false"):
+        assert hint not in sheet
+    assert "Which system found which one is shown once" in (
+        business / "results" / "results.md"
+    ).read_text("utf-8")
+
+
+def test_running_again_is_free_and_reads_the_marks(baithak, business):
+    baithak("eval", business)
+    results = business / "results"
+    done = evaluate.load_evaluation(the_only(results, "evaluation-*.json"))
+    marks = {
+        row: ("y" if guess.same else "n", "" if guess.same else "y")
+        for row, guess in enumerate(done.guesses, 1)
+    }
+    fill_in(the_only(results, "to-check-*.csv"), marks)
+    result, fake = baithak("eval", business, answer="")
+    assert fake.requests == []
+    assert f"You marked {len(marks)} rows, and agreed with the judge on {len(marks)}." in (
+        result.output
+    )
+    report = (results / "results.md").read_text("utf-8")
+    assert "| 6 | FAKE parking for the delivery person | 0 of 3 runs |" in report
+    assert "## Guesses you marked as worth asking" in report
+
+
+def test_a_sheet_that_was_filled_in_is_never_overwritten(baithak, business):
+    baithak("eval", business)
+    sheet = the_only(business / "results", "to-check-*.csv")
+    fill_in(sheet, {1: ("n", "y")})
+    before = sheet.read_bytes()
+    baithak("eval", business)
+    assert sheet.read_bytes() == before
+
+
+def test_marks_can_be_words_or_a_better_match_and_mistakes_are_named(baithak, business):
+    baithak("eval", business)
+    sheet = the_only(business / "results", "to-check-*.csv")
+    done = evaluate.load_evaluation(the_only(business / "results", "evaluation-*.json"))
+    fill_in(sheet, {1: ("Yes", ""), 2: ("no", "N"), 3: ("4", "")})
+    marks = read_sheet(sheet, done)
+    assert (marks[1].matches, marks[2].matches, marks[3].matches) == (done.guesses[0].closest, 0, 4)
+    assert marks[2].worth_asking is False and marks[4].matches is None
+    fill_in(sheet, {5: ("maybe", ""), 6: ("7", "?")})
+    result, _ = baithak("eval", business)
+    assert result.exit_code == 1
+    assert "row 5: 'maybe' is not y, n or a number up to 6" in result.output
+    assert "row 6: '7'" in result.output and "row 6: '?' is not y or n" in result.output
+
+
+def test_changing_the_real_objections_is_a_new_evaluation(baithak, business):
+    baithak("eval", business)
+    file = business / "real_objections.yaml"
+    file.write_text(file.read_text("utf-8") + "  - FAKE safai of the box\n", "utf-8")
+    result, fake = baithak("eval", business, answer="n\n")
+    assert "Start 3 runs of each system" in result.output
+    assert fake.requests == []
+
+
+@pytest.mark.parametrize("broken", ["Sorted", "Judged", "PlainLines", "JustAsk", "Reaction"])
+def test_a_run_with_a_missing_part_is_not_scored(baithak, business, broken):
+    def script(request):
+        return fake_reply("") if request.reply_name == broken else crowd(request)
+
+    result, _ = baithak("eval", business, script=script)
+    assert result.exit_code == 1
+    assert "run this again" in result.output
+    assert not list((business / "results").glob("evaluation-*.json"))
+
+
+def test_the_baseline_command_writes_both_lists(baithak, project):
+    card = shutil.copy(MADE_UP / "idea.yaml", project / "dabba.yaml")
+    result, fake = baithak("baseline", card, "--n", "12", answer="")
+    assert result.exit_code == 0, result.output
+    folder = the_only(project / "runs", "dabba-baseline-*")
+    report = (folder / "baselines.md").read_text("utf-8")
+    assert report.count("simulated answers)") > 0 and "> Simulated." in report
+    assert "## Baseline A: just ask the model once\n\n1. **FAKE " in report
+    saved = json.loads((folder / "baselines.json").read_text("utf-8"))
+    assert saved["simulated"] is True and len(saved["just_ask"]) == 10
+    answers = [json.loads(line) for line in (folder / "answers.jsonl").open(encoding="utf-8")]
+    assert len(answers) == 12 and all(answer["simulated"] for answer in answers)
+    # Twelve equal prompts are twelve calls, and a second time none.
+    assert sum(request.reply_name == "Reaction" for request in fake.requests) == 12
+    _, again = baithak("baseline", card, "--n", "12", answer="")
+    assert again.requests == []
+
+
+def test_forget_deletes_everything_but_asks_first(baithak, business):
+    baithak("eval", business)
+    kept, _ = baithak("forget", business, answer="n\n")
+    assert kept.exit_code == 1 and business.exists()
+    gone, _ = baithak("forget", business)
+    assert gone.exit_code == 0 and not business.exists()
+    assert "real_objections.yaml" in gone.output and "So may Sarvam" in gone.output
+
+
+def test_forget_only_works_in_eval(baithak, project):
+    result, _ = baithak("forget", project / "config")
+    assert result.exit_code == 1
+    assert (project / "config" / "models.yaml").exists()

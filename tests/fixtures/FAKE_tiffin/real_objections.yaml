@@ -1,0 +1,11 @@
+# Made up, for tests only. Nobody was interviewed and nobody said any of this.
+consent: yes            # everyone agreed that this may be used, and read by an AI service without names
+used_for: tuning        # tuning, or final for a business that was kept back
+names_to_remove: [Fakir Fakewala]
+objections:
+  - FAKE daam is too much, says Fakir Fakewala, phone +91 00000 00000
+  - FAKE swaad may not be like home
+  - FAKE deri in the rain
+  - FAKE canteen is easier
+  - FAKE patni already packs lunch
+  - FAKE parking for the delivery person
