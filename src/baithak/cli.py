@@ -54,7 +54,7 @@ from baithak.rehearse import (
     save_lines,
 )
 from baithak.report.results import Results
-from baithak.report.write import in_target, make_up, of_everyone
+from baithak.report.write import in_target, make_up, of_everyone, split_up
 
 T = TypeVar("T")
 
@@ -198,6 +198,8 @@ def run(
                 f"  {theme.letter}. {theme.name}: {of_everyone(theme.people, results)} "
                 f"({in_target(theme, results)})"
             )
+        if warning := split_up(results):
+            typer.secho(f"Note: {warning}", fg=typer.colors.YELLOW)
         typer.echo(f"\nReport: {folder / 'report.md'}")
 
 

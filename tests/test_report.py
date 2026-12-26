@@ -20,7 +20,7 @@ from baithak.report.analyse import (
 )
 from baithak.report.results import WARNING, Quote, make_results
 from baithak.report.write import make_up, write_report
-from baithak.simulate.group import Grouping, Said, Theme
+from baithak.simulate.group import Grouping, Said, Theme, label
 from tests.crowd import crowd
 from tests.helpers import a_client
 from tests.test_card import EXAMPLE
@@ -135,6 +135,17 @@ def test_what_the_analysis_says_about_people_is_labelled_too():
     assert report.count("Why it is risky [simulated]: FAKE reason") == 5
     assert "**More open [simulated]:** FAKE leaned in" in report
     assert "**Less open [simulated]:** FAKE held back" in report
+
+
+def test_a_long_list_of_concerns_comes_with_a_warning():
+    many = tuple(
+        Theme(letter=label(place), name="FAKE", concern="FAKE", said=said((1, 0)))
+        for place in range(21)
+    )
+    longer = report_of(results_with(grouping=Grouping(themes=many, fits_none=())))
+    assert "This run lists 21 separate concerns, more than the 20 asked for." in longer
+    shorter = report_of(results_with(grouping=Grouping(themes=many[:20], fits_none=())))
+    assert "Read related concerns together" not in shorter
 
 
 def test_a_failed_look_for_repeats_is_mentioned():

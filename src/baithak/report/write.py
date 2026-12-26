@@ -8,6 +8,7 @@ from baithak.personas.describe import Person
 from baithak.personas.jobs import JobGroups
 from baithak.personas.people import age_band
 from baithak.report.results import Quote, Results, ThemeResult
+from baithak.simulate.group import MOST_THEMES
 from baithak.simulate.sameness import TOO_MANY
 
 SHOWN_IN_FULL = 12
@@ -44,6 +45,16 @@ def of_everyone(count: int, results: Results) -> str:
 
 def in_target(theme: ThemeResult, results: Results) -> str:
     return f"{theme.people_in_target} of {results.answered_in_target} in the target"
+
+
+def split_up(results: Results) -> str | None:
+    """A long list usually means that one concern was split into several small ones."""
+    if len(results.themes) <= MOST_THEMES:
+        return None
+    return (
+        f"This run lists {len(results.themes)} separate concerns, more than the {MOST_THEMES} "
+        f"asked for. Some are probably one concern split up, which makes it look rarer than it is."
+    )
 
 
 def _banner(results: Results) -> str:
@@ -102,6 +113,8 @@ def _themes(results: Results) -> str:
             f"### Not sorted\n\nThe model gave no usable answer about these, so some counts above "
             f"may be too low. Running this again is almost free and may fix it.\n\n{lines}"
         )
+    if warning := split_up(results):
+        intro += f"\n\n**Read related concerns together.** {warning}"
     if results.may_repeat:
         intro += (
             " Two concerns below may be the same one, because the check for that failed. Running "

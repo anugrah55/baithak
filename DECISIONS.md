@@ -165,14 +165,16 @@ The brief says never to use religion or caste, even where the free text mentions
 
 ### What the real runs showed (25 and 26 December 2026)
 
-The example card was asked with 6, 6 and then 60 people, plus two tests with 10. All of M1 so far cost about ₹3.70 with GST, tests included.
+The example card was asked with 6, 6 and then 60 people, plus two prompt tests with 10. The 60 answers were then grouped five times. M1 cost ₹4.10 with GST, tests included. Interrupted calls may add up to ₹0.15 on Sarvam's bill.
 
 - **A fresh run with 60 people costs about ₹1.30 with GST.** The estimate says "under ₹2.08", because it does not count on the provider's cache. About 70% of what the 60 answers sent was in fact charged at the cached price.
 - **Category first made everybody sound the same.** People picked "trust, habit, price" and wrote a line for each. With the text first, and no reciting of job and budget, the reasons became more personal.
 - **Three objections is still the habit.** 43 of 60 gave exactly three, 4 gave none, 5 gave two and 8 gave four.
 - **Nobody said yes.** 26 said maybe and 34 said no. That is fine for finding objections, and one more reason never to read the answers as demand.
-- **Most first reactions are about WhatsApp or UPI,** wherever that line stands in the pitch.
+- **46 of 60 first reactions mention WhatsApp or UPI,** wherever that line stands in the pitch.
 - **The assumed money details drive many answers.** Price came up most, and it depends on spending figures that are partly assumed.
-- **Counts move when the same answers are grouped again.** Between two groupings with slightly different prompts, price went from 37 to 33 people and menu variety from 19 to 23. Small differences in rank mean nothing.
-- **A few objections land in the wrong place.** In the first grouping I read 108 of the 171 by eye, and about 7 looked misplaced. Answering with a concern's name instead of its letter changed 12 of 171 and was no better, so letters stay.
+- **Grouping is the weakest step.** The same 60 answers gave lists of 14 to 36 concerns, partly by chance: one and the same prompt gave both 30 and 14. Price moved between 33 and 39 people. So only large differences in rank mean anything.
+- **A long list splits one concern into several.** In the last grouping, 17 people doubted that the tiffin would arrive on time. That would tie for third place, but it was spread over seven concerns, and the largest shows 7 people. The report now warns when a list is longer than the 20 asked for.
+- **This is a known handicap for the evaluation.** Split concerns waste places in the top ten of the swarm and baseline B, but not of baseline A. It stays as it is until there is a tuning business. First thing to try then: match concerns in a call of their own, after sorting. Several concerns had "deliver on time" as their fix, and the model still did not call them repeats.
+- **A few objections land in the wrong place.** Of the 171 in the last grouping, 6 are clearly misplaced and 4 more are arguable. One of the 6 is quoted in the report: it says WhatsApp and UPI are fine, under "Unfamiliar payment method". Answering with a concern's name instead of its letter changed 12 of 171 and was no better, so letters stay.
 - **The model never sees the schema.** Adding about 13,750 characters to it did not raise the input tokens. So the prompt itself has to explain every field. It also means that our own code comments, which went out inside the schema until 26 December, did not affect any answer.

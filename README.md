@@ -21,12 +21,12 @@ The last command shows its estimate and who is being asked, and then writes a re
 
 ```
 What put them off [simulated]
-  A. Monthly price is too high: 33 of 60 simulated people (25 of 48 in the target)
-  B. Lack of menu variety: 23 of 60 simulated people (20 of 48 in the target)
-  C. Difficulty managing daily orders: 19 of 60 simulated people (15 of 48 in the target)
+  A. Price is too high: 39 of 60 simulated people (29 of 48 in the target)
+  B. Lack of menu variety: 20 of 60 simulated people (18 of 48 in the target)
+  C. Unfamiliar payment method: 17 of 60 simulated people (13 of 48 in the target)
 ```
 
-`report.md` also has the five riskiest assumptions with a cheap test for each, labelled quotes, and five questions to ask real people.
+`report.md` also has the five riskiest assumptions with a cheap test for each, labelled quotes, and five questions to ask real people. Treat the counts as rough: sorting the same answers again can move them by several people.
 
 To look around first, add `--dry-run`. That needs no key and no download, and makes no calls.
 
