@@ -26,6 +26,19 @@ def business(project):
 
 
 @pytest.fixture
+def from_a_study(business):
+    """The same business, but its objections come from a public source instead of interviews."""
+    folder = business.rename(business.with_name("public_tiffin"))
+    replace(folder, "consent: yes", "public_sources: [https://example.org/FAKE-study]")
+    return folder
+
+
+def replace(folder, old, new):
+    file = folder / "real_objections.yaml"
+    file.write_text(file.read_text("utf-8").replace(old, new), "utf-8")
+
+
+@pytest.fixture
 def baithak(monkeypatch, people_on_disk):
     """Runs a command with the scripted crowd and ten people instead of 60."""
 
@@ -48,12 +61,12 @@ def the_only(folder, pattern):
     return path
 
 
-def fill_in(sheet, marks):
-    """Writes marks into the last two columns, as a person would in a spreadsheet."""
+def fill_in(sheet, marks, by=""):
+    """Writes marks into the last three columns, as a person would in a spreadsheet."""
     with sheet.open(encoding="utf-8-sig", newline="") as file:
         cells = list(csv.reader(file))
     for row, (same, worth) in marks.items():
-        cells[row][3:] = [same, worth]
+        cells[row][3:] = [same, worth, by]
     with sheet.open("w", encoding="utf-8-sig", newline="") as file:
         csv.writer(file).writerows(cells)
 
@@ -82,10 +95,43 @@ def test_the_judge_gets_no_names_or_numbers_and_the_notes_are_never_read(baithak
 
 
 def test_nothing_is_used_without_consent(business):
-    file = business / "real_objections.yaml"
-    file.write_text(file.read_text("utf-8").replace("consent: yes", "consent: no"), "utf-8")
+    replace(business, "consent: yes", "consent: no")
     with pytest.raises(BaithakError, match="only if they agreed"):
         load_business(business)
+
+
+@pytest.mark.parametrize(
+    "said",
+    [
+        "",
+        "consent: yes\npublic_sources: [https://example.org/study]",
+        "public_sources: []",
+        "public_sources: [a study I read]",
+    ],
+)
+def test_the_file_says_either_consent_or_which_pages(business, said):
+    replace(business, "consent: yes", said)
+    with pytest.raises(BaithakError, match="public_sources"):
+        load_business(business)
+
+
+def test_only_public_sources_may_be_in_a_folder_that_git_keeps(business, from_a_study):
+    assert load_business(from_a_study).public_sources == ("https://example.org/FAKE-study",)
+    hidden = from_a_study.rename(from_a_study.with_name("tiffin"))
+    with pytest.raises(BaithakError, match="rename the folder to public_tiffin"):
+        load_business(hidden)
+    replace(hidden, "public_sources: [https://example.org/FAKE-study]", "consent: yes")
+    interviews = hidden.rename(hidden.with_name("public_tiffin"))
+    with pytest.raises(BaithakError, match="would end up in git"):
+        load_business(interviews)
+
+
+def test_the_results_say_that_the_objections_come_from_a_public_source(baithak, from_a_study):
+    result, _ = baithak("eval", from_a_study)
+    assert result.exit_code == 0, result.output
+    assert "No retention" not in result.output
+    written = (from_a_study / "results" / "results.md").read_text("utf-8")
+    assert "Nobody was interviewed about this idea.\n\n- <https://example.org/FAKE-" in written
 
 
 def test_only_folders_in_eval_are_allowed(project, business):
@@ -107,10 +153,9 @@ def test_an_evaluation_asks_first_and_no_means_no(baithak, business):
 
 
 def test_a_business_that_was_kept_back_comes_with_a_warning(baithak, business):
-    warning = r"it counts only once[\s\S]+mark all 90 guesses by hand"
+    warning = r"it counts only once[\s\S]+all 90 guesses be marked by hand"
     assert not re.search(warning, baithak("eval", business, answer="n\n")[0].output)
-    file = business / "real_objections.yaml"
-    file.write_text(file.read_text("utf-8").replace("used_for: tuning", "used_for: final"), "utf-8")
+    replace(business, "used_for: tuning", "used_for: final")
     assert re.search(warning, baithak("eval", business, answer="n\n")[0].output)
 
 
@@ -181,9 +226,8 @@ def test_the_sheet_does_not_say_who_wrote_a_guess_or_what_the_judge_thinks(baith
 
 
 @pytest.mark.parametrize("used_for", ["tuning", "final"])
-def test_no_score_is_shown_before_the_owner_has_marked_enough(baithak, business, used_for):
-    file = business / "real_objections.yaml"
-    file.write_text(file.read_text("utf-8").replace(": tuning", f": {used_for}"), "utf-8")
+def test_no_score_is_shown_before_enough_rows_are_marked(baithak, business, used_for):
+    replace(business, ": tuning", f": {used_for}")
     first, _ = baithak("eval", business)
     results = business / "results"
     done = evaluate.load_evaluation(the_only(results, "evaluation-*.json"))
@@ -216,17 +260,18 @@ def test_running_again_is_free_and_reads_the_marks(baithak, business):
         row: ("y" if guess.same else "n", "" if guess.same else "y")
         for row, guess in enumerate(done.guesses, 1)
     }
-    fill_in(the_only(results, "to-check-*.csv"), marks)
+    fill_in(the_only(results, "to-check-*.csv"), marks, by="Claude")
+    fill_in(the_only(results, "to-check-*.csv"), {1: marks[1], 2: marks[2]})
     result, fake = baithak("eval", business, answer="")
     assert fake.requests == []
     matched = sum(guess.same for guess in done.guesses)
     assert (
-        f"You marked {len(marks)} rows. You or the judge saw a match in {matched} of them, and you "
-        f"agreed on {matched} of those."
+        f"{len(marks)} rows are marked, 2 of them by the owner. The marks or the judge saw a match "
+        f"in {matched} of them, and they agreed on {matched} of those."
     ) in result.output
     report = (results / "results.md").read_text("utf-8")
     assert "| 6 | FAKE parking for the delivery person | 0 of 3 runs |" in report
-    assert "## Guesses you marked as worth asking" in report
+    assert "## Guesses marked as worth asking" in report
 
 
 def test_a_sheet_that_was_filled_in_is_never_overwritten(baithak, business):
@@ -246,6 +291,7 @@ def test_marks_can_be_words_or_a_better_match_and_mistakes_are_named(baithak, bu
     marks = read_sheet(sheet, done)
     assert (marks[1].matches, marks[2].matches, marks[3].matches) == (done.guesses[0].closest, 0, 4)
     assert marks[2].worth_asking is False and marks[4].matches is None
+    assert marks[1].by == ""
     fill_in(sheet, {5: ("maybe", ""), 6: ("7", "?")})
     result, _ = baithak("eval", business)
     assert result.exit_code == 1

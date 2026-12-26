@@ -18,7 +18,7 @@ SYSTEMS: dict[System, str] = {
 }
 TOP = 10
 RUNS = 3
-SPOT_CHECK = 5  # one row in five
+SPOT_CHECK = 5  # the owner checks one row in five
 
 
 class Guess(Strict):
@@ -45,31 +45,37 @@ class Evaluation(Strict):
     guesses: tuple[Guess, ...]
     unusable: int  # simulated answers that could not be used
     rupees_with_gst: float
+    public_sources: tuple[str, ...] = ()  # none if the real objections come from interviews
 
     @property
     def is_fake(self) -> bool:
         return self.business.startswith("FAKE_")
 
     @property
-    def rows_to_check(self) -> int:
-        """The gate can hang on a few matches, so a kept-back business is all up to the owner."""
-        if self.used_for == "final":
-            return len(self.guesses)
+    def rows_for_the_owner(self) -> int:
         return -(-len(self.guesses) // SPOT_CHECK)
+
+    @property
+    def rows_to_check(self) -> int:
+        """The gate can hang on a few matches, so the judge decides nothing on a kept-back
+        business."""
+        return len(self.guesses) if self.used_for == "final" else self.rows_for_the_owner
 
 
 class Mark(Strict):
-    """What the owner wrote about one row. matches is 0 when it is like no real objection."""
+    """What a person or Claude wrote about one row. matches is 0 when it is like no real
+    objection."""
 
     matches: int | None = None
     worth_asking: bool | None = None
+    by: str = ""  # empty for the owner
 
 
 Marks = Mapping[int, Mark]
 
 
 def match_of(row: int, guess: Guess, marks: Marks) -> int:
-    """The real objection this guess counts for, or 0. The owner's word beats the judge's."""
+    """The real objection this guess counts for, or 0. A mark beats the judge."""
     mark = marks.get(row, Mark())
     if mark.matches is not None:
         return mark.matches
@@ -79,8 +85,8 @@ def match_of(row: int, guess: Guess, marks: Marks) -> int:
 class Score(Strict):
     system: System
     found: tuple[frozenset[int], ...]  # the real objections found, for each run
-    worth_asking: int  # other guesses the owner would still ask about
-    worth_asked: int  # how many other guesses the owner has marked
+    worth_asking: int  # other guesses that were marked as worth asking
+    worth_asked: int  # how many other guesses have a mark for that
 
     @property
     def hits(self) -> tuple[int, ...]:
@@ -111,7 +117,7 @@ def scores(evaluation: Evaluation, marks: Marks) -> list[Score]:
 
 
 class SpotCheck(Strict):
-    """How far the owner has got with the sheet, and how well the judge did.
+    """How far the sheet has been filled in, and how well the judge did.
 
     Most rows match nothing, and that is easy to agree on. So only the others say how good it is.
     """
@@ -119,7 +125,8 @@ class SpotCheck(Strict):
     needed: int
     first_empty: int | None  # the first needed row that is still empty
     marked: int
-    matches: int  # marked rows where the owner or the judge saw a match
+    by_owner: int
+    matches: int  # marked rows where the mark or the judge says it matches
     agreed: int  # how many of those they matched to the same objection
 
 
@@ -133,8 +140,9 @@ def spot_check(evaluation: Evaluation, marks: Marks) -> SpotCheck:
         needed=needed,
         first_empty=next((row for row in range(1, needed + 1) if row not in done), None),
         marked=len(done),
+        by_owner=sum(not marks[row].by for row in done),
         matches=sum(any(pair) for pair in pairs),
-        agreed=sum(owner == judge for owner, judge in pairs if owner),
+        agreed=sum(mark == judge for mark, judge in pairs if mark),
     )
 
 
@@ -171,8 +179,8 @@ def gate(businesses: Sequence[tuple[Sequence[Evaluation], Marks]]) -> Gate:
             )
         if row := spot_check(done[-1], marks).first_empty:
             problems.append(
-                f"{name}: fill in every row of the sheet, because your marks decide. Row {row} is "
-                f"still empty."
+                f"{name}: every row of the sheet has to be filled in, because the marks decide. "
+                f"Row {row} is still empty."
             )
     if problems:
         return Gate(state="NOT EVALUATED", reasons=tuple(problems))
@@ -183,5 +191,15 @@ def gate(businesses: Sequence[tuple[Sequence[Evaluation], Marks]]) -> Gate:
         lines.append(
             f"{done[-1].business}: over {RUNS} runs the swarm found {swarm}, baseline A "
             f"{baselines[0]} and baseline B {baselines[1]}."
+        )
+        checked, share = spot_check(done[-1], marks).by_owner, done[-1].rows_for_the_owner
+        if checked < share:
+            lines.append(
+                f"The owner has checked {checked} rows of {done[-1].business} so far. At least "
+                f"{share} are needed before this counts as checked."
+            )
+    if any(done[-1].public_sources for done, _ in kept_back):
+        lines.append(
+            "The real objections come from public sources, not from interviews about these ideas."
         )
     return Gate(state="PASSED" if passed else "FAILED", reasons=tuple(lines))

@@ -5,8 +5,12 @@
 
 # Local data, interview notes and run output. Never commit these.
 /data/
-/eval/
+/eval/*
 /runs/
+# These hold no interview notes, only what published studies say. Baithak checks that.
+!/eval/public_*/
+/eval/public_*/results/calls.jsonl
+/eval/public_*/results/saved-replies/
 
 # Tools
 .venv/

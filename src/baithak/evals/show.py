@@ -19,7 +19,7 @@ from baithak.report.results import CREDIT, WARNING
 
 MADE_UP = "This is made-up test data, so these numbers say nothing about Baithak."
 ANSWERS = "raised in {count} of {total} simulated answers"
-HIDDEN = "The scores stay hidden until your marks are in, so that they cannot sway you."
+HIDDEN = "The scores stay hidden until the sheet is filled in, so that they cannot sway anyone."
 
 
 def is_checked(evaluation: Evaluation, marks: Marks) -> bool:
@@ -72,7 +72,7 @@ def notes_on(evaluation: Evaluation) -> list[str]:
         f"Found: how many of the {total} real objections were in the ten guesses of runs 1 to "
         f"{RUNS}. Recall is that number out of {total}, and precision is that number out of {TOP}. "
         f"Both show the mean and, in brackets, the range.",
-        "Also worth asking: guesses that match nothing real, but that you marked as worth asking.",
+        "Also worth asking: guesses that match nothing real, but were marked as worth asking.",
     ]
     if total > TOP:
         notes.append(f"With {TOP} guesses, the best possible recall is {_percent(TOP / total)}.")
@@ -93,8 +93,8 @@ def about_the_check(evaluation: Evaluation, marks: Marks, sheet: Path) -> str:
             f"Then run this again, which is free."
         )
     return (
-        f"You marked {check.marked} rows. You or the judge saw a match in {check.matches} of them, "
-        f"and you agreed on {check.agreed} of those."
+        f"{check.marked} rows are marked, {check.by_owner} of them by the owner. The marks or the "
+        f"judge saw a match in {check.matches} of them, and they agreed on {check.agreed} of those."
     )
 
 
@@ -123,11 +123,21 @@ def write_up(evaluation: Evaluation, marks: Marks, gate: Gate, sheet: Path) -> s
         table if is_checked(evaluation, marks) else HIDDEN,
         about_the_check(evaluation, marks, sheet),
         "## The real objections",
+        _where_from(evaluation),
         _real_objections(evaluation, marks),
         _worth_asking(evaluation, marks),
         f"---\n\n{CREDIT}",
     ]
     return "\n\n".join(part for part in parts if part) + "\n"
+
+
+def _where_from(evaluation: Evaluation) -> str:
+    if not evaluation.public_sources:
+        return ""
+    links = "\n".join(f"- <{link}>" for link in evaluation.public_sources)
+    return (
+        f"In our own words, from public sources. Nobody was interviewed about this idea.\n\n{links}"
+    )
 
 
 def _real_objections(evaluation: Evaluation, marks: Marks) -> str:
@@ -149,7 +159,7 @@ def _worth_asking(evaluation: Evaluation, marks: Marks) -> str:
         for row, guess in enumerate(evaluation.guesses, 1)
         if row in marks and marks[row].worth_asking and not match_of(row, guess, marks)
     ]
-    return "\n".join(["## Guesses you marked as worth asking", "", *lines]) if lines else ""
+    return "\n".join(["## Guesses marked as worth asking", "", *lines]) if lines else ""
 
 
 def write_baselines(name: str, just_ask: Sequence[Line], no_personas: Sequence[Line], total: int):

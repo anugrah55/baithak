@@ -129,6 +129,7 @@ async def evaluate(
         rupees_with_gst=float(
             add_gst(client.meter.prices, client.meter.spent + client.meter.reused)
         ),
+        public_sources=business.public_sources,
     )
 
 
@@ -182,7 +183,7 @@ def load_evaluation(path: Path) -> Evaluation:
 
 
 def every_business() -> list[tuple[list[Evaluation], Marks]]:
-    """All evaluations of each business in eval/, with the owner's marks for the newest one."""
+    """All evaluations of each business in eval/, with the marks for the newest one."""
     found = []
     for results in sorted((config.ROOT / "eval").glob("*/results")):
         done = [load_evaluation(path) for path in results.glob("evaluation-*.json")]

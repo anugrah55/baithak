@@ -38,9 +38,9 @@ def evaluation(name="Real one", used_for="final", real=8, days=0, **found):
     )
 
 
-def agree_with_everything(one):
+def agree_with_everything(one, by=""):
     return {
-        row: Mark(matches=guess.closest if guess.same else 0)
+        row: Mark(matches=guess.closest if guess.same else 0, by=by)
         for row, guess in enumerate(one.guesses, 1)
     }
 
@@ -58,7 +58,7 @@ def test_recall_is_out_of_the_real_objections_and_precision_always_out_of_ten():
     assert swarm[1:4] == ("3, 2, 1", "50% (25% to 75%)", "20% (10% to 30%)")
 
 
-def test_the_owners_marks_beat_the_judge():
+def test_marks_beat_the_judge():
     one = evaluation(swarm=[[1, 2, 0, 0], [], []])
     marks = {
         1: Mark(matches=0, worth_asking=True),  # the judge was wrong
@@ -92,6 +92,7 @@ def test_easy_rows_without_a_match_do_not_flatter_the_judge():
 
 
 TUNED = evaluation("Tuned", "tuning")
+TUNING = ([TUNED], {})
 WINS = {"swarm": [[1, 2, 3]] * 3, "just_ask": [[1, 2]] * 3, "no_personas": [[1, 2]] * 3}
 
 
@@ -137,11 +138,30 @@ def test_the_gate_is_not_evaluated_without_two_real_businesses(businesses, reaso
     assert reason in " ".join(outcome.reasons)
 
 
-def test_the_gate_waits_for_the_owners_check():
+def test_the_gate_waits_until_every_row_is_marked():
     outcome = gate([([TUNED], {}), ([evaluation("Kept back", **WINS)], {})])
     assert outcome.state == "NOT EVALUATED"
     (reason,) = outcome.reasons
-    assert reason.startswith("Kept back: fill in every row") and "Row 1 is" in reason
+    assert reason.startswith("Kept back: every row") and "Row 1 is" in reason
+
+
+def test_the_verdict_says_how_much_the_owner_has_checked():
+    one = evaluation("Kept back", **WINS)  # 21 guesses, so the owner checks at least 5
+    marks = agree_with_everything(one, by="Claude")
+    assert "checked 0 rows of Kept back so far. At least 5" in verdict(
+        gate([TUNING, ([one], marks)])
+    )
+    marks |= {row: Mark(matches=marks[row].matches) for row in range(1, 6)}
+    outcome = gate([TUNING, ([one], marks)])
+    assert outcome.state == "PASSED" and "The owner" not in verdict(outcome)
+
+
+def test_the_verdict_says_when_nobody_was_interviewed():
+    one = evaluation("Kept back", **WINS)
+    studied = one.model_copy(update={"public_sources": ("https://example.org/FAKE",)})
+    said = "not from interviews about these ideas"
+    assert said not in verdict(judged(TUNED, one))
+    assert said in verdict(judged(TUNED, studied))
 
 
 def test_a_business_that_was_scored_twice_was_not_kept_back():

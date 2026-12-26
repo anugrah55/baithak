@@ -277,7 +277,7 @@ def evaluate_business(
 ) -> None:
     """Compare the swarm and both baselines with what real people objected to.
 
-    The first time this asks before it spends anything. After that it is free, and reads your marks.
+    The first time this asks before it spends anything. After that it is free, and reads the marks.
     """
     with plain_errors():
         settings = config.load_config()
@@ -342,18 +342,21 @@ def _ask_before_evaluating(
         "\nBefore you say yes:\n"
         "  - Could any line above identify a person? If so, fix it or add the name to "
         "names_to_remove.\n"
-        "  - Did you write these objections before you saw anything Baithak says about this idea?\n"
-        "  - Does idea.yaml leave out everything you heard in these interviews?\n"
-        '  - Is Model APIs set to "No retention"? Otherwise Sarvam keeps these lines:\n'
-        "    https://indus.sarvam.ai/settings/workspace/data-policy"
+        "  - Were these objections written before anyone saw what Baithak says about this idea?\n"
+        "  - Does idea.yaml leave out all of them?"
     )
+    if not business.public_sources:
+        typer.echo(
+            '  - Is Model APIs set to "No retention"? Otherwise Sarvam keeps these lines:\n'
+            "    https://indus.sarvam.ai/settings/workspace/data-policy"
+        )
     if business.used_for == "final":
         typer.echo(
             "  - Is everything ready? This business was kept back, so it counts only once. If you "
             "change its\n    objections, its card, a prompt or the judge after this, it no longer "
             "counts for the gate.\n    Score the business you tune on first.\n"
-            f"  - Have you time to mark all {RUNS * TOP * len(SYSTEMS)} guesses by hand? On a "
-            f"business that was kept back, your marks\n    decide and not the judge's."
+            f"  - Will all {RUNS * TOP * len(SYSTEMS)} guesses be marked by hand? On a business "
+            f"that was kept back, those marks\n    decide and not the judge."
         )
     typer.echo("")
     typer.confirm(f"Start {RUNS} runs of each system, for at most {show_rupees(cap)}?", abort=True)
