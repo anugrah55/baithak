@@ -126,12 +126,12 @@ def _plain_lines(request: CallRequest, user: str) -> dict:
 
 def _judged(request: CallRequest, user: str) -> dict:
     """A guess is the same concern as a real objection about the same word."""
-    listed = request.messages[0].content.partition("The real objections\n")[2]
-    real = {word: number for number, word in re.findall(r"^(\d+)\. FAKE (\w+)", listed, re.M)}
+    listed = re.findall(r"^(\d+\. FAKE (\w+).*)$", request.messages[0].content, re.M)
+    real = {word: line for line, word in listed}
     return {
         f"n{number}": {
-            "closest": real.get(word, "1"),
-            "difference": "FAKE nothing" if word in real else "FAKE everything",
+            "closest": real.get(word, listed[0][0]),
+            "change": "FAKE change",
             "same_concern": word in real,
         }
         for number, word in re.findall(r"^(\d+)\. FAKE (\w+)", user, re.M)

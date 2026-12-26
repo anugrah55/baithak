@@ -47,17 +47,20 @@ different concerns if they need different changes.
 both about the shoes, but they are two concerns.
 - Different words, another language or more detail do not matter. "These shoes cost too much for \
 my salary" and "I can get shoes for less" are one concern: they cost too much.
+- Real customers explain a concern with details from their own life. Those details do not make it \
+a different concern. "I work until eight, and your shop is shut by then" and "the shop closes too \
+early" are one concern: the opening hours.
 - If you are torn, they are not the same.
 
 For each numbered guess, in this order:
-- closest: the number of the real objection that comes closest
-- difference: what is different between the two, in a few words, or "nothing"
-- same_concern: true or false"""
+- closest: the real objection that comes closest
+- change: what the seller would have to change to settle that real objection, in a few words
+- same_concern: true if that one change would settle the guess as well, otherwise false"""
 
 
 class Decision(Strict):
     closest: int
-    difference: str
+    change: str  # what would settle the closest real objection
     same: bool
 
 
@@ -74,12 +77,15 @@ async def in_plain_words(client: LLMClient, lines: Sequence[str]) -> list[str]:
 async def judge(
     client: LLMClient, pitch: Pitch, real: Sequence[str], guesses: Sequence[str]
 ) -> list[Decision]:
-    system = Message(role="system", content=JUDGE.format(pitch=pitch.text(), real=_numbered(real)))
+    # The judge writes the objection out. With a bare number it sometimes named the wrong one.
+    listed = _numbered(real).splitlines()
+    rules = JUDGE.format(pitch=pitch.text(), real="\n".join(listed))
+    system = Message(role="system", content=rules)
     one = create_model(
         "Judgement",
         __base__=Strict,
-        closest=(Literal[tuple(str(number) for number in range(1, len(real) + 1))], ...),
-        difference=(Written, ...),
+        closest=(Literal[tuple(listed)], ...),
+        change=(Written, ...),
         same_concern=(bool, ...),
     )
 
@@ -89,8 +95,8 @@ async def judge(
         said = await _must_answer(client, (system, ask), shape)
         return [
             Decision(
-                closest=int(each["closest"]),
-                difference=each["difference"],
+                closest=listed.index(each["closest"]) + 1,
+                change=each["change"],
                 same=each["same_concern"],
             )
             for each in said.values()

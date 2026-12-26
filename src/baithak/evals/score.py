@@ -19,7 +19,6 @@ SYSTEMS: dict[System, str] = {
 TOP = 10
 RUNS = 3
 SPOT_CHECK = 5  # one row in five
-ENOUGH_AGREEMENT = 0.8
 
 
 class Guess(Strict):
@@ -31,7 +30,7 @@ class Guess(Strict):
     as_written: str
     plain: str  # rewritten in one style, so the judge cannot tell who wrote it
     closest: int  # number of the closest real objection
-    difference: str
+    change: str  # what the judge said would settle that objection
     same: bool
 
 
@@ -53,6 +52,9 @@ class Evaluation(Strict):
 
     @property
     def rows_to_check(self) -> int:
+        """The gate can hang on a few matches, so a kept-back business is all up to the owner."""
+        if self.used_for == "final":
+            return len(self.guesses)
         return -(-len(self.guesses) // SPOT_CHECK)
 
 
@@ -109,38 +111,30 @@ def scores(evaluation: Evaluation, marks: Marks) -> list[Score]:
 
 
 class SpotCheck(Strict):
-    """How far the owner has got with checking the judge."""
+    """How far the owner has got with the sheet, and how well the judge did.
+
+    Most rows match nothing, and that is easy to agree on. So only the others say how good it is.
+    """
 
     needed: int
     first_empty: int | None  # the first needed row that is still empty
     marked: int
-    agreed: int
-    all_marked: bool
-
-    @property
-    def problem(self) -> str | None:
-        if self.first_empty:
-            return f"rows 1 to {self.needed} of the sheet are not all filled in yet"
-        if self.agreed < ENOUGH_AGREEMENT * self.marked and not self.all_marked:
-            return (
-                f"you and the judge agreed on only {self.agreed} of {self.marked} rows, so it "
-                f"cannot be trusted here. Fill in every row, and your marks will decide"
-            )
-        return None
+    matches: int  # marked rows where the owner or the judge saw a match
+    agreed: int  # how many of those they matched to the same objection
 
 
 def spot_check(evaluation: Evaluation, marks: Marks) -> SpotCheck:
     done = {row: mark.matches for row, mark in marks.items() if mark.matches is not None}
     needed = evaluation.rows_to_check
+    pairs = [
+        (matches, match_of(row, evaluation.guesses[row - 1], {})) for row, matches in done.items()
+    ]
     return SpotCheck(
         needed=needed,
         first_empty=next((row for row in range(1, needed + 1) if row not in done), None),
         marked=len(done),
-        agreed=sum(
-            matches == match_of(row, evaluation.guesses[row - 1], {})
-            for row, matches in done.items()
-        ),
-        all_marked=len(done) == len(evaluation.guesses),
+        matches=sum(any(pair) for pair in pairs),
+        agreed=sum(owner == judge for owner, judge in pairs if owner),
     )
 
 
@@ -175,8 +169,11 @@ def gate(businesses: Sequence[tuple[Sequence[Evaluation], Marks]]) -> Gate:
                 f"{name} was scored {len(done)} times with different prompts, settings or "
                 f"objections. A business counts as kept back only if it was scored once."
             )
-        if problem := spot_check(done[-1], marks).problem:
-            problems.append(f"{name}: {problem}.")
+        if row := spot_check(done[-1], marks).first_empty:
+            problems.append(
+                f"{name}: fill in every row of the sheet, because your marks decide. Row {row} is "
+                f"still empty."
+            )
     if problems:
         return Gate(state="NOT EVALUATED", reasons=tuple(problems))
     lines, passed = [], True

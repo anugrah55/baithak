@@ -19,7 +19,7 @@ def evaluation(name="Real one", used_for="final", real=8, days=0, **found):
             as_written="FAKE",
             plain=f"FAKE guess {rank}",
             closest=match or 1,
-            difference="FAKE",
+            change="FAKE",
             same=match > 0,
         )
         for system, runs in found.items()
@@ -70,22 +70,25 @@ def test_the_owners_marks_beat_the_judge():
     assert (swarm.worth_asking, swarm.worth_asked) == (1, 2)
 
 
-def test_the_spot_check_needs_the_first_fifth_of_the_rows():
-    one = evaluation(swarm=[[1, 2, 3, 4, 5, 6, 7, 8, 0, 0]] * 3)  # 30 rows
-    marks = agree_with_everything(one)
-    assert spot_check(one, {}).needed == 6
-    assert spot_check(one, {row: marks[row] for row in range(1, 7)}).problem is None
+def test_a_fifth_of_the_rows_is_enough_for_tuning_but_a_kept_back_business_needs_all():
+    ten = [1, 2, 3, 4, 5, 6, 7, 8, 0, 0]
+    tuning, final = (evaluation(used_for=use, swarm=[ten] * 3) for use in ("tuning", "final"))
+    marks = agree_with_everything(final)
+    fifth = {row: marks[row] for row in range(1, 7)}
+    assert spot_check(tuning, fifth).first_empty is None
+    assert spot_check(final, fifth).first_empty == 7
+    assert spot_check(final, marks).first_empty is None
     gap = {row: marks[row] for row in (1, 2, 3, 5, 6, 7, 8)}
-    assert spot_check(one, gap).first_empty == 4
+    assert spot_check(tuning, gap).first_empty == 4
 
 
-def test_a_judge_the_owner_disagrees_with_cannot_decide_the_gate():
-    one = evaluation(swarm=[[1, 2, 3, 4, 5, 6, 7, 8, 0, 0]] * 3)
+def test_easy_rows_without_a_match_do_not_flatter_the_judge():
+    one = evaluation(swarm=[[1, 2, 3, 0, 0, 0, 0, 0, 0, 0], [], []])
     marks = agree_with_everything(one)
-    doubtful = {row: marks[row] if row > 2 else Mark(matches=0) for row in range(1, 7)}
-    assert "agreed on only 4 of 6" in spot_check(one, doubtful).problem
-    every_row = {**marks, **doubtful}
-    assert spot_check(one, every_row).problem is None  # the owner has decided every row
+    marks |= {1: Mark(matches=0), 2: Mark(matches=4), 4: Mark(matches=5)}
+    # The judge saw a match that is none, named the wrong one, and missed one. Row 3 is right.
+    check = spot_check(one, marks)
+    assert (check.marked, check.matches, check.agreed) == (10, 4, 1)
 
 
 TUNED = evaluation("Tuned", "tuning")
@@ -137,7 +140,8 @@ def test_the_gate_is_not_evaluated_without_two_real_businesses(businesses, reaso
 def test_the_gate_waits_for_the_owners_check():
     outcome = gate([([TUNED], {}), ([evaluation("Kept back", **WINS)], {})])
     assert outcome.state == "NOT EVALUATED"
-    assert outcome.reasons == ("Kept back: rows 1 to 5 of the sheet are not all filled in yet.",)
+    (reason,) = outcome.reasons
+    assert reason.startswith("Kept back: fill in every row") and "Row 1 is" in reason
 
 
 def test_a_business_that_was_scored_twice_was_not_kept_back():

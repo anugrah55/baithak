@@ -107,11 +107,24 @@ def test_an_evaluation_asks_first_and_no_means_no(baithak, business):
 
 
 def test_a_business_that_was_kept_back_comes_with_a_warning(baithak, business):
-    warning = "it counts only once"
-    assert warning not in baithak("eval", business, answer="n\n")[0].output
+    warning = r"it counts only once[\s\S]+mark all 90 guesses by hand"
+    assert not re.search(warning, baithak("eval", business, answer="n\n")[0].output)
     file = business / "real_objections.yaml"
     file.write_text(file.read_text("utf-8").replace("used_for: tuning", "used_for: final"), "utf-8")
-    assert warning in baithak("eval", business, answer="n\n")[0].output
+    assert re.search(warning, baithak("eval", business, answer="n\n")[0].output)
+
+
+def test_the_judge_has_to_write_out_the_objection_it_means(baithak, business):
+    def only_a_number(request):
+        reply = crowd(request)
+        if request.reply_name != "Judged":
+            return reply
+        said = json.loads(reply.text)
+        return fake_reply(json.dumps({n: {**one, "closest": "1"} for n, one in said.items()}))
+
+    result, _ = baithak("eval", business, script=only_a_number)
+    assert result.exit_code == 1
+    assert "The judge gave no usable answer" in result.output
 
 
 def test_an_estimate_needs_no_key_no_people_and_no_answer(business):
@@ -183,9 +196,11 @@ def test_running_again_is_free_and_reads_the_marks(baithak, business):
     fill_in(the_only(results, "to-check-*.csv"), marks)
     result, fake = baithak("eval", business, answer="")
     assert fake.requests == []
-    assert f"You marked {len(marks)} rows, and agreed with the judge on {len(marks)}." in (
-        result.output
-    )
+    matched = sum(guess.same for guess in done.guesses)
+    assert (
+        f"You marked {len(marks)} rows. You or the judge saw a match in {matched} of them, and you "
+        f"agreed on {matched} of those."
+    ) in result.output
     report = (results / "results.md").read_text("utf-8")
     assert "| 6 | FAKE parking for the delivery person | 0 of 3 runs |" in report
     assert "## Guesses you marked as worth asking" in report

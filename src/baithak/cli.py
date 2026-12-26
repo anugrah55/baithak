@@ -20,7 +20,7 @@ from baithak.errors import BaithakError, BudgetExceeded, PeopleMissing, PricesOu
 from baithak.evals import evaluate as evaluation
 from baithak.evals import show
 from baithak.evals.business import CARD, Business, business_folder, load_business
-from baithak.evals.score import RUNS, Evaluation, gate
+from baithak.evals.score import RUNS, SYSTEMS, TOP, Evaluation, gate
 from baithak.evals.sheet import read_sheet, write_sheet
 from baithak.evals.systems import (
     Line,
@@ -351,7 +351,9 @@ def _ask_before_evaluating(
         typer.echo(
             "  - Is everything ready? This business was kept back, so it counts only once. If you "
             "change its\n    objections, its card, a prompt or the judge after this, it no longer "
-            "counts for the gate.\n    Score the business you tune on first."
+            "counts for the gate.\n    Score the business you tune on first.\n"
+            f"  - Have you time to mark all {RUNS * TOP * len(SYSTEMS)} guesses by hand? On a "
+            f"business that was kept back, your marks\n    decide and not the judge's."
         )
     typer.echo("")
     typer.confirm(f"Start {RUNS} runs of each system, for at most {show_rupees(cap)}?", abort=True)

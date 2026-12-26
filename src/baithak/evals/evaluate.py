@@ -118,7 +118,7 @@ async def evaluate(
                 as_written=line.text,
                 plain=words,
                 closest=decision.closest,
-                difference=decision.difference,
+                change=decision.change,
                 same=decision.same,
             )
             for (system, run_no, rank, line), words, decision in zip(
@@ -146,13 +146,16 @@ def planned_evaluation(
 ) -> list[PlannedCalls]:
     card, guesses = business.card, RUNS * len(SYSTEMS) * TOP
     rewriting = len(PLAIN) + LINES_AT_ONCE * GUESS_CHARS
+    verdict = 45 + max(map(len, business.real)) // 3  # tokens, with the objection written out
     judging = len(JUDGE) + 300 + sum(map(len, business.real)) + GUESSES_AT_ONCE * GUESS_CHARS
     calls = [
         *calls_to_ask(settings, card, prepared, USUAL_PERSON_CHARS, PEOPLE),
         *planned_baselines(settings, card, prepared, PEOPLE),
     ] * RUNS + [
         a_call(settings, "judge", rewriting, LINES_AT_ONCE * 30, -(-guesses // LINES_AT_ONCE)),
-        a_call(settings, "judge", judging, GUESSES_AT_ONCE * 45, -(-guesses // GUESSES_AT_ONCE)),
+        a_call(
+            settings, "judge", judging, GUESSES_AT_ONCE * verdict, -(-guesses // GUESSES_AT_ONCE)
+        ),
     ]
     return calls if prepared else [*calls, *calls_to_prepare(settings)]
 

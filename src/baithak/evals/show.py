@@ -77,12 +77,16 @@ def notes_on(evaluation: Evaluation) -> list[str]:
 def about_the_check(evaluation: Evaluation, marks: Marks, sheet: Path) -> str:
     check = spot_check(evaluation, marks)
     if check.first_empty:
+        every = check.needed == len(evaluation.guesses)
+        which = "every row" if every else f"at least rows 1 to {check.needed}"
         return (
-            f"Next, check the judge. Fill in at least rows 1 to {check.needed} of {sheet} and save "
-            f"it as CSV. The next empty one is row {check.first_empty}. Then run this again, "
-            f"which is free."
+            f"Next, check the judge. Fill in {which} of {sheet} and save it as CSV. The next empty "
+            f"one is row {check.first_empty}. Then run this again, which is free."
         )
-    return f"You marked {check.marked} rows, and agreed with the judge on {check.agreed}."
+    return (
+        f"You marked {check.marked} rows. You or the judge saw a match in {check.matches} of them, "
+        f"and you agreed on {check.agreed} of those."
+    )
 
 
 def verdict(gate: Gate) -> str:
