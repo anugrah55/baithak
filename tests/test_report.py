@@ -129,6 +129,20 @@ def test_every_quote_is_labelled_in_the_report_and_in_the_file():
         Quote(simulated=False, person=1, said_by="FAKE", text="FAKE")
 
 
+def test_what_the_analysis_says_about_people_is_labelled_too():
+    analysis, _ = run_analysis()
+    report = report_of(results_with(analysis))
+    assert report.count("Why it is risky [simulated]: FAKE reason") == 5
+    assert "**More open [simulated]:** FAKE leaned in" in report
+    assert "**Less open [simulated]:** FAKE held back" in report
+
+
+def test_a_failed_look_for_repeats_is_mentioned():
+    unsure = Grouping(themes=THEMES, fits_none=(), may_repeat=True)
+    assert "may be the same one" in report_of(results_with(grouping=unsure))
+    assert "may be the same one" not in report_of(results_with())
+
+
 def test_the_report_opens_with_the_warning_and_ends_with_the_credit():
     results = results_with()
     report = report_of(results)

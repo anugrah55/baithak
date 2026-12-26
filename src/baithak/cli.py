@@ -343,8 +343,15 @@ def _ask_before_evaluating(
         "  - Did you write these objections before you saw anything Baithak says about this idea?\n"
         "  - Does idea.yaml leave out everything you heard in these interviews?\n"
         '  - Is Model APIs set to "No retention"? Otherwise Sarvam keeps these lines:\n'
-        "    https://indus.sarvam.ai/settings/workspace/data-policy\n"
+        "    https://indus.sarvam.ai/settings/workspace/data-policy"
     )
+    if business.used_for == "final":
+        typer.echo(
+            "  - Is everything ready? This business was kept back, so it counts only once. If you "
+            "change its\n    objections, its card, a prompt or the judge after this, it no longer "
+            "counts for the gate.\n    Score the business you tune on first."
+        )
+    typer.echo("")
     typer.confirm(f"Start {RUNS} runs of each system, for at most {show_rupees(cap)}?", abort=True)
 
 

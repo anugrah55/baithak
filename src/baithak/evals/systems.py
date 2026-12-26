@@ -39,8 +39,8 @@ Fill in
 price mean to them? Who else has a say? What would stop, annoy or worry them if this were part of \
 their life for a whole month?
 - objections: exactly ten, in plain English. For each one:
-  - name: a short name of two to six words
-  - concern: one sentence saying exactly what worries people about the offer"""
+  - name: what is wrong with the offer, in two to six words
+  - concern: one sentence saying exactly what worries people about it"""
 )
 
 NOBODY = """\
@@ -118,10 +118,11 @@ async def ask_and_sort(
             f"{silent[0].problem}). The good ones are saved, so run this again."
         )
     grouping = await group_objections(client, answers, run_no=run_no)
-    if grouping.failed:
+    if grouping.failed or grouping.may_repeat:
+        what = "sorting some objections" if grouping.failed else "looking for repeated concerns"
         raise BaithakError(
-            f"The model gave no usable answer about {len(grouping.failed)} objections, so the "
-            f"counts would be wrong. Everything else is saved, so run this again."
+            f"The model gave no usable answer when {what}, so this list would be unfair to "
+            f"compare. Everything else is saved, so run this again."
         )
     return answers, grouping
 

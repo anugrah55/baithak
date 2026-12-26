@@ -62,6 +62,7 @@ class Results(Strict):
     price_reactions: dict[str, int]
     analysis: Analysis | None
     interview: InterviewGuide
+    may_repeat: bool  # the look for repeated concerns failed
     sound_alike: int
     notes: tuple[str, ...]
     rupees_with_gst: float
@@ -134,6 +135,7 @@ def make_results(
         price_reactions=dict(prices.most_common()),
         analysis=analysis,
         interview=interview,
+        may_repeat=grouping.may_repeat,
         sound_alike=len(near_duplicates(answers) | same_concerns(grouping.themes)),
         notes=tuple(notes),
         rupees_with_gst=rupees_with_gst,

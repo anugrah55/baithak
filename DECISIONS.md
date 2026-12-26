@@ -37,7 +37,7 @@ Added on 26 December 2026 while building the harness, still before any results:
 - **The owner checks the judge blind.** The sheet hides who wrote a guess and what the judge decided. The owner fills in at least the first fifth of the shuffled rows, and their marks beat the judge's.
 - **Below 80% agreement, the judge is not trusted.** The gate then waits until the owner has marked every row, so their marks decide.
 - **A business counts as held out only if it was scored once,** with one set of prompts, settings and real objections. Scoring it again after a change means it has been seen.
-- **A faulty run is not scored.** That means more than 10% unusable answers, or objections that could not be sorted. The good replies are saved, so trying again is cheap.
+- **A faulty run is not scored.** That means more than 10% unusable answers, objections that could not be sorted, or a failed look for repeated concerns, since repeats count as misses. The good replies are saved, so trying again is cheap.
 - **Baseline A runs with reasoning off and a notes field first.** With reasoning on, `sarvam-105b` gave no usable lists in our grouping tests, which would have made this baseline too easy to beat.
 
 ### Defaults in use until the owner says otherwise

@@ -45,10 +45,10 @@ are one concern: they cost too much.
 - Cover every line, the rare ones too. Name up to {most} concerns if the lines need that many.
 - Use only what the lines say. Add no concern of your own.
 
-Write in plain English. For each concern:
-- name: a short name of two to six words
-- concern: one sentence saying exactly what worries people about the offer. Leave out who they \
-are, how they live and how many they are"""
+Write in plain English, and leave out who these people are, how they live and how many they are. \
+For each concern:
+- name: what is wrong with the offer, in two to six words
+- concern: one sentence saying exactly what worries people about it"""
 )
 
 REPEATS = """\
@@ -93,6 +93,7 @@ class Grouping(Strict):
     themes: tuple[Theme, ...]  # most people first
     fits_none: tuple[Said, ...]  # objections unlike any theme
     failed: tuple[Said, ...] = ()  # the model gave no usable answer about these
+    may_repeat: bool = False  # the look for repeats failed, so a concern may be listed twice
 
 
 class NamedConcern(Strict):
@@ -123,13 +124,16 @@ async def group_objections(
     left = objections_in(answers)
     found: list[tuple[NamedConcern, list[Said]]] = []
     failed: list[Said] = []
+    may_repeat = False
     # The second round gives rare concerns that the first list missed a chance of their own.
     for most in (MOST_THEMES, MOST_EXTRA_THEMES):
         if len(left) < (1 if not found else 2):
             break
         known = [concern for concern, _ in found]
         named = await _name_concerns(client, left, known, most, run_no)
-        concerns = await _drop_repeats(client, named, run_no)
+        once = await _drop_repeats(client, named, run_no)
+        may_repeat = may_repeat or once is None
+        concerns = named if once is None else once
         placed, unread = await _sort_into(client, left, concerns, run_no)
         failed += unread
         found += [
@@ -145,6 +149,7 @@ async def group_objections(
         ),
         fits_none=tuple(item.where for item in left),
         failed=tuple(failed),
+        may_repeat=may_repeat,
     )
 
 
@@ -202,8 +207,10 @@ async def _name_concerns(
 
 async def _drop_repeats(
     client: LLMClient, concerns: Sequence[NamedConcern], run_no: int
-) -> list[NamedConcern]:
-    """A list made in one go often names a concern twice. The first mention stays."""
+) -> list[NamedConcern] | None:
+    """A list made in one go often names a concern twice. The first mention stays.
+
+    None means that the model gave no usable answer."""
     if len(concerns) < 2:
         return list(concerns)
     letters = [label(place) for place in range(len(concerns))]
@@ -228,7 +235,7 @@ async def _drop_repeats(
     ask = Message(role="user", content="Which concerns repeat an earlier one?")
     reply = await client.ask("synthesis", (system, ask), shape, run_no=run_no)
     if reply.value is None:
-        return list(concerns)
+        return None
     looks = reply.value.model_dump()
     return [
         concern

@@ -92,6 +92,15 @@ def test_a_concern_that_is_listed_twice_becomes_one_theme(settings):
     assert len(result.themes[0].said) == 3
 
 
+def test_a_failed_look_for_repeats_is_reported(settings):
+    def broken(request):
+        return fake_reply("") if request.reply_name == "Repeats" else crowd(request)
+
+    result, _ = group(settings, ANSWERS, broken)
+    assert result.may_repeat and len(result.themes) == 2
+    assert not group(settings, ANSWERS)[0].may_repeat
+
+
 def test_a_list_of_thirty_concerns_is_fine_but_an_endless_one_is_not(settings):
     """The first real run named 30 concerns for 60 people, and was refused for it."""
 

@@ -106,6 +106,14 @@ def test_an_evaluation_asks_first_and_no_means_no(baithak, business):
     assert not (business / "results").exists()
 
 
+def test_a_business_that_was_kept_back_comes_with_a_warning(baithak, business):
+    warning = "it counts only once"
+    assert warning not in baithak("eval", business, answer="n\n")[0].output
+    file = business / "real_objections.yaml"
+    file.write_text(file.read_text("utf-8").replace("used_for: tuning", "used_for: final"), "utf-8")
+    assert warning in baithak("eval", business, answer="n\n")[0].output
+
+
 def test_an_estimate_needs_no_key_no_people_and_no_answer(business):
     result = CliRunner().invoke(cli.app, ["eval", str(business), "--dry-run"])
     assert result.exit_code == 0, result.output
@@ -216,14 +224,17 @@ def test_changing_the_real_objections_is_a_new_evaluation(baithak, business):
     assert fake.requests == []
 
 
-@pytest.mark.parametrize("broken", ["Sorted", "Judged", "PlainLines", "JustAsk", "Reaction"])
+@pytest.mark.parametrize(
+    "broken",
+    ["Reaction", "Concerns", "Repeats", "Sorted", "JustAsk", "PlainLines", "Judged"],
+)
 def test_a_run_with_a_missing_part_is_not_scored(baithak, business, broken):
     def script(request):
         return fake_reply("") if request.reply_name == broken else crowd(request)
 
     result, _ = baithak("eval", business, script=script)
     assert result.exit_code == 1
-    assert "run this again" in result.output
+    assert re.search("run(ning)? this again", result.output)
     assert not list((business / "results").glob("evaluation-*.json"))
 
 

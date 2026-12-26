@@ -71,7 +71,7 @@ def _assumptions(results: Results) -> str:
         concerns = ", ".join(f"{letter} ({names[letter]})" for letter in one.concerns)
         items.append(
             f"{number}. **{_plain(one.must_be_true)}**\n"
-            f"   - Why it is risky: {_plain(one.why_it_is_risky)}\n"
+            f"   - Why it is risky [simulated]: {_plain(one.why_it_is_risky)}\n"
             f"   - Cheapest test: {_plain(one.cheap_test)}\n"
             f"   - Concerns behind it: {concerns}"
         )
@@ -102,6 +102,11 @@ def _themes(results: Results) -> str:
             f"### Not sorted\n\nThe model gave no usable answer about these, so some counts above "
             f"may be too low. Running this again is almost free and may fix it.\n\n{lines}"
         )
+    if results.may_repeat:
+        intro += (
+            " Two concerns below may be the same one, because the check for that failed. Running "
+            "this again is almost free and may fix it."
+        )
     return "\n\n".join([heading, intro, *blocks])
 
 
@@ -123,8 +128,8 @@ def _leaning(results: Results) -> str:
         return ""
     return (
         f"## Who leaned in, and who did not\n\n"
-        f"**More open:** {_plain(results.analysis.leaned_in)}\n\n"
-        f"**Less open:** {_plain(results.analysis.held_back)}"
+        f"**More open [simulated]:** {_plain(results.analysis.leaned_in)}\n\n"
+        f"**Less open [simulated]:** {_plain(results.analysis.held_back)}"
     )
 
 
