@@ -4,8 +4,13 @@
 
 Made on 27 December 2026. The model calls cost ₹7.03 with GST.
 
-Gate for M1: NOT EVALUATED
-- The gate needs at least two real businesses: one to tune on (used_for: tuning) and one kept back (used_for: final). FAKE_ data never counts.
+Gate for M1: FAILED
+- public_cup_lucknow: over 3 runs the swarm found 15, baseline A 17 and baseline B 16.
+- The owner has checked 0 rows of public_cup_lucknow so far. At least 18 are needed before this counts as checked.
+- public_millet_delhi: over 3 runs the swarm found 11, baseline A 22 and baseline B 12.
+- The owner has checked 0 rows of public_millet_delhi so far. At least 18 are needed before this counts as checked.
+- The real objections come from public sources, not from interviews about these ideas.
+- Do not start M2. First look at which real objections the swarm missed. Do not change the scoring to make it pass.
 
 ## Results
 
