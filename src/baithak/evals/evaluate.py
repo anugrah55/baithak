@@ -22,19 +22,17 @@ from baithak.evals.judge import (
     in_plain_words,
     judge,
 )
-from baithak.evals.score import RUNS, SYSTEMS, TOP, Evaluation, Guess, Marks, System
+from baithak.evals.score import RUNS, SYSTEMS, Evaluation, Guess, Marks, System
 from baithak.evals.sheet import read_sheet
 from baithak.evals.systems import (
-    JUST_ASK,
     NOBODY,
-    Line,
     ask_and_sort,
-    just_ask,
     top_ten,
     voices_without_personas,
 )
 from baithak.llm.client import LLMClient
 from baithak.llm.cost import PlannedCalls, add_gst
+from baithak.objections import JUST_ASK, TOP, Line, just_ask
 from baithak.personas.people import People
 from baithak.prepare import Prepared
 from baithak.rehearse import (

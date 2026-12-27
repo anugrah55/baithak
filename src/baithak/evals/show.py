@@ -6,7 +6,6 @@ from pathlib import Path
 from baithak.evals.score import (
     RUNS,
     SYSTEMS,
-    TOP,
     Evaluation,
     Gate,
     Marks,
@@ -14,7 +13,7 @@ from baithak.evals.score import (
     scores,
     spot_check,
 )
-from baithak.evals.systems import Line
+from baithak.objections import TOP, Line
 from baithak.report.results import CREDIT, WARNING
 
 MADE_UP = "This is made-up test data, so these numbers say nothing about Baithak."

@@ -16,7 +16,6 @@ SYSTEMS: dict[System, str] = {
     "just_ask": "Baseline A, just ask",
     "no_personas": "Baseline B, no personas",
 }
-TOP = 10
 RUNS = 3
 SPOT_CHECK = 5  # the owner checks one row in five
 
