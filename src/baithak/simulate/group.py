@@ -20,7 +20,7 @@ from baithak.simulate.react import Answer, all_or_stop
 
 MOST_THEMES = 20
 MOST_EXTRA_THEMES = 6
-LONGEST_LIST = 40  # before repeats are dropped. More than this is a model that cannot stop
+LONGEST_LIST = 40  # a longer one is cut here. What fits none of these gets a second look anyway
 BATCH = 25
 
 # The evaluation uses this too, so every system and the judge tell concerns apart in the same way.
@@ -212,7 +212,7 @@ async def _name_concerns(
     concerns = create_model(
         "Concerns",
         __base__=Strict,
-        concerns=(Annotated[list[shape], Field(min_length=1, max_length=LONGEST_LIST)], ...),
+        concerns=(Annotated[list[shape], Field(min_length=1)], ...),
     )
     messages = (
         Message(role="system", content=NAMING.format(most=most)),
@@ -229,7 +229,8 @@ async def _name_concerns(
             f"are saved, so running this again costs almost nothing."
         )
     named: Any = reply.value
-    return [NamedConcern.model_validate(one.model_dump()) for one in named.concerns]
+    listed = named.concerns[:LONGEST_LIST]
+    return [NamedConcern.model_validate(one.model_dump()) for one in listed]
 
 
 async def _drop_repeats(

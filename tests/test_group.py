@@ -134,21 +134,22 @@ def test_concerns_that_one_change_settles_are_joined_and_ranked_again(settings):
     ]
 
 
-def test_a_list_of_thirty_concerns_is_fine_but_an_endless_one_is_not(settings):
-    """The first real run named 30 concerns for 60 people, and was refused for it."""
+def test_a_very_long_list_of_concerns_is_cut_and_nothing_gets_lost(settings):
+    """The solar comparison stopped twice because the model named 46 to 64 concerns, not 20."""
+    names = ["FAKE daam", *(f"FAKE word{'x' * n}" for n in range(62)), "FAKE swaad"]
+    long_list = json.dumps({"concerns": [{"name": name, "concern": "FAKE"} for name in names]})
+    sizes = []
 
-    def naming(count):
-        names = ["FAKE daam", *(f"FAKE word{'x' * n}" for n in range(count))]
-        concerns = [{"name": name, "concern": "FAKE"} for name in names]
-        text = json.dumps({"concerns": concerns})
-        return lambda request: (
-            fake_reply(text) if request.reply_name == "Concerns" else crowd(request)
-        )
+    def endless(request):
+        if request.reply_name == "Repeats":
+            sizes.append(len(request.reply_schema["properties"]))
+        first_round = request.reply_name == "Concerns" and not sizes
+        return fake_reply(long_list) if first_round else crowd(request)
 
-    result, _ = group(settings, ANSWERS, naming(29))
-    assert result.themes[0].name == "FAKE daam"
-    with pytest.raises(BaithakError, match="wrong_shape"):
-        group(settings, ANSWERS, naming(60))
+    result, _ = group(settings, ANSWERS, endless)
+    assert sizes == [40]
+    assert [theme.name for theme in result.themes] == ["FAKE daam", "FAKE swaad"]
+    assert result.fits_none == ()
 
 
 def test_objections_that_fit_nothing_get_a_second_chance(settings):

@@ -156,7 +156,7 @@ The brief says never to use religion or caste, even where the free text mentions
 - **A reply that breaks a rule goes back once with the reason.** Sending the same request again would probably fail the same way.
 - **Grouping takes four steps.** One call names the concerns. A second one drops those that repeat an earlier one. Small batches then place each objection under a concern or none. Objections that fit nothing get a second round, with the first list in view.
 - **To find repeats, the model first writes what would settle each concern.** Without that it once merged "Difficulty managing daily orders" into "Monthly price is too high". Asked for in the naming step instead, it made the model rewrite lines one by one, up to 69 concerns, until the reply was cut off.
-- **A list of up to 40 concerns is accepted.** The prompt asks for at most 20, but the first real run named 30, and refusing it threw away a run that was already paid for.
+- **A list of up to 40 concerns is accepted.** The prompt asks for at most 20, but the first real run named 30, and refusing it threw away a run that was already paid for. (Since 27 December a longer list is cut at 40 instead of refused.)
 - **Every objection is accounted for.** It is in one theme, or listed as fitting none, or listed as not sorted because the model gave no usable answer. Code counts people from those links.
 - **The model never sees objection numbers while naming concerns,** because one test run copied them into the text.
 
@@ -249,6 +249,8 @@ Checked on 27 December, for ₹0.02. Each `idea.prepared.yaml` lists its own cor
 - **Solar:** the model had set an upper age of 60. The card names no age, so it is 100 now, which is the rule for that case.
 - **Millet:** the model had left out "for making rotis at home". It is back, because a pitch has to keep every fact of the card.
 - **All three:** the assumption began with "This person", which the code says already. The code now takes that out by itself.
+
+**One fault, fixed before there was any result:** the first solar run stopped twice while sorting the first 60 answers. The model is asked for up to 20 concerns, but it listed 46 to 64, and the code refused more than 40. Now it uses the first 40, and whatever fits none of them gets a second look, as before. This is the same for the swarm and baseline B. To find the reason, Claude read only the error lines of the call log, which hold no replies.
 
 With the right ages, only one of the 60 people is outside the solar target. So the third change below cannot be tested, and it is out.
 
