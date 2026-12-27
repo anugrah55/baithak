@@ -1,6 +1,5 @@
 """Sorts objections into themes. One call names the concerns, a second one drops repeats, and then
-small batches of objections are placed under what is left. A last call joins the concerns that one
-change by the seller would settle.
+small batches of objections are placed under what is left.
 
 The model never counts. Every theme keeps links to the answers behind it, and code counts those.
 """
@@ -75,26 +74,6 @@ concern on the list fits, answer none. Do not force it.
 The concerns
 {concerns}"""
 
-# Asked concern by concern, the model gave several the same fix and still called them different. So
-# this starts from the fixes.
-JOINING = """\
-Different people in India were told about the same thing for sale. Below are the concerns they \
-raised, each with a letter. Some of them are the same concern in other words.
-
-List the changes the seller could make. For each one:
-- change: one specific thing the seller would do, in a few words. "Make it better" or "build \
-trust" is not specific enough.
-- settles: the letters of all concerns that this one change would settle.
-
-How to put concerns together
-- Every letter belongs to exactly one change. Many changes settle only one concern.
-- Two concerns go together only if the very same change would settle both. The same topic is not \
-enough: "these shoes hurt my feet" and "these shoes wear out fast" are both about the shoes, but \
-they need different changes.
-
-The concerns
-{concerns}"""
-
 
 class Said(Strict):
     """A link to one objection: which person, and which of their objections."""
@@ -114,7 +93,7 @@ class Grouping(Strict):
     themes: tuple[Theme, ...]  # most people first
     fits_none: tuple[Said, ...]  # objections unlike any theme
     failed: tuple[Said, ...] = ()  # the model gave no usable answer about these
-    may_repeat: bool = False  # a look for repeats failed, so a concern may be listed twice
+    may_repeat: bool = False  # the look for repeats failed, so a concern may be listed twice
 
 
 class NamedConcern(Strict):
@@ -162,13 +141,7 @@ async def group_objections(
             for number, concern in enumerate(concerns)
         ]
         left = [item for item in left if item.where not in placed and item.where not in unread]
-    target = {answer.person for answer in answers if answer.in_target}
-    ranked = rank(found, target)
-    joined = await _join(client, ranked, run_no)
-    if joined is None:
-        may_repeat = True
-    else:
-        ranked = rank(joined, target)
+    ranked = rank(found, {answer.person for answer in answers if answer.in_target})
     return Grouping(
         themes=tuple(
             Theme(letter=label(place), name=one.name, concern=one.concern, said=tuple(said))
@@ -270,37 +243,6 @@ async def _drop_repeats(
         for letter, concern in zip(letters, concerns, strict=True)
         if looks[letter]["repeats"] == "none"
     ]
-
-
-async def _join(
-    client: LLMClient, ranked: Sequence[tuple[NamedConcern, list[Said]]], run_no: int
-) -> list[tuple[NamedConcern, list[Said]]] | None:
-    """One concern for each change that the seller would have to make. The biggest gives its name.
-
-    None means that the model gave no usable answer."""
-    if len(ranked) < 2:
-        return list(ranked)
-    left = {label(place): theme for place, theme in enumerate(ranked)}
-    letters = Annotated[list[Literal[tuple(left)]], Field(min_length=1, max_length=len(left))]
-    change = create_model("Change", __base__=Strict, change=(Written, ...), settles=(letters, ...))
-    changes = Annotated[list[change], Field(min_length=1, max_length=len(left))]
-    shape = create_model("Changes", __base__=Strict, changes=(changes, ...))
-    concerns = _lettered([concern for concern, _ in ranked])
-    messages = (
-        Message(role="system", content=JOINING.format(concerns=concerns)),
-        Message(role="user", content="Which changes would settle these concerns?"),
-    )
-    reply = await client.ask("synthesis", messages, shape, run_no=run_no)
-    if reply.value is None:
-        return None
-    said: Any = reply.value
-    joined = []
-    for one in said.changes:
-        # A letter that comes twice counts where it came first.
-        same = [left.pop(letter) for letter in list(left) if letter in one.settles]
-        if same:
-            joined.append((same[0][0], [where for _, places in same for where in places]))
-    return [*joined, *left.values()]  # a letter that the model forgot stays on its own
 
 
 def _lettered(concerns: Sequence[NamedConcern]) -> str:

@@ -63,8 +63,7 @@ def test_every_objection_ends_up_in_exactly_one_place(settings):
     placed = [said for theme in result.themes for said in theme.said] + list(result.fits_none)
     assert sorted(placed, key=str) == sorted((o.where for o in objections_in(many)), key=str)
     assert len(placed) == len(set(placed)) == 90
-    # name, look for repeats, sort by 25, join
-    assert len(client.provider.requests) == 1 + 1 + 4 + 1
+    assert len(client.provider.requests) == 1 + 1 + 4  # name, look for repeats, sort by 25
 
 
 def test_themes_link_back_to_the_words_behind_them(settings):
@@ -93,45 +92,13 @@ def test_a_concern_that_is_listed_twice_becomes_one_theme(settings):
     assert len(result.themes[0].said) == 3
 
 
-@pytest.mark.parametrize("look", ["Repeats", "Changes"])
-def test_a_failed_look_for_repeats_is_reported(settings, look):
+def test_a_failed_look_for_repeats_is_reported(settings):
     def broken(request):
-        return fake_reply("") if request.reply_name == look else crowd(request)
+        return fake_reply("") if request.reply_name == "Repeats" else crowd(request)
 
     result, _ = group(settings, ANSWERS, broken)
     assert result.may_repeat and len(result.themes) == 2
     assert not group(settings, ANSWERS)[0].may_repeat
-
-
-def test_concerns_that_one_change_settles_are_joined_and_ranked_again(settings):
-    """Two small concerns pass a bigger one together. Nothing that was said gets lost."""
-
-    def joins(*changes):
-        text = json.dumps({"changes": [{"change": "FAKE", "settles": one} for one in changes]})
-        return lambda request: (
-            fake_reply(text) if request.reply_name == "Changes" else crowd(request)
-        )
-
-    answers = [
-        *(answer(n, "FAKE daam zyada") for n in (1, 2, 3)),
-        *(answer(n, "FAKE deri hogi") for n in (4, 5)),
-        *(answer(n, "FAKE swaad kharab") for n in (6, 7)),
-        answer(8, "FAKE safai nahi"),
-    ]
-    alone, _ = group(settings, answers)
-    assert [(theme.letter, len(theme.said)) for theme in alone.themes] == [
-        ("A", 3),
-        ("B", 2),
-        ("C", 2),
-        ("D", 1),
-    ]
-    # B comes twice and D is forgotten: B counts once, and D stays on its own.
-    result, _ = group(settings, answers, joins(["C", "B"], ["A", "B"]))
-    assert [(theme.name, len(theme.said)) for theme in result.themes] == [
-        (alone.themes[1].name, 4),
-        ("FAKE daam", 3),
-        ("FAKE safai", 1),
-    ]
 
 
 def test_a_very_long_list_of_concerns_is_cut_and_nothing_gets_lost(settings):

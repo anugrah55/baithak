@@ -85,20 +85,6 @@ def _repeats(request: CallRequest, user: str) -> dict:
     }
 
 
-def _changes(request: CallRequest, user: str) -> dict:
-    """One change settles all concerns about the same word."""
-    listed = re.findall(r"^([A-Z]+)\. FAKE (\w+)", request.messages[0].content, re.M)
-    settles: dict[str, list[str]] = {}
-    for letter, word in listed:
-        settles.setdefault(word, []).append(letter)
-    return {
-        "changes": [
-            {"change": f"FAKE better {word}", "settles": letters}
-            for word, letters in settles.items()
-        ]
-    }
-
-
 def _sorted(request: CallRequest, user: str) -> dict:
     letters = dict(re.findall(r"^([A-Z]+)\. FAKE (\w+):", request.messages[0].content, re.M))
     of_word = {word: letter for letter, word in letters.items()}
@@ -173,7 +159,6 @@ ANSWERS = {
     },
     "Concerns": _concerns,
     "Repeats": _repeats,
-    "Changes": _changes,
     "Sorted": _sorted,
     "Analysis": _analysis,
     "InterviewGuide": lambda request, user: {
