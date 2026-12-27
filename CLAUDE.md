@@ -25,6 +25,7 @@ The question: does asking many personas find real objections better than just as
 - **Tuning:** tune prompts on business 1 only. Do not touch the others until the final comparison. For the public sources, only the three changes listed in `DECISIONS.md` are allowed.
 - **Pass:** the swarm's mean recall@10 beats both baselines on every business not tuned on. This is a direction, not proof.
 - **Fail:** stop, say so plainly and suggest changes. Do not start M2, and do not change the scoring to make it pass.
+- **Result on 27 December 2026: failed.** The swarm lost to both baselines on both kept-back offers. M2 stays closed until the owner decides how to go on. The reasons and suggestions are in `DECISIONS.md`.
 - **No notes yet:** use fixtures whose names start with `FAKE_` and report the gate as **not evaluated**.
 
 The scoring details fixed before any results are in `DECISIONS.md`. Before an evaluation, or any other batch of runs, show the total estimate and wait for the owner's OK.

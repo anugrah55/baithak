@@ -60,7 +60,21 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
 
 ## Does it work?
 
-**Not known yet.** The question is whether asking many simulated people finds real objections better than just asking the model once. `baithak eval` answers it with what real people said:
+**Not better than simply asking.** On 27 December 2026 we compared it with objections that real people gave in published studies. One direct question to the same model found more of them, for ₹0.02 instead of about ₹1.20.
+
+| Real objections found, average of three runs | Simulated people | Asking once | 60 answers without personas |
+|---|---|---|---|
+| Millet flour, East Delhi (of 10) | 3.7 | 7.3 | 4.0 |
+| Menstrual cup, Lucknow (of 13) | 5.0 | 5.7 | 5.3 |
+| Rooftop solar, East Delhi (of 14, used for tuning) | 4.3 | 5.3 | 3.3 |
+
+One reason is that the simulated people repeat what their description says. Most of those told that elders decide on spending gave that as an objection. So use a report as a list of questions, and ask a model directly as well.
+
+Claude chose the studies and marked the matches. Nobody independent has checked them yet. The rules, limits and next steps are in [DECISIONS.md](DECISIONS.md).
+
+### Test it on your own business
+
+`baithak eval` compares three things with what real people said: the simulated people, asking once, and the same number of answers without personas.
 
 1. Make a folder in `eval/` with `idea.yaml`, which must not give away any of the real objections.
 2. Before you see any output, list what people objected to in `real_objections.yaml`:
@@ -84,11 +98,9 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
 3. Run `uv run baithak eval eval/<business>/` twice. The first time it only makes the pitch and the filters, so that you can check them. The second time it makes the comparison. Both times it shows the cost and asks before it starts.
 4. Fill in the sheet it writes, and run the same command again for free. The scores stay hidden until then. One row in five is enough on the business you tune on. On a business you kept back, fill in all 90, because the marks decide there. If somebody else fills it in, they put their name in the last column.
 
-The gate passes only if the simulated people beat both baselines on every business that was kept back. It needs at least two real businesses. The rules are in [DECISIONS.md](DECISIONS.md).
+The gate passes only if the simulated people beat both others on every business that was kept back. It needs at least two real businesses.
 
-Three offers are in `eval/`, with objections from published studies: rooftop solar for tuning, and millet flour and a menstrual cup kept back. On solar, the simulated people found 13 of 42 possible matches over three runs, just asking found 16, and answers without personas found 10. The two that decide have not been scored yet.
-
-So far only parts of this have run with real calls, on the fictional tiffin card and made-up objections. In the fairer of two tests, the judge (a model that matches guesses to real objections) got 28 of 39 matches right, and saw 11 in the other 51 rows that were not there. That is why marks made by hand decide, and not its verdicts.
+The marks made by hand decide, and not the judge, which is a model that matches guesses to real objections. On the two kept-back offers it agreed with 85 of 122 matches and saw 10 that were not there.
 
 ## Privacy
 
