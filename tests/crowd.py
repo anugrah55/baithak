@@ -110,13 +110,30 @@ def _analysis(request: CallRequest, user: str) -> dict:
 
 
 def _just_ask(request: CallRequest, user: str) -> dict:
-    words = list(CONCERNS)[-10:]
+    """Each further list drops the last concern and starts with one that no list before it had."""
+    words = list(CONCERNS)[3 - request.call_no :][:10]
     return {
         "notes": "FAKE notes",
         "objections": [
             {"name": f"FAKE {word}", "concern": f"FAKE people worry about {word}"} for word in words
         ],
     }
+
+
+def _merged(request: CallRequest, user: str) -> dict:
+    """A line repeats the first line about the same word, if that is on an earlier list."""
+    first: dict[str, str] = {}
+    looks = {}
+    for number, text in enumerate(user.split("\n\n")):
+        listed = re.findall(r"^([A-Z]+)\. FAKE (\w+):", text, re.M)
+        if number:
+            looks |= {
+                letter: {"settled_by": "FAKE", "repeats": first.get(word, "none")}
+                for letter, word in listed
+            }
+        for letter, word in listed:
+            first.setdefault(word, letter)
+    return looks
 
 
 def _plain_lines(request: CallRequest, user: str) -> dict:
@@ -141,6 +158,7 @@ def _judged(request: CallRequest, user: str) -> dict:
 ANSWERS = {
     "Reaction": _reaction,
     "JustAsk": _just_ask,
+    "Merged": _merged,
     "PlainLines": _plain_lines,
     "Judged": _judged,
     "NeutralPitch": lambda request, user: {

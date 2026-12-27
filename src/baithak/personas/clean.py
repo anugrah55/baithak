@@ -6,6 +6,7 @@ cannot remove it either, so such a person is described by plain details only.
 """
 
 import re
+from collections.abc import Callable
 
 from pydantic import field_validator
 
@@ -158,3 +159,15 @@ def _without(text: str, name: set[str]) -> str:
 
 def load_blocked_words() -> BlockedWords:
     return read_settings(BlockedWords, "blocked_words.yaml")
+
+
+def finds_religion(*allowed: str) -> Callable[[str], set[str]]:
+    """Finds words about religion, caste and community in a text. Words that the allowed texts use
+    themselves are fine, because somebody may be selling Diwali sweets."""
+    pattern = load_blocked_words().pattern()
+
+    def words_in(text: str) -> set[str]:
+        return {found.group().lower() for found in pattern.finditer(text)}
+
+    own = set().union(*map(words_in, allowed))
+    return lambda text: words_in(text) - own

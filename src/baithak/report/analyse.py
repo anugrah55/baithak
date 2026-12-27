@@ -11,7 +11,7 @@ from baithak.checked import NoCounts, hide_numbers, words_without_counts
 from baithak.config import Strict
 from baithak.llm.client import LLMClient
 from baithak.llm.types import Message
-from baithak.personas.clean import load_blocked_words
+from baithak.personas.clean import finds_religion
 from baithak.personas.describe import DECIDES, PAYS, WATCHES_PRICES, Person
 from baithak.prepare import SAYS_GENDER, Pitch
 from baithak.simulate.group import Theme
@@ -222,17 +222,11 @@ async def write_questions(
 
 
 def _leaves_out_religion(card: IdeaCard) -> AfterValidator:
-    """Nobody is described or picked by religion or caste. Words from the card itself are fine,
-    because somebody may be selling Diwali sweets."""
-    blocked = load_blocked_words().pattern()
-
-    def found_in(text: str) -> set[str]:
-        return {found.group().lower() for found in blocked.finditer(text)}
-
-    own = found_in(f"{card.what_it_is} {card.target}")
+    """Nobody is described or picked by religion or caste."""
+    find = finds_religion(card.what_it_is, card.target)
 
     def check(text: str) -> str:
-        if found := found_in(text) - own:
+        if found := find(text):
             raise ValueError(f"leave out religion, caste and community: {', '.join(sorted(found))}")
         return text
 
