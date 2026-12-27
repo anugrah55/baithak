@@ -86,7 +86,7 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
 
 The gate passes only if the simulated people beat both baselines on every business that was kept back. It needs at least two real businesses. The rules are in [DECISIONS.md](DECISIONS.md).
 
-Three offers are ready in `eval/`, with objections from published studies: rooftop solar for tuning, and millet flour and a menstrual cup kept back. None of them has been scored yet.
+Three offers are in `eval/`, with objections from published studies: rooftop solar for tuning, and millet flour and a menstrual cup kept back. On solar, the simulated people found 13 of 42 possible matches over three runs, just asking found 16, and answers without personas found 10. The two that decide have not been scored yet.
 
 So far only parts of this have run with real calls, on the fictional tiffin card and made-up objections. In the fairer of two tests, the judge (a model that matches guesses to real objections) got 28 of 39 matches right, and saw 11 in the other 51 rows that were not there. That is why marks made by hand decide, and not its verdicts.
 

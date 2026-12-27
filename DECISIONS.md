@@ -287,6 +287,49 @@ Real objections found, of 14, in runs 1, 2 and 3. Claude marked all 90 rows of e
 - **The swarm rarely repeats itself.** One place in three top tens went to a second guess about the same real objection. It loses places to things from people's own lives that the study does not list: the family has to agree (all three runs), paying in cash, no time for cleaning.
 - **Baseline A knows the product.** Power cuts, the time until the money is back and the power company's approval came mostly or only from there.
 - **The judge** agreed with 38 of the 48 matches Claude marked, and saw 18 others.
+- **The lead of baseline A hangs on borderline marks.** If "booking by phone or website is confusing" counted as "I do not know the steps", the swarm would have 15 and not 13. If "a bank transfer to an unknown company" did not count as "I do not know which company to trust", baseline A would have 15 and not 16. The marks stay, but the borderline cases below are settled in advance.
+
+### Borderline cases, settled before the kept-back runs
+
+Decided on 27 December with the same-change test only, before Baithak said anything about these two offers.
+
+Millet flour:
+
+| A guess about | Counts as |
+|---|---|
+| Not knowing if it helps with sugar or blood pressure | 10, what it is good for |
+| Harm to health, a clash with medicine, or wanting a doctor's word first | nothing |
+| Rotis that break, or dough that is hard to knead or roll | 6, how to cook it |
+| More time or effort in the kitchen | 5, takes too long |
+| Taste, smell, or how the roti feels in the mouth | 4, the taste |
+| The family wanting wheat, or having to make two kinds of roti | 1, nobody else eats it |
+| The person's own habit of eating wheat or rice | nothing |
+| Spoiling, going stale or bitter, insects, or a pack too big to finish in time | 7, does not keep |
+| Gas, acidity, or being heavy on the stomach | 9, upsets the stomach |
+| Shops that do not stock it, or not knowing where to get it | 2, hard to find |
+| No home delivery | nothing |
+| Purity, an unknown brand, or the share of each grain | nothing |
+
+Menstrual cup:
+
+| A guess about | Counts as |
+|---|---|
+| Discomfort, fear or unease about putting it in or having it inside | 2, hurts and is uncomfortable |
+| Not knowing how to put it in, clean it or use it | 1, do not know enough |
+| Not being able to get it out | 6, stuck. If it is only hard or painful to take out: 2 |
+| Washing, emptying or reusing it being dirty, disgusting or unhygienic | 8, messy and unhygienic |
+| The time or effort of cleaning, or no private place or water, with no word on hygiene | nothing |
+| The wrong size | 4 or 5 only if it names leaking or slipping |
+| Silicone that may not be safe for the body | 9, the material |
+| An unknown brand or poor quality, with no word on the body | nothing |
+| Harm to health in general | 3 only if it names infection |
+| A family that objects | 7 only if it names virginity or being unmarried |
+| How long the cup lasts | 13, will not last |
+| Being happy with pads, or the privacy and returns of an online order | nothing |
+
+While marking, Claude lists the rows that are still borderline, with the other number they could have had. That list is committed together with the marks. The marks decide, and the report says if the verdict would change.
+
+Both kept-back offers run one after the other before either sheet is filled in. A run that stops is started again unchanged. The code is changed only if it crashes.
 
 ### What this evaluation cannot show
 
@@ -295,4 +338,5 @@ Real objections found, of 14, in runs 1, 2 and 3. Claude marked all 90 rows of e
 - **Every fifth simulated person is outside the target.** For the cup, many of those are men or older women. "I have no need for this" can then take a place in the swarm's top ten, which baseline B never loses. Change 3 above was the only remedy allowed, and it is out, so this handicap stays.
 - **Sarvam's model may have read the studies.** It was [updated in November 2026](https://www.sarvam.ai/blogs/sarvam-105b-1711/), and Sarvam names no cut-off date. All three systems use the same model, so this helps all of them.
 - **Claude chose the studies, wrote the lists, built the pipeline and marks the rows.** Fixed rules and hidden scores limit the harm, but they do not replace somebody independent.
+- **The marking is not fully blind any more.** After solar, Claude has seen which system wrote which line, and each has its own style. The swarm mentions people's lives, and baseline A mentions facts about the product.
 - **Two kept-back offers are few.** Even a pass is a direction and not proof.
