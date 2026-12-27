@@ -149,8 +149,9 @@ async def merge(
     letters = [label(number) for number in range(len(lines))]
     if not lines:
         return []
-    # A list has no repeats of its own, so a line is only compared with the lists before it. Writing
-    # down what would settle a line, just before deciding, makes the decision better.
+    # The question asks for ten different objections, so a line is only compared with the lists
+    # before it. Now and then a list repeats itself anyway, and then both lines stay. Writing down
+    # what would settle a line, just before deciding, makes the decision better.
     looks = {
         letter: (
             create_model(

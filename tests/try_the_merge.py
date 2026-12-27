@@ -1,9 +1,10 @@
-"""Paid calls: does merging the direct lists lose a real objection, or mix two of them up?
+"""Paid calls: does merging the direct lists lose a real objection, mix two up, or merge too little?
 
 It uses the three direct lists of each offer in eval/public_*, whose lines were marked by hand
-before merging existed. Run it after changing the merge prompt or model. Change the prompt on the
-offer for tuning only, and then look at the others once. An offer costs about ₹0.03 with GST, or
-nothing if the reply is saved:
+before merging existed. The rules are in DECISIONS.md, and code can only check some of them: also
+read every concern with two or more lines. Run it after changing the merge prompt or model. Change
+the prompt on the offer for tuning only, and then look at the others once. An offer costs about
+₹0.03 with GST, or nothing if the reply is saved:
 
     uv run python tests/try_the_merge.py public_solar_delhi
 """
@@ -23,7 +24,9 @@ from baithak.llm.cost import Meter
 from baithak.llm.store import CallLog, ReplyCache
 from baithak.objections import Concern, Line, merge
 
-CAP = Decimal("0.50")  # the meter sets aside the most a call could cost, about ₹0.36 here
+# The meter sets aside the most a call could cost, which is about ₹0.36 here.
+CAP = Decimal("0.50")
+MORE_REPEATS = 2  # on top of those that no merging could take out
 
 
 def marked_lists(name: str) -> tuple[list[list[Line]], list[list[int]]]:
@@ -47,6 +50,16 @@ def marked_lists(name: str) -> tuple[list[list[Line]], list[list[int]]]:
     raise SystemExit(f"There is no finished evaluation of {name}.")
 
 
+def unavoidable(real: list[list[int]]) -> int:
+    """Repeats that no merging can take out, because lines of one list are never compared."""
+    extra, known = 0, set()
+    for numbers in real:
+        new = [number for number in numbers if number and number not in known]
+        extra += len(new) - len(set(new))
+        known |= set(new)
+    return extra
+
+
 def show(name: str, lists: list[list[Line]], real: list[list[int]], merged: list[Concern]) -> None:
     before = {number for numbers in real for number in numbers} - {0}
     shown: Counter[int] = Counter()
@@ -61,11 +74,15 @@ def show(name: str, lists: list[list[Line]], real: list[list[int]], merged: list
             line = lists[place.list_no - 1][place.rank - 1]
             print(f"   [{number or '-':>2}] {line.text}")
     lost = sorted(before - set(shown))
-    twice = sorted(number for number, times in shown.items() if number and times > 1)
+    extra = sum(times - 1 for number, times in shown.items() if number)
+    most = unavoidable(real) + MORE_REPEATS
     print(f"\n{name}: {sum(map(len, lists))} lines became {len(merged)} concerns.")
     print(f"  Real objections shown: {len(before) - len(lost)} of {len(before)}. Lost: {lost}")
     print(f"  Concerns that mix two real objections: {mixed}")
-    print(f"  Real objections still shown more than once: {twice}")
+    print(f"  Repeats of a real objection that are left: {extra}, and at most {most} are fine")
+    print(
+        "  Passes" if not lost and not mixed and extra <= most else "  FAILS", "what code can check"
+    )
 
 
 async def main(names: list[str]) -> None:

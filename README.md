@@ -53,7 +53,7 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
 
 ## Does it work?
 
-**Better than what it replaced, but it still misses things.** Baithak used to ask about 60 simulated Indians. On 27 December 2026 we compared them with objections that real people gave in published studies. One direct question to the same model found more, for ₹0.02 instead of about ₹1.20.
+**One direct question beat the top ten of 60 simulated people, but it still misses things.** Baithak used to ask those people. On 27 December 2026 we compared their ten likeliest objections with what real people said in published studies. One direct question to the same model found more, for ₹0.02 instead of about ₹1.20.
 
 | Real objections among ten guesses, average of three runs | Simulated people | Asking once | 60 answers without personas |
 |---|---|---|---|
@@ -63,7 +63,7 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
 
 Many separate answers repeat the same few reasons, such as the price. One question that asks for ten different reasons covers more. The simulated people also repeated what their description said, so our own assumptions came back as findings.
 
-So a run now asks the direct question three times and merges the lists. Together, the three lists held 9 of the 10 real objections to the flour, 10 of 13 to the cup and 7 of 14 to solar. That is 30 guesses and not ten, so it does not compare with the table. **The merging itself has not been checked with real calls yet.**
+So a run now asks the direct question three times and merges the lists. Together, the three lists held 9 of the 10 real objections to the flour, 10 of 13 to the cup and 7 of 14 to solar. That is 30 guesses and not ten, so it does not compare with the table. **Neither the merging nor the new report has been checked with real calls yet.**
 
 Claude chose the studies and marked the matches. Nobody independent has checked them, and the model may have read the studies. The rules, the limits and what we changed are in [DECISIONS.md](DECISIONS.md).
 

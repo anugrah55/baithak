@@ -399,6 +399,16 @@ The old report is in the history, up to commit `f313313`.
 
 ### What is still open
 
-- **The merging has never run with real calls.** `tests/try_the_merge.py` checks it on the lists of the three offers, which were marked before merging existed. No real objection may get lost, and no concern may mix two of them. The prompt may be changed on solar only. Millet and the cup are then looked at once.
+- **The merging has never run with real calls.** The rules for checking it are below.
 - **The new prompt for the five assumptions has not run with real calls either.**
-- **The M1 gate stays failed, and M2 stays closed** until the owner decides otherwise. A founder can put the same question to any chatbot, so this change makes the report better and cheaper, but it is no reason yet to build a web app.
+- **The M1 gate stays failed, and M2 stays closed** until the owner decides otherwise. A founder can put the same question to any chatbot, so this change makes a run cheaper, but it is no reason yet to build a web app.
+
+### How the merging will be checked
+
+Fixed before the first real call. `tests/try_the_merge.py` uses the direct lists of the three offers, which were marked before merging existed.
+
+1. **Nothing real gets lost.** The merged list still shows 7 real objections on solar, 9 on millet and 10 on the cup.
+2. **Nothing gets mixed up.** No concern holds two different real objections.
+3. **It has to merge.** On each offer the first list names one real objection twice, and no merging can take that out. At most two more repeats of real objections may be left. Without this rule, a merge that does nothing would pass.
+4. **Claude reads every concern with two or more lines.** 28 of the 90 lines match no real objection, so the numbers cannot show if one of those disappears into another concern.
+5. **The prompt may change on solar only.** Millet and the cup are then looked at once. If one of them fails, we say so and do not tune on it. The report then shows the other wordings under each concern, so that nothing is hidden.
