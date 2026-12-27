@@ -194,7 +194,7 @@ def choose(
     if len(chosen_in) < inside_count:
         raise PeopleMissing(
             f"Only {len(chosen_in)} people in the data fit the target, and {inside_count} are "
-            f"needed. Loosen the filters, or ask fewer people with --n."
+            f"needed. Loosen the filters."
         )
     notes = []
     from_elsewhere = [

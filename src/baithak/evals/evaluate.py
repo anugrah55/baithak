@@ -85,6 +85,8 @@ async def evaluate(
 
     for run_no in range(1, RUNS + 1):
         crowd = gather(card, prepared.filters, dataset, PEOPLE, run_no)
+        for note in crowd.notes:
+            say(f"Note: {note}")
         for system, voices in (
             ("swarm", crowd.voices),
             ("no_personas", voices_without_personas(card, PEOPLE)),

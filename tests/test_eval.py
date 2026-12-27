@@ -253,6 +253,14 @@ def test_each_run_asks_new_people_and_baseline_b_only_knows_the_target(baithak, 
     assert len({request.messages[0].content for request in asked}) == 1
 
 
+def test_it_says_when_people_come_from_elsewhere(baithak, business):
+    file = business / "idea.prepared.yaml"
+    file.write_text(file.read_text("utf-8").replace("age_to: 60", "age_to: 21"), "utf-8")
+    result, _ = baithak("eval", business)
+    assert result.exit_code == 0, result.output
+    assert "of these 10 people come from other urban parts of Madhya Pradesh" in result.output
+
+
 def test_the_judge_cannot_tell_who_wrote_a_guess(baithak, business):
     _, fake = baithak("eval", business)
     done = json.loads(the_only(business / "results", "evaluation-*.json").read_text("utf-8"))
