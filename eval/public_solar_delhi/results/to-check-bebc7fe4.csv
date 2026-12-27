@@ -1,0 +1,91 @@
+﻿row,guess,closest real objection,"same concern? y, n, or the number of a better match",if n: worth asking real people anyway? y or n,who marked this row? leave empty if you are the owner
+1,Customers are unsure how long panels will last on their existing older roof structures.,13. Upkeep would cost more money later on,n,y,Claude
+2,Customers worry that drilling holes into their flat roof to mount panels will cause leaks or structural weakness.,13. Upkeep would cost more money later on,n,y,Claude
+3,"Customers do not know how long the system will last, who will handle repairs, or what ongoing maintenance costs will be.",13. Upkeep would cost more money later on,13,,Claude
+4,Customers fear poor service because the seller's trustworthiness and local track record in Delhi are unknown.,2. I do not know which solar company I can trust,2,,Claude
+5,"Customers dislike that standard grid-tied solar systems shut off during outages, so the house still loses power when the grid fails.",12. It does not give power during a power cut,12,,Claude
+6,Customers find the one-time payment too high for their current budget.,5. It costs too much money at the start,5,,Claude
+7,Customers worry that drilling holes into the roof to install panels might cause leaks or structural weakness.,13. Upkeep would cost more money later on,n,y,Claude
+8,Customers worry that buying directly might mean missing out on central or state government subsidies that lower the true cost.,10. The government subsidy takes too long to arrive,n,y,Claude
+9,"Customers find coordinating a site visit, getting family members home, and dealing with construction noise disruptive to daily routines.",14. The power company takes too long to approve it,n,y,Claude
+10,Customers are forced to rely entirely on their own lump-sum savings because no easy EMI or loan options are provided.,5. It costs too much money at the start,5,,Claude
+11,"Customers cannot make such a large purchase alone and must consult their spouse, parents, or other elders first.",5. It costs too much money at the start,n,y,Claude
+12,Customers worry that finding reliable local technicians and paying for repairs out of pocket could be a hassle if panels or inverters break down.,13. Upkeep would cost more money later on,13,,Claude
+13,Customers worry that it is unclear who will handle repairs if panels break and that finding a reliable local technician is difficult.,13. Upkeep would cost more money later on,n,y,Claude
+14,Customers find the one-time payment of 1.8 lakh rupees exceeds their current budget and savings capacity.,5. It costs too much money at the start,5,,Claude
+15,"Customers worry that dust, pollution, and rain might cover panels quickly, reducing electricity output and overall efficiency.",13. Upkeep would cost more money later on,3,,Claude
+16,"Customers find the upfront payment of ₹1,80,000 too large compared to their regular monthly spending limits.",5. It costs too much money at the start,5,,Claude
+17,"Customers need a spouse, elder, or wider family to agree to the purchase, but that approval is uncertain or hard to obtain.",5. It costs too much money at the start,n,y,Claude
+18,Customers worry the housing society committee or neighbors might complain about the ugly look of the panels or block the installation.,7. It ties up my roof for many years,n,y,Claude
+19,"Customers feel paying ₹1,80,000 at once is a massive financial burden that strains the family's savings and emergency funds.",5. It costs too much money at the start,5,,Claude
+20,Customers find the process of booking online or by phone and then scheduling a home visit feels like a complicated hassle.,4. I do not know the steps for getting it installed,n,y,Claude
+21,"Customers are unclear if the reduction in monthly electricity bills will actually recover the ₹1,80,000 investment within a reasonable timeframe.",8. It takes too many years to earn the money back,8,,Claude
+22,"Customers fear installation and maintenance workers might disturb their quiet routines, hobbies, or personal space on the roof.",1. I do not know enough about rooftop solar,n,y,Claude
+23,"Customers feel it will take many years to recover the investment through saved bills at this price, which feels like a risky gamble.",8. It takes too many years to earn the money back,8,,Claude
+24,Customers feel the online or phone booking process seems unclear and raises fears of being scammed.,2. I do not know which solar company I can trust,n,y,Claude
+25,"Customers find the process of booking via phone or website is confusing, unfamiliar, or feels like a potential fraud.",2. I do not know which solar company I can trust,n,y,Claude
+26,Customers feel transferring such a large amount via bank at once feels risky to the buyer.,12. It does not give power during a power cut,n,y,Claude
+27,Customers do not have enough cash or bank balance available to pay such a large amount at once.,5. It costs too much money at the start,5,,Claude
+28,Customers feel allowing an unknown person booked online to enter the home and access the roof feels unsafe.,2. I do not know which solar company I can trust,n,y,Claude
+29,Customers fear the company might ignore them for future repairs or maintenance after the installation is complete.,13. Upkeep would cost more money later on,n,y,Claude
+30,Customers feel booking via website or phone and having someone come home feels like an unfamiliar and bothersome process.,4. I do not know the steps for getting it installed,n,y,Claude
+31,Customers are uncertain how much electricity the panels will actually generate given Delhi's unreliable weather and pollution.,3. I doubt that the system will work as well as they say,3,,Claude
+32,Customers find making a large bank transfer upfront harder to manage than small monthly EMIs for a middle-class budget.,5. It costs too much money at the start,5,,Claude
+33,Customers feel coordinating a site visit and booking through the website or phone is an annoying hassle.,4. I do not know the steps for getting it installed,n,y,Claude
+34,"Customers find making a large bank transfer requires navigating complex paperwork and bank processes, which feels risky without a secure payment gateway or escrow.",5. It costs too much money at the start,n,y,Claude
+35,"Customers feel booking through a website or phone is risky because unknown people will visit the home, raising safety and fraud concerns.",2. I do not know which solar company I can trust,n,y,Claude
+36,"Customers worry who will climb onto the roof for future repairs, how often it will be needed, or that it will disturb daily routines and schedules.",13. Upkeep would cost more money later on,n,y,Claude
+37,"Customers fear adding heavy panels to the roof might cause leaks or structural damage, leading to expensive repairs down the line.",13. Upkeep would cost more money later on,n,y,Claude
+38,Customers must make spending decisions jointly with a spouse or other family members who may not agree.,1. I do not know enough about rooftop solar,n,y,Claude
+39,"Customers doubt the solar panels will actually work well in Delhi's specific weather, rain, dust, heat, or pollution.",3. I doubt that the system will work as well as they say,3,,Claude
+40,Customers worry the old roof might not be strong enough to support the weight of the panels and could get damaged.,13. Upkeep would cost more money later on,n,y,Claude
+41,"Customers fear installing panels on the roof will take up space needed for other activities like a balcony garden, a roof stall, or a workshop.",7. It ties up my roof for many years,7,,Claude
+42,"Customers find the single large payment of ₹1,80,000 severely disrupts the monthly budget or is impossible to gather at once.",5. It costs too much money at the start,5,,Claude
+43,Customers are unsure how many years the panels will actually last given the harsh local weather conditions.,3. I doubt that the system will work as well as they say,n,y,Claude
+44,"Customers find getting approval from the local electricity board like BSES or TPDDL for net metering complicated, slow, and might result in lower actual savings than promised.",14. The power company takes too long to approve it,14,,Claude
+45,Customers do not understand these technical systems well enough to feel comfortable risking so much money on them.,1. I do not know enough about rooftop solar,1,,Claude
+46,"Customers avoid solar because Delhi homes often have water tanks, AC outdoor units, or neighboring buildings that cast shadows and block sunlight.",1. I do not know enough about rooftop solar,3,,Claude
+47,"Customers fear that rain and dust will cause the panels to degrade or require frequent cleaning, leading to separate repair or maintenance expenses.",13. Upkeep would cost more money later on,13,,Claude
+48,"Customers are put off by the high upfront cost of paying ₹1,80,000 at once, which strains the household budget and ties up savings for emergencies or children's education.",5. It costs too much money at the start,5,,Claude
+49,Customers need family approval and consensus from family members or elders before proceeding with a large expense.,1. I do not know enough about rooftop solar,n,y,Claude
+50,Customers prefer to pay in cash and find transferring such a large sum to a bank account difficult or impossible.,5. It costs too much money at the start,n,y,Claude
+51,"Customers are put off by the high upfront cost burden of paying ₹1,80,000 at once, which drains household savings or requires an expensive bank loan the family cannot easily afford.",5. It costs too much money at the start,5,,Claude
+52,"Customers distrust booking and paying through a phone call or website, fearing hidden charges or fake companies.",2. I do not know which solar company I can trust,2,,Claude
+53,Customers fear that paying via bank transfer or online methods will lead to fraud or make recovering money difficult.,2. I do not know which solar company I can trust,n,y,Claude
+54,"Customers worry the housing society committee or RWA might reject the installation due to aesthetic rules or structural concerns, blocking the project entirely.",14. The power company takes too long to approve it,n,y,Claude
+55,Customers are put off by the high dust and rain maintenance because heavy dust and rain in Delhi will require frequent cleaning and create ongoing hassle.,13. Upkeep would cost more money later on,n,y,Claude
+56,"Customers doubt that the amount of electricity saved will ever justify the ₹1,80,000 expense over time.",6. It would save too little on my electricity bill,8,,Claude
+57,"Customers lack personal time for maintenance because their busy schedules, long work shifts, or time away at sea make it hard to find time for cleaning or upkeep.",13. Upkeep would cost more money later on,n,y,Claude
+58,Customers find having a stranger visit the house to inspect the roof inconvenient and it raises privacy worries for working families.,8. It takes too many years to earn the money back,n,y,Claude
+59,"Customers doubt that the panels will generate consistent electricity throughout the year because of Delhi's unpredictable weather, clouds, rain, and dust.",3. I doubt that the system will work as well as they say,3,,Claude
+60,"Customers are put off by aesthetics and neighbor complaints because neighbors might complain about the look of the panels, potentially causing disputes and reducing the pleasantness of the home.",1. I do not know enough about rooftop solar,n,y,Claude
+61,Customers worry about who will clean and maintain the panels regularly in a dusty and rainy environment.,13. Upkeep would cost more money later on,n,y,Claude
+62,"Customers know that during Delhi's cloudy and rainy monsoons, the panels will produce very little electricity, leaving the house dependent on the grid.",6. It would save too little on my electricity bill,3,,Claude
+63,Customers find the process of booking online or by phone confusing and hard to manage.,4. I do not know the steps for getting it installed,n,y,Claude
+64,"Customers fear that after installing panels on the roof, maintenance costs will come as a separate extra expense.",13. Upkeep would cost more money later on,13,,Claude
+65,Customers worry that the solar panels will not quickly generate enough savings to justify the initial expense because they always compare prices before making large purchases.,8. It takes too many years to earn the money back,8,,Claude
+66,"Customers know that unpredictable weather like fog, rain, and lack of sunlight in Delhi may reduce power output.",2. I do not know which solar company I can trust,3,,Claude
+67,"Customers feel that making a large bank transfer to an unknown company is risky, and families fear losing their money to fraud.",2. I do not know which solar company I can trust,2,,Claude
+68,"Customers feel that making a large bank transfer is risky, and there is fear of fraud or a lack of transaction clarity.",2. I do not know which solar company I can trust,n,y,Claude
+69,Customers do not fully trust solar companies and do not know who will repair the panel for free if it breaks later.,2. I do not know which solar company I can trust,2,,Claude
+70,"Customers are unsure if the technicians booked remotely will actually show up and do a proper, safe job at their home.",14. The power company takes too long to approve it,2,,Claude
+71,"Customers fear installing panels might damage the roof's waterproofing or structure, leading to repair costs.",13. Upkeep would cost more money later on,n,y,Claude
+72,"Customers know that trees, adjacent buildings, or shadows on the Delhi roof might block sunlight, drastically reducing the electricity generated by the 3 kW system.",3. I doubt that the system will work as well as they say,3,,Claude
+73,Customers prefer to pay in cash and find a large bank transfer difficult or uncomfortable.,5. It costs too much money at the start,n,y,Claude
+74,"Customers see that Delhi's dust and rain will require frequent cleaning and maintenance, which is a hassle.",13. Upkeep would cost more money later on,n,y,Claude
+75,"Customers know that if the panels or inverters break down, finding reliable local technicians and paying for repairs will be difficult and expensive.",13. Upkeep would cost more money later on,13,,Claude
+76,Customers worry that panels might break due to weather and warranty claims will take too long or be denied.,13. Upkeep would cost more money later on,n,y,Claude
+77,"Customers find the upfront cost of 1,80,000 rupees too high compared to the household's monthly spending limits.",5. It costs too much money at the start,5,,Claude
+78,Customers hesitate to trust an unknown online vendor to perform work on the roof safely and correctly.,2. I do not know which solar company I can trust,2,,Claude
+79,"Customers have limited savings, making a large one-time expense currently impossible.",5. It costs too much money at the start,5,,Claude
+80,"Customers worry that because the weather is often cloudy, the panels will not generate enough electricity to be useful.",3. I doubt that the system will work as well as they say,3,,Claude
+81,"Customers worry that Delhi's rain, dust, pollution, and lack of winter sun will reduce the panels' output and lifespan.",13. Upkeep would cost more money later on,3,,Claude
+82,Customers find it unclear who will pay for or perform future repairs and upkeep of the panels.,13. Upkeep would cost more money later on,13,,Claude
+83,Customers fear the old roof structure might not be strong enough to hold the weight of the panels and repairs.,1. I do not know enough about rooftop solar,n,y,Claude
+84,"Customers know heavy dust and smog in Delhi block sunlight, meaning the 3 kW system will generate less electricity than expected.",1. I do not know enough about rooftop solar,3,,Claude
+85,Customers doubt whether the company will perform the installation correctly or will scam the buyer later under the guise of maintenance.,2. I do not know which solar company I can trust,2,,Claude
+86,"Customers fear they will have to pay extra later for repairs, inverters, or cleaning because the price is one-time.",13. Upkeep would cost more money later on,13,,Claude
+87,"Customers note the offer does not mention if the system provides electricity during Delhi's frequent power cuts, leaving the family in the dark.",12. It does not give power during a power cut,12,,Claude
+88,Customers find their salary is not high enough to afford withdrawing a large sum in a single go.,5. It costs too much money at the start,5,,Claude
+89,"Customers fear the local housing society or RWA might forbid external alterations to the roof, blocking the installation entirely.",1. I do not know enough about rooftop solar,n,y,Claude
+90,Customers cannot afford to pay the full amount in a single payment because it exceeds their current savings and budget.,5. It costs too much money at the start,5,,Claude
