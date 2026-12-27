@@ -97,6 +97,8 @@ Two runs of `baithak check` made nine calls and cost ₹0.13 with GST, worked ou
 
 ## M1: from idea card to report
 
+This section describes M1 as it was first built. Since 27 December 2026 only `baithak eval` asks the simulated people, and a run works as described in "After the gate: asking directly" at the end of this file.
+
 ### Settings for grouping, tested first (25 December 2026)
 
 The test grouped the 18 simulated objections from the check runs on `sarvam-105b`, up to four times per setting. It cost ₹0.40 with GST. Two more calls were interrupted, so Sarvam's bill may show up to ₹0.15 more.
@@ -370,3 +372,33 @@ What we suggest. The owner decides, and M2 stays closed until then:
 - **Claude chose the studies, wrote the lists, built the pipeline and marks the rows.** Fixed rules and hidden scores limit the harm, but they do not replace somebody independent.
 - **The marking is not fully blind any more.** After solar, Claude has seen which system wrote which line, and each has its own style. The swarm mentions people's lives, and baseline A mentions facts about the product.
 - **Two kept-back offers are few.** Even a pass is a direction and not proof.
+
+## After the gate: asking directly (27 December 2026)
+
+After the gate failed, the owner agreed to change Baithak: it finds objections by asking the model directly two or three times, and the simulated people are out of that step.
+
+### How a run works now
+
+- **The same question as baseline A, three times.** It is in `objections.py`, and `baithak eval` uses it from there. So the question we tested is the one that ships. The three finished evaluations kept their setup ids, and reading them again gives the same scores.
+- **Why three lists.** On the marked lists, one held 7.3 of 10 real objections on millet, 5.7 of 13 on the cup and 5.3 of 14 on solar. Two together held 8.7, 8.0 and 6.3. Three held 9, 10 and 7. We counted this after the fact, and three lists are 30 guesses, so it does not compare with the ten guesses of the gate.
+- **The model only says which line repeats a line on an earlier list.** Code does the linking, counting and ordering, and `results.json` keeps all lines and links. When in doubt, the model is told to keep both. If this step fails, the report shows every line and says so.
+- **Every concern is shown.** Those on more lists come first, so a top ten would mostly be the first list again and hide what the other two add.
+- **Being on three lists is not a sign that a reason is common.** On the cup, a reason that 56% gave in the study was on only one list. On solar, damage to the roof was on all three, and it is not among the reasons in the study. The report says what the number means.
+- **Lines about religion, caste or community are taken out in code,** unless the card itself uses the word, and the report says how many. None of the 90 lines so far had any.
+- **No download.** Only the filters needed the people file, and only an evaluation needs filters. If a card has a pitch but no filters, `baithak eval` adds them and leaves the pitch alone.
+
+### What left the report, and why
+
+- **Counts and quotes,** because nobody is asked any more.
+- **How the price sounded.** The price reactions were our own assumption coming back. In the nine crowds of the evaluation, 77% of those told that they watch every rupee called the price too high. Of those told that they compare prices it was 69%, and of those told that they do not worry much about small differences 19%.
+- **Who leaned in, and who did not.** It rested on the same assumed details, and no test showed that it helps.
+- **The Nemotron credit in the footer,** because this report uses none of that data. The README and the evaluation reports keep it.
+- **The hint to use English where Hindi is not the everyday language.** It needed the people file. The card's language now only decides how the interview questions are written.
+
+The old report is in the history, up to commit `f313313`.
+
+### What is still open
+
+- **The merging has never run with real calls.** `tests/try_the_merge.py` checks it on the lists of the three offers, which were marked before merging existed. No real objection may get lost, and no concern may mix two of them. The prompt may be changed on solar only. Millet and the cup are then looked at once.
+- **The new prompt for the five assumptions has not run with real calls either.**
+- **The M1 gate stays failed, and M2 stays closed** until the owner decides otherwise. A founder can put the same question to any chatbot, so this change makes the report better and cheaper, but it is no reason yet to build a web app.

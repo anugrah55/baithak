@@ -1,52 +1,45 @@
 # Baithak
 
-A rehearsal room for Indian founders. Describe an idea, a price or a message, and about 60 simulated Indian people tell you what they doubt. Then you check those doubts with real people.
+A rehearsal room for Indian founders. Describe an idea and its price. Baithak lists what customers may object to, the riskiest assumptions with a cheap test for each, and five questions to ask real people.
 
-**It is not a fortune teller.** Everything the crowd says is simulated. You get objections and questions to test, never a sales prediction.
+**It is not a fortune teller.** A language model writes all of it, and nobody real is asked. You get things to check, never a sales prediction.
 
 ## Your first report
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and a [Sarvam API key](https://indus.sarvam.ai/key-management). With a key in hand, this takes about five minutes.
+You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and a [Sarvam API key](https://indus.sarvam.ai/key-management).
 
 ```
 git clone git@github.com:anugrah55/baithak.git
 cd baithak
 uv sync
 cp .env.example .env                    # then open .env and add your key
-uv run baithak people                   # downloads the simulated people once, about 0.4 GB
-uv run baithak run ideas/dabba.yaml     # asks 60 of them, for about ₹1.30
+uv run baithak run ideas/dabba.yaml     # estimated at under ₹0.21
 ```
 
-The last command shows its estimate and who is being asked, and then writes a report. Its summary looks like this, from a real run on the fictional tiffin card:
+The last command shows its estimate first, and then writes `report.md` with:
 
-```
-What put them off [simulated]
-  A. Price is too high: 39 of 60 simulated people (29 of 48 in the target)
-  B. Lack of menu variety: 20 of 60 simulated people (18 of 48 in the target)
-  C. Unfamiliar payment method: 17 of 60 simulated people (13 of 48 in the target)
-```
+- the five riskiest assumptions, with a cheap test for each
+- everything the model named when it was asked three times for the ten likeliest objections, with repeats merged
+- five questions about what people really did last time, and whom to ask
+- what the report cannot tell you
 
-`report.md` also has the five riskiest assumptions with a cheap test for each, labelled quotes, and five questions to ask real people. Treat the counts as rough: sorting the same answers again can move them by several people.
-
-To look around first, add `--dry-run`. That needs no key and no download, and makes no calls.
+To look around first, add `--dry-run`. That needs no key and makes no calls.
 
 ## Your own idea
 
 Copy [`ideas/dabba.yaml`](ideas/dabba.yaml) and change it. If a field is too vague, such as a price without a unit, Baithak asks about it before it spends anything.
 
-The first run also writes `<card>.prepared.yaml` next to the card. It holds the neutral pitch that people hear, and the filters that decide who is in your target. Read it, and change it if it is wrong. Your hopes, your `today_they` and your `want_to_learn` never reach the simulated people.
-
-If you ask for Hindi or Hinglish where it is not the everyday language, Baithak suggests English. English cards need `uv run baithak people english` first.
+The first run also writes `<card>.prepared.yaml` next to the card. It holds the offer in plain words, as the model hears it. Read it, and change it if it is wrong. The model never sees your `today_they`. Your `want_to_learn` only shapes the interview questions, which are written in the card's `language`.
 
 ## Commands
 
 | Command | What it does |
 |---|---|
 | `baithak check` | Three small real calls to test your key and the models, for about ₹0.07 |
-| `baithak people` | Downloads the simulated people |
-| `baithak run <card>` | Asks people and writes a report |
-| `baithak baseline <card>` | Looks for objections without simulated people, to see what the people add |
-| `baithak eval eval/<business>/` | Compares all three with what real people objected to |
+| `baithak run <card>` | Finds likely objections and writes a report |
+| `baithak people` | Downloads the simulated people, about 0.4 GB. Only `eval` needs them |
+| `baithak baseline <card>` | Makes the two lists that `eval` compares the simulated people with |
+| `baithak eval eval/<business>/` | Compares simulated people and both lists with what real people objected to |
 | `baithak forget eval/<business>/` | Deletes a business and everything Baithak wrote about it |
 
 Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-cost`.
@@ -54,27 +47,29 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
 ## What it costs
 
 - Every paid command shows an estimate first. It stops before a call that could pass `--max-cost`, which is in rupees and includes GST.
-- Running the same thing again is free, because replies are saved in `runs/saved-replies/`. Use `--run 2` for new people.
+- Running the same thing again is free, because replies are saved in `runs/saved-replies/`. Use `--run 2` for new lists.
 - Prices are in `config/prices.yaml` with an end date. After that date, paid calls stop until someone checks them. The current ones end on 31 December 2026.
 - Each call is logged in `calls.jsonl` with its prompt, reply, time, tokens and cost.
 
 ## Does it work?
 
-**Not better than simply asking.** On 27 December 2026 we compared it with objections that real people gave in published studies. One direct question to the same model found more of them, for ₹0.02 instead of about ₹1.20.
+**Better than what it replaced, but it still misses things.** Baithak used to ask about 60 simulated Indians. On 27 December 2026 we compared them with objections that real people gave in published studies. One direct question to the same model found more, for ₹0.02 instead of about ₹1.20.
 
-| Real objections found, average of three runs | Simulated people | Asking once | 60 answers without personas |
+| Real objections among ten guesses, average of three runs | Simulated people | Asking once | 60 answers without personas |
 |---|---|---|---|
 | Millet flour, East Delhi (of 10) | 3.7 | 7.3 | 4.0 |
 | Menstrual cup, Lucknow (of 13) | 5.0 | 5.7 | 5.3 |
 | Rooftop solar, East Delhi (of 14, used for tuning) | 4.3 | 5.3 | 3.3 |
 
-Many separate answers repeat the same few reasons, such as the price. One question that asks for ten different reasons covers more. The simulated people also repeat what their description says: most of those told that elders decide on spending gave that as an objection. So use a report as a list of questions, and ask a model directly as well.
+Many separate answers repeat the same few reasons, such as the price. One question that asks for ten different reasons covers more. The simulated people also repeated what their description said, so our own assumptions came back as findings.
 
-Claude chose the studies and marked the matches. Nobody independent has checked them yet. The rules, limits and next steps are in [DECISIONS.md](DECISIONS.md).
+So a run now asks the direct question three times and merges the lists. Together, the three lists held 9 of the 10 real objections to the flour, 10 of 13 to the cup and 7 of 14 to solar. That is 30 guesses and not ten, so it does not compare with the table. **The merging itself has not been checked with real calls yet.**
+
+Claude chose the studies and marked the matches. Nobody independent has checked them, and the model may have read the studies. The rules, the limits and what we changed are in [DECISIONS.md](DECISIONS.md).
 
 ### Test it on your own business
 
-`baithak eval` compares three things with what real people said: the simulated people, asking once, and the same number of answers without personas.
+`baithak eval` compares three things with what real people said: simulated people, asking once, and the same number of answers without personas. It needs the simulated people, so run `uv run baithak people` first. English cards need `uv run baithak people english`.
 
 1. Make a folder in `eval/` with `idea.yaml`, which must not give away any of the real objections.
 2. Before you see any output, list what people objected to in `real_objections.yaml`:
@@ -122,11 +117,11 @@ uv run ruff format --check .
 
 - `config/` has the models, limits, prices and word lists. None of these are written in the code.
 - `src/baithak/llm/` has everything that talks to a model.
-- `src/baithak/personas/` picks people, cleans their texts and adds the assumed money details.
-- `src/baithak/simulate/` asks them and groups what they say. `report/` writes it up.
+- `src/baithak/objections.py` asks for likely objections and merges the lists. `rehearse.py` runs it all, and `report/` writes it up.
 - `src/baithak/evals/` has the baselines, the judge and the scoring.
+- `src/baithak/personas/` and `simulate/` have the simulated people, whom only an evaluation asks.
 - [DECISIONS.md](DECISIONS.md) says what was chosen and why. [CLAUDE.md](CLAUDE.md) has the rules every change must follow.
 
 ## Credit
 
-The simulated people are based on [Nemotron-Personas-India](https://huggingface.co/datasets/nvidia/Nemotron-Personas-India) by NVIDIA, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Names and hints of religion or caste were removed, and money details were added. The base spending figures come from MOSPI's [Household Consumption Expenditure Survey 2023-24](https://mospi.gov.in/sites/default/files/publication_reports/Final_Report_HCES_2023-24L.pdf). Everything else about money is assumed.
+The simulated people in `baithak eval` are based on [Nemotron-Personas-India](https://huggingface.co/datasets/nvidia/Nemotron-Personas-India) by NVIDIA, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Names and hints of religion or caste were removed, and money details were added. The base spending figures come from MOSPI's [Household Consumption Expenditure Survey 2023-24](https://mospi.gov.in/sites/default/files/publication_reports/Final_Report_HCES_2023-24L.pdf). Everything else about money is assumed.

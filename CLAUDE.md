@@ -26,6 +26,7 @@ The question: does asking many personas find real objections better than just as
 - **Pass:** the swarm's mean recall@10 beats both baselines on every business not tuned on. This is a direction, not proof.
 - **Fail:** stop, say so plainly and suggest changes. Do not start M2, and do not change the scoring to make it pass.
 - **Result on 27 December 2026: failed.** The swarm lost to both baselines on both kept-back offers. M2 stays closed until the owner decides how to go on. The reasons and suggestions are in `DECISIONS.md`.
+- **What changed then, by the owner's decision:** `baithak run` asks the model directly, three times, and merges the lists. The simulated people are only in `baithak eval`. Give them no other job without a test on new studies.
 - **No notes yet:** use fixtures whose names start with `FAKE_` and report the gate as **not evaluated**.
 
 The scoring details fixed before any results are in `DECISIONS.md`. Before an evaluation, or any other batch of runs, show the total estimate and wait for the owner's OK.
@@ -36,7 +37,7 @@ The scoring details fixed before any results are in `DECISIONS.md`. Before an ev
 - Nothing is ever sent to real people: no WhatsApp, SMS or email integration.
 - Interview notes need consent. Strip names, phone numbers and emails locally before any model call, keep notes out of git, provide a delete command, and follow India's Digital Personal Data Protection Act, 2023.
 - Do not open interview notes in `eval/` yourself. Reading them in a coding session also sends them to a model. Work with `FAKE_` data, public sources, or results the owner chose to share.
-- Credit Nemotron-Personas-India (CC BY 4.0) in the README and the report footer.
+- Credit Nemotron-Personas-India (CC BY 4.0) in the README and in the footer of every report that uses the simulated people. The report of `baithak run` no longer does.
 - Keys live in `.env`; commit only `.env.example`. Use only the keys there, never ones from the shell or elsewhere on this machine. Never print a key, open `.env`, or ask for a key in chat.
 
 Two more from the rest of the brief: never use religion or caste to select, describe or predict anyone, and never copy MiroFish code into this repo (it is AGPL-3.0).
@@ -55,4 +56,5 @@ uv run baithak check --dry-run   # what the real check would cost, no key needed
 uv run baithak check             # a few small real calls
 uv run baithak run ideas/dabba.yaml --dry-run
 uv run python tests/try_the_judge.py   # paid, about ₹0.50, so ask first; for changes to the judge
+uv run python tests/try_the_merge.py   # paid, about ₹0.03, so ask first; for changes to the merging
 ```
