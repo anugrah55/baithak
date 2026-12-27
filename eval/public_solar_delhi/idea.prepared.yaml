@@ -1,0 +1,29 @@
+# Made by Baithak from idea.yaml: what the simulated people hear, and who counts
+# as being in the target. Change anything you like, and the next run uses your version.
+# If you change idea.yaml, this file is made again and your changes here go.
+
+# Corrected by hand on 27 December 2026, before any comparison:
+# - age_to: 100 instead of 60, because the card names no age.
+# - assumed: took out "This person", because the code already says it.
+
+made_from: 91319e2185e1b017
+pitch:
+  what_it_is: Solar panels installed on the roof of the customer's house, which generate electricity for
+    the house
+  price: ₹1,80,000 one time for a 3 kW system
+  where: Delhi, Delhi
+  channel: Customers book by phone or on the website. A person then visits the house. Payment is made
+    by bank transfer
+filters:
+  state: Delhi
+  districts:
+  - East
+  zone: urban
+  age_from: 18
+  age_to: 100
+  sex: any
+  jobs: []
+  marital_status: []
+  education_at_least: any
+  lives_without_family: false
+  assumed: owns their own house and its roof

@@ -1,0 +1,26 @@
+# Made by Baithak from idea.yaml: what the simulated people hear, and who counts
+# as being in the target. Change anything you like, and the next run uses your version.
+# If you change idea.yaml, this file is made again and your changes here go.
+
+# Corrected by hand on 27 December 2026, before any comparison:
+# - assumed: took out "This person", because the code already says it.
+
+made_from: c960856c7f744a5f
+pitch:
+  what_it_is: A reusable silicone menstrual cup, worn inside the body during periods in place of a pad
+  price: ₹380 one time for one cup
+  where: Lucknow, Uttar Pradesh
+  channel: Ordered online and delivered at home. Payment by UPI or cash on delivery
+filters:
+  state: Uttar Pradesh
+  districts:
+  - Lucknow
+  zone: urban
+  age_from: 18
+  age_to: 49
+  sex: female
+  jobs: []
+  marital_status: []
+  education_at_least: Higher Secondary/Intermediate Pre-University/Senior Secondary
+  lives_without_family: false
+  assumed: uses sanitary pads

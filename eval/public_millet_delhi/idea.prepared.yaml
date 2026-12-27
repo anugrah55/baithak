@@ -1,0 +1,27 @@
+# Made by Baithak from idea.yaml: what the simulated people hear, and who counts
+# as being in the target. Change anything you like, and the next run uses your version.
+# If you change idea.yaml, this file is made again and your changes here go.
+
+# Corrected by hand on 27 December 2026, before any comparison:
+# - what_it_is: put back "for making rotis at home", which the card says and the model left out.
+# - assumed: took out "This person", because the code already says it.
+
+made_from: 4b6085626673a395
+pitch:
+  what_it_is: 'Flour made from three millets (bajra, jowar and ragi) for making rotis at home'
+  price: ₹160 per 1 kg pack
+  where: Delhi, Delhi
+  channel: Sold in grocery shops in East Delhi. Payment is made in cash or by UPI
+filters:
+  state: Delhi
+  districts:
+  - East
+  zone: urban
+  age_from: 30
+  age_to: 100
+  sex: any
+  jobs: []
+  marital_status: []
+  education_at_least: any
+  lives_without_family: false
+  assumed: has diabetes or high blood pressure

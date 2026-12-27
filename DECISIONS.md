@@ -244,13 +244,21 @@ Claude marks every row of all three sheets, before any score is shown. The sheet
 
 `baithak eval` now stops after it has made the pitch and the filters. For all three offers these are made, checked and committed first. They are changed by hand only if they misread the card or hint at a listed reason. The solar comparison comes first, and both kept-back ones only after the last allowed change.
 
+Checked on 27 December, for ₹0.02. Each `idea.prepared.yaml` lists its own corrections:
+
+- **Solar:** the model had set an upper age of 60. The card names no age, so it is 100 now, which is the rule for that case.
+- **Millet:** the model had left out "for making rotis at home". It is back, because a pitch has to keep every fact of the card.
+- **All three:** the assumption began with "This person", which the code says already. The code now takes that out by itself.
+
+With the right ages, only one of the 60 people is outside the solar target. So the third change below cannot be tested, and it is out.
+
 ### What may still change after the solar results
 
 Claude had read the kept-back lists before tuning, so it could tilt the prompts towards them without meaning to. That is why only these three changes are allowed:
 
 1. After sorting, one more call that joins concerns which the same change would settle. It applies to the swarm and baseline B, and stays only if the two together then find more of the solar objections over their three runs.
 2. The judge decides by the majority of three orders. This stays only if it then agrees with the marks more often. On kept-back offers it only changes which objection the sheet suggests.
-3. Only people in the target count when the swarm's concerns are ranked. The first rules kept everybody, and this may change that, but only if the swarm then finds more of the solar objections over its three runs. If the solar filters leave hardly anybody outside the target, this cannot be tested and is not adopted.
+3. (Out, see above.) Only people in the target count when the swarm's concerns are ranked. The first rules kept everybody, and this may change that, but only if the swarm then finds more of the solar objections over its three runs. If the solar filters leave hardly anybody outside the target, this cannot be tested and is not adopted.
 
 The prompts for the simulated people, the pitch and the baselines stay as they are. So do the lists, the cards, the number of people and the scoring. After that nothing changes, and each kept-back offer is scored once.
 
@@ -258,7 +266,7 @@ The prompts for the simulated people, the pitch and the baselines stay as they a
 
 - **The studies asked about the product in general,** not about this card at this price. A simulated person may raise something true that no study asked about. It then counts as a miss, unless it matches a listed reason.
 - **The cup study asked women at a hospital.** The simulated women match them in age and schooling only.
-- **Every fifth simulated person is outside the target.** For the cup, many of those are men or older women. "I have no need for this" can then take a place in the swarm's top ten, which baseline B never loses. Change 3 above is the only remedy allowed.
+- **Every fifth simulated person is outside the target.** For the cup, many of those are men or older women. "I have no need for this" can then take a place in the swarm's top ten, which baseline B never loses. Change 3 above was the only remedy allowed, and it is out, so this handicap stays.
 - **Sarvam's model may have read the studies.** It was [updated in November 2026](https://www.sarvam.ai/blogs/sarvam-105b-1711/), and Sarvam names no cut-off date. All three systems use the same model, so this helps all of them.
 - **Claude chose the studies, wrote the lists, built the pipeline and marks the rows.** Fixed rules and hidden scores limit the harm, but they do not replace somebody independent.
 - **Two kept-back offers are few.** Even a pass is a direction and not proof.
