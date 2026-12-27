@@ -342,31 +342,31 @@ Real objections found in runs 1, 2 and 3. Both kept-back sheets were marked and 
 | Baseline B, no personas | 3, 3, 6 | 5, 6, 5 | 2, 4, 4 |
 
 - **The swarm lost to both baselines on both kept-back offers.** On the cup it was close: 15, 17 and 16 over three runs. On millet it was not: 11, 22 and 12.
-- **Borderline marks do not decide it.** 45 millet rows and 38 cup rows were borderline. We tried every combination of rulings, each applied to all rows of its kind. None of 1,024 puts the swarm ahead on millet, and 1 of 16,384 does on the cup.
+- **Consistent marks cannot turn it around.** 45 millet rows and 38 cup rows were borderline. We tried every combination of rulings, each applied to all rows of its kind. On millet, none of 4,096 puts the swarm ahead of both baselines, and that alone fails the gate. On the cup, 0.03% do. The verdict would change only if every borderline row were decided for the swarm one by one (millet 15, 14 and 10, cup 18, 14 and 16). That would mean different marks for the same kind of guess, depending on who wrote it.
 - **The judge** agreed with 85 of the 122 matches marked by hand, and saw 10 others.
 - **Cost:** ₹22.61 with GST for all three offers, of the ₹45 the owner approved. One direct question costs ₹0.02, and one crowd of 60 about ₹1.20.
 
 Why it lost. We looked at this after the result, so it explains the result and proves nothing new:
 
-- **People repeat what we told them about themselves.** Each description says who decides on spending, which our money layer assumes. Of those told that elders have the last word, 83% raised approval as an objection (59 of 71). Of those told that they decide alone, 8% did (10 of 129). Without personas, approval is 1% of all objections. It took 11 of the swarm's 90 places, and none of the three lists has it.
-- **The missing objections are mostly not further down either.** Below the top ten come more lines about money, permission and payment. Of 180 simulated people, 4 mentioned their stomach or digestion for millet. For the cup, nobody mentioned virginity, hormones, cramps or the cup slipping out.
-- **Asking twice beats adding the swarm.** Two direct lists together found 8.7 on millet and 8.0 on the cup. A direct list and the swarm found 7.6 and 7.1. Only on solar did the swarm add more (6.7 against 6.3).
-- **On the kept-back offers, the swarm found nothing that both baselines missed** in all of their runs.
-- **One hint in its favour:** many answers put the reasons in a slightly more realistic order than one question does. Of all pairs of reasons with a known share, the swarm had 67% (millet) and 75% (cup) the right way round, baseline B 72% and 67%, and baseline A 60% on both. That rests on 5 and 7 reasons, and personas were not clearly better than no personas.
+- **Many separate answers repeat the same few reasons, with or without personas.** Each simulated person names about three. On the kept-back offers, second guesses about the same real objection took 11 of the swarm's 60 places, 14 of baseline B's and 4 of baseline A's. One question that asks for ten different reasons covers more ground.
+- **The rest is mostly not further down either.** Some missed reasons were named by a few people. Leaking, for example, came 16th on one cup list, with 4 people. Of 180 simulated people, 4 mentioned their stomach or digestion for millet. For the cup, nobody mentioned virginity, hormones, cramps or the cup slipping out.
+- **Asking twice beats adding the swarm.** Two direct lists together found 8.7 on millet and 8.0 on the cup. A direct list and the swarm found 7.6 and 7.1. Only on solar did the swarm add more (6.7 against 6.3). On the kept-back offers it found nothing that both baselines missed in all of their runs.
+- **Its order is no better either.** Where a list named two reasons with a known share, both the swarm (11 of 24 pairs) and baseline A (17 of 37) had them the right way round 46% of the time, which is no better than a coin.
+
+**A second problem, which did not cause the loss: people repeat what we told them about themselves.** Each description says who decides on spending, which our money layer assumes. Of those told that elders have the last word, 83% raised approval as an objection (59 of 71). Of those told that they decide alone, 8% did (10 of 129). Baseline B has almost none of this and did no better, and without its 7 approval lines the swarm would have found nothing more on the kept-back offers. It still misleads a founder, because our own assumption comes back as a finding.
 
 What we suggest. The owner decides, and M2 stays closed until then:
 
-1. **Let direct questions find the objections.** Ask two or three times and join the lists.
-2. **Take the lines on who decides and how people pay out of the descriptions.** They are our assumptions, and they come back as findings.
-3. **Give the simulated people another job,** such as showing how common each reason is. That needs its own test with rules fixed in advance and new studies, because both kept-back offers are used up.
-4. **If they fail that too, leave them out.**
+1. **Let direct questions find the objections.** Ask two or three times and join the lists. But a founder can ask any chatbot the same, so this alone does not justify a web app.
+2. **Take the lines on who decides and how people pay out of the descriptions,** if the simulated people stay. That would not have changed the result, but the report would be more honest.
+3. **Do not give the simulated people another job without a test.** We have no evidence yet of anything they do better. A new test needs new studies, because both kept-back offers are used up.
 
 ### What this evaluation cannot show
 
-- **The studies asked about the product in general,** not about this card at this price. A simulated person may raise something true that no study asked about. It then counts as a miss, unless it matches a listed reason. This may favour baseline A, because a direct question draws on the kind of text that studies are.
+- **The studies asked about the product in general,** not about this card at this price. A simulated person may raise something true that no study asked about. It then counts as a miss, unless it matches a listed reason.
 - **The cup study asked women at a hospital.** The simulated women match them in age and schooling only.
 - **Every fifth simulated person is outside the target.** For the cup, many of those are men or older women. "I have no need for this" can then take a place in the swarm's top ten, which baseline B never loses. Change 3 above was the only remedy allowed, and it is out, so this handicap stays.
-- **Sarvam's model may have read the studies.** It was [updated in November 2026](https://www.sarvam.ai/blogs/sarvam-105b-1711/), and Sarvam names no cut-off date. All three systems use the same model, so this helps all of them.
+- **Sarvam's model may have read the studies.** It was [updated in November 2026](https://www.sarvam.ai/blogs/sarvam-105b-1711/), and Sarvam names no cut-off date. Both kept-back studies came out before that. All three systems use the same model, but a direct question may profit most, because it asks for what such texts contain. This is the best argument against our verdict.
 - **Claude chose the studies, wrote the lists, built the pipeline and marks the rows.** Fixed rules and hidden scores limit the harm, but they do not replace somebody independent.
 - **The marking is not fully blind any more.** After solar, Claude has seen which system wrote which line, and each has its own style. The swarm mentions people's lives, and baseline A mentions facts about the product.
 - **Two kept-back offers are few.** Even a pass is a direction and not proof.

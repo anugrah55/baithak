@@ -68,7 +68,7 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
 | Menstrual cup, Lucknow (of 13) | 5.0 | 5.7 | 5.3 |
 | Rooftop solar, East Delhi (of 14, used for tuning) | 4.3 | 5.3 | 3.3 |
 
-One reason is that the simulated people repeat what their description says. Most of those told that elders decide on spending gave that as an objection. So use a report as a list of questions, and ask a model directly as well.
+Many separate answers repeat the same few reasons, such as the price. One question that asks for ten different reasons covers more. The simulated people also repeat what their description says: most of those told that elders decide on spending gave that as an objection. So use a report as a list of questions, and ask a model directly as well.
 
 Claude chose the studies and marked the matches. Nobody independent has checked them yet. The rules, limits and next steps are in [DECISIONS.md](DECISIONS.md).
 
