@@ -7,7 +7,7 @@ location: {city: Indore, state: Madhya Pradesh, zone: urban}
 channel: Orders on WhatsApp, payment by UPI
 language: hinglish          # hinglish | hindi | english
 
-# These two never reach the simulated people.
+# The model never sees today_they. want_to_learn only shapes the interview questions.
 today_they: Canteen, a dhaba outside, or food from home
 want_to_learn:
   - Why would someone say no?

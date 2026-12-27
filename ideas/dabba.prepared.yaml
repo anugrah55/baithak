@@ -1,5 +1,5 @@
-# Made by Baithak from dabba.yaml: what the simulated people hear, and who counts
-# as being in the target. Change anything you like, and the next run uses your version.
+# Made by Baithak from dabba.yaml: the offer in plain words, as models hear it.
+# Change anything you like, and the next run uses your version.
 # If you change dabba.yaml, this file is made again and your changes here go.
 
 made_from: e4b58b5d9af61adc
@@ -8,17 +8,3 @@ pitch:
   price: ₹2,600 per month
   where: Indore, Madhya Pradesh
   channel: Orders are placed on WhatsApp. Payment is made by UPI
-filters:
-  state: Madhya Pradesh
-  districts:
-  - Indore
-  zone: urban
-  age_from: 18
-  age_to: 60
-  sex: any
-  jobs:
-  - office
-  marital_status: []
-  education_at_least: any
-  lives_without_family: true
-  assumed: ''
