@@ -106,6 +106,14 @@ def test_an_assumed_trait_that_hints_at_religion_is_dropped(settings, card):
     assert filters_for(settings, card, not_in_the_list="works late")[0].assumed == "works late"
 
 
+@pytest.mark.parametrize(
+    "said", ["owns a house", "This person owns a house.", "This person ... owns a house"]
+)
+def test_the_start_of_the_assumed_sentence_is_not_repeated(settings, card, said):
+    filters, _ = filters_for(settings, card, not_in_the_list=said)
+    assert filters.assumed == "owns a house"
+
+
 def test_ages_in_the_wrong_order_are_swapped(settings, card):
     filters, _ = filters_for(settings, card, age_from=45, age_to=25)
     assert (filters.age_from, filters.age_to) == (25, 45)

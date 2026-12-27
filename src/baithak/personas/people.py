@@ -1,12 +1,13 @@
 """Reads the simulated people from disk and picks who to ask."""
 
 import random
+import re
 import zlib
 from collections import Counter
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
-from pydantic import Field, model_validator
+from pydantic import Field, field_validator, model_validator
 
 from baithak.config import Strict
 from baithak.errors import ConfigError, PeopleMissing
@@ -35,6 +36,12 @@ class Filters(Strict):
     # The data cannot show these two, so they are told to the people in the target as facts.
     lives_without_family: bool = False
     assumed: str = ""
+
+    @field_validator("assumed")
+    @classmethod
+    def _only_the_ending(cls, text: str) -> str:
+        """It completes "This person ...", and models like to write that start again."""
+        return re.sub(r"^\s*this person\b[\s.…]*", "", text, flags=re.IGNORECASE).rstrip(" .")
 
     @model_validator(mode="after")
     def _ages_in_order(self) -> "Filters":

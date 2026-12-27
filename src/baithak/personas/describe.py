@@ -81,7 +81,7 @@ def describe(
     if alone:
         lines.append("Lives alone, away from family.")
     if asked.in_target and filters.assumed:
-        lines.append(f"This person {filters.assumed.rstrip('.')}.")
+        lines.append(f"This person {filters.assumed}.")
     household = (
         "Household of one" if money.household_size == 1 else f"Household of {money.household_size}"
     )
