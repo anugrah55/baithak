@@ -271,6 +271,23 @@ Claude had read the kept-back lists before tuning, so it could tilt the prompts 
 
 The prompts for the simulated people, the pitch and the baselines stay as they are. So do the lists, the cards, the number of people and the scoring. After that nothing changes, and each kept-back offer is scored once.
 
+### What solar showed (27 December 2026)
+
+Real objections found, of 14, in runs 1, 2 and 3. Claude marked all 90 rows of each sheet before seeing a score.
+
+| | First setup | With concerns joined after sorting |
+|---|---|---|
+| Swarm | 5, 5, 3 | 5, 5, 3 |
+| Baseline B, no personas | 2, 4, 4 | 3, 4, 3 |
+| Baseline A, just ask | 5, 6, 5 | 5, 6, 5 |
+
+- **Change 1 is out.** The swarm and baseline B together found 23 before and 23 after, and the rule asks for more. Guesses that did not change kept their marks, so only nine new ones were marked for the second sheet.
+- **Change 2 was not tried.** On kept-back offers it changes only a suggestion that Claude does not look at, and it triples the judge's cost.
+- **Change 3 could not be tested,** as said above. So the setup for the kept-back offers is the first one, unchanged.
+- **The swarm rarely repeats itself.** One place in three top tens went to a second guess about the same real objection. It loses places to things from people's own lives that the study does not list: the family has to agree (all three runs), paying in cash, no time for cleaning.
+- **Baseline A knows the product.** Power cuts, the time until the money is back and the power company's approval came mostly or only from there.
+- **The judge** agreed with 38 of the 48 matches Claude marked, and saw 18 others.
+
 ### What this evaluation cannot show
 
 - **The studies asked about the product in general,** not about this card at this price. A simulated person may raise something true that no study asked about. It then counts as a miss, unless it matches a listed reason.
