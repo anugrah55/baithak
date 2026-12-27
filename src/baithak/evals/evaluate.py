@@ -44,11 +44,11 @@ from baithak.rehearse import (
     calls_to_prepare,
     gather,
 )
-from baithak.simulate.group import NAMING, REPEATS, SORTING
+from baithak.simulate.group import JOINING, NAMING, REPEATS, SORTING
 from baithak.simulate.prompts import RULES, WRITE_IN
 
 PEOPLE = 60
-PROMPTS = (RULES, WRITE_IN, NAMING, REPEATS, SORTING, JUST_ASK, NOBODY, PLAIN, JUDGE)
+PROMPTS = (RULES, WRITE_IN, NAMING, REPEATS, SORTING, JOINING, JUST_ASK, NOBODY, PLAIN, JUDGE)
 GUESS_CHARS = 130
 
 

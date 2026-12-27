@@ -32,7 +32,7 @@ from baithak.prepare import (
 from baithak.report.analyse import ANALYSIS, QUESTIONS, analyse, write_questions
 from baithak.report.results import Results, make_results
 from baithak.report.write import write_report
-from baithak.simulate.group import BATCH, NAMING, REPEATS, SORTING, group_objections
+from baithak.simulate.group import BATCH, JOINING, NAMING, REPEATS, SORTING, group_objections
 from baithak.simulate.prompts import reaction_messages
 from baithak.simulate.react import Voice, ask_everyone
 
@@ -183,6 +183,7 @@ def calls_to_ask(
         a_call(settings, "synthesis", len(REPEATS) + THEMES_CHARS, 450),
         a_call(settings, "synthesis", sorting, 250, batches),
         a_call(settings, "synthesis", THEMES_CHARS, 80, 3),  # what is left gets a second look
+        a_call(settings, "synthesis", len(JOINING) + THEMES_CHARS, 600),
     ]
 
 
