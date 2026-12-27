@@ -31,13 +31,12 @@ from baithak.evals.systems import (
     voices_without_personas,
 )
 from baithak.llm.client import LLMClient
-from baithak.llm.cost import PlannedCalls, add_gst
+from baithak.llm.cost import PlannedCalls, a_call, add_gst
 from baithak.objections import JUST_ASK, TOP, Line, just_ask
 from baithak.personas.people import People
-from baithak.prepare import Prepared
-from baithak.rehearse import (
+from baithak.prepare import Pitch, Prepared
+from baithak.simulate.crowd import (
     USUAL_PERSON_CHARS,
-    a_call,
     calls_to_ask,
     calls_to_prepare,
     gather,
@@ -132,11 +131,11 @@ async def evaluate(
 
 
 def planned_baselines(
-    settings: Config, card: IdeaCard, prepared: Prepared | None, count: int
+    settings: Config, card: IdeaCard, pitch: Pitch | None, count: int
 ) -> list[PlannedCalls]:
     return [
         a_call(settings, "synthesis", len(JUST_ASK) + 400, 900),
-        *calls_to_ask(settings, card, prepared, len(NOBODY) + 60, count),
+        *calls_to_ask(settings, card, pitch, len(NOBODY) + 60, count),
     ]
 
 
@@ -144,12 +143,13 @@ def planned_evaluation(
     settings: Config, business: Business, prepared: Prepared | None
 ) -> list[PlannedCalls]:
     card, guesses = business.card, RUNS * len(SYSTEMS) * TOP
+    pitch = prepared.pitch if prepared else None
     rewriting = len(PLAIN) + LINES_AT_ONCE * GUESS_CHARS
     verdict = 45 + max(map(len, business.real)) // 3  # tokens, with the objection written out
     judging = len(JUDGE) + 300 + sum(map(len, business.real)) + GUESSES_AT_ONCE * GUESS_CHARS
     calls = [
-        *calls_to_ask(settings, card, prepared, USUAL_PERSON_CHARS, PEOPLE),
-        *planned_baselines(settings, card, prepared, PEOPLE),
+        *calls_to_ask(settings, card, pitch, USUAL_PERSON_CHARS, PEOPLE),
+        *planned_baselines(settings, card, pitch, PEOPLE),
     ] * RUNS + [
         a_call(settings, "judge", rewriting, LINES_AT_ONCE * 30, -(-guesses // LINES_AT_ONCE)),
         a_call(

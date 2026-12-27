@@ -92,7 +92,7 @@ def _sorted(request: CallRequest, user: str) -> dict:
     return {f"n{number}": of_word.get(word, "none") for number, word in said.items()}
 
 
-def _analysis(request: CallRequest, user: str) -> dict:
+def _assumptions(request: CallRequest, user: str) -> dict:
     concerns = re.findall(r"^([A-Z]+\. FAKE [^:]+):", user, re.M)
     return {
         "assumptions": [
@@ -104,8 +104,6 @@ def _analysis(request: CallRequest, user: str) -> dict:
             }
             for place, word in enumerate(["one", "two", "three", "four", "five"])
         ],
-        "leaned_in": "FAKE leaned in",
-        "held_back": "FAKE held back",
     }
 
 
@@ -178,7 +176,7 @@ ANSWERS = {
     "Concerns": _concerns,
     "Repeats": _repeats,
     "Sorted": _sorted,
-    "Analysis": _analysis,
+    "Assumptions": _assumptions,
     "InterviewGuide": lambda request, user: {
         "whom_to_find_in_english": "FAKE people near an office",
         "questions": [f"FAKE question about last time {word}?" for word in "abcde"],

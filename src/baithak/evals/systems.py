@@ -21,6 +21,12 @@ An adult in {where}. They fit this description: {target}. Nothing else is known 
 TOO_MANY_SILENT = 0.1
 
 
+class CountedLine(Line):
+    """A line of a top ten that comes from many simulated answers."""
+
+    answers: int  # how many of them raised it
+
+
 def voices_without_personas(card: IdeaCard, count: int) -> list[Voice]:
     """The target group in one line, for everybody. call_no keeps their saved replies apart."""
     words = NOBODY.format(where=card.where, target=card.target.rstrip("."))
@@ -62,9 +68,9 @@ async def ask_and_sort(
     return answers, grouping
 
 
-def top_ten(grouping: Grouping) -> list[Line]:
+def top_ten(grouping: Grouping) -> list[CountedLine]:
     return [
-        Line(
+        CountedLine(
             name=theme.name,
             concern=theme.concern,
             answers=len({said.person for said in theme.said}),

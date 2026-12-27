@@ -45,12 +45,6 @@ def numbers_in(text: str) -> set[str]:
     return {number.replace(",", "").rstrip(".") for number in NUMBER.findall(text)}
 
 
-def hide_numbers(text: str, *allowed: str) -> str:
-    """Replaces every number that is not in the allowed texts, so a model cannot repeat it."""
-    known = set().union(*(numbers_in(source) for source in allowed))
-    return NUMBER.sub(lambda found: found[0] if numbers_in(found[0]) <= known else "...", text)
-
-
 def only_numbers_from(*sources: str) -> Any:
     """Text whose every number also appears in the sources, so the model cannot make one up."""
     allowed = set().union(*(numbers_in(source) for source in sources))

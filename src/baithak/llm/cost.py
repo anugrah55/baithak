@@ -5,7 +5,7 @@ from collections.abc import Iterable
 from datetime import date
 from decimal import Decimal
 
-from baithak.config import ModelPrice, Prices, Strict
+from baithak.config import Config, ModelPrice, Prices, Strict
 from baithak.errors import BudgetExceeded, PricesOutOfDate
 from baithak.llm.types import CallRequest, Usage
 
@@ -22,6 +22,17 @@ class PlannedCalls(Strict):
     count: int = 1
     input_chars: int
     output_tokens: int
+
+
+def a_call(
+    settings: Config, job: str, chars: float, output_tokens: int, times: int = 1
+) -> PlannedCalls:
+    return PlannedCalls(
+        model=settings.models.jobs[job].model,
+        count=times,
+        input_chars=round(chars),
+        output_tokens=output_tokens,
+    )
 
 
 def call_cost(price: ModelPrice, usage: Usage) -> Decimal:

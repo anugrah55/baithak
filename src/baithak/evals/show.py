@@ -13,9 +13,19 @@ from baithak.evals.score import (
     scores,
     spot_check,
 )
+from baithak.evals.systems import CountedLine
 from baithak.objections import TOP, Line
-from baithak.report.results import CREDIT, WARNING
 
+WARNING = (
+    "Simulated. A language model wrote every answer and quote here. This is not market research, "
+    "and no quote may be used as a testimonial or review."
+)
+CREDIT = (
+    "Simulated people are based on Nemotron-Personas-India by NVIDIA "
+    "(https://huggingface.co/datasets/nvidia/Nemotron-Personas-India), licensed under CC BY 4.0 "
+    "(https://creativecommons.org/licenses/by/4.0/). Changes: names and hints of religion or caste "
+    "were removed, and money details were added."
+)
 MADE_UP = "This is made-up test data, so these numbers say nothing about Baithak."
 ANSWERS = "raised in {count} of {total} simulated answers"
 HIDDEN = "The scores stay hidden until the sheet is filled in, so that they cannot sway anyone."
@@ -161,21 +171,27 @@ def _worth_asking(evaluation: Evaluation, marks: Marks) -> str:
     return "\n".join(["## Guesses marked as worth asking", "", *lines]) if lines else ""
 
 
-def write_baselines(name: str, just_ask: Sequence[Line], no_personas: Sequence[Line], total: int):
+def write_baselines(
+    name: str, just_ask: Sequence[Line], no_personas: Sequence[CountedLine], total: int
+) -> str:
     def listed(lines: Sequence[Line]) -> str:
         return "\n".join(
-            f"{rank}. **{line.name}.** {line.concern}"
-            + (f" ({ANSWERS.format(count=line.answers, total=total)})" if line.answers else "")
+            f"{rank}. **{line.name}.** {line.concern}{said(line)}"
             for rank, line in enumerate(lines, 1)
         )
+
+    def said(line: Line) -> str:
+        if not isinstance(line, CountedLine):
+            return ""
+        return f" ({ANSWERS.format(count=line.answers, total=total)})"
 
     return (
         "\n\n".join(
             [
                 f"# {name}: the two baselines",
                 f"> {WARNING}",
-                "Compare these with the concerns in the report of `baithak run`. If they are "
-                "just as useful, the simulated people do not add much.",
+                "An evaluation compares the simulated people with these two lists. `baithak run` "
+                "asks the first question three times and merges what it gets.",
                 "## Baseline A: just ask the model once",
                 listed(just_ask),
                 f"## Baseline B: {total} answers without a persona",

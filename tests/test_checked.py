@@ -1,7 +1,7 @@
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
-from baithak.checked import hide_numbers, only_numbers_from, words_without_counts
+from baithak.checked import only_numbers_from, words_without_counts
 
 
 def accepts(kind, text) -> bool:
@@ -26,11 +26,6 @@ def accepts(kind, text) -> bool:
 )
 def test_numbers_must_come_from_the_source(text, fine):
     assert accepts(only_numbers_from("₹2,600 per month", "6 days a week"), text) is fine
-
-
-def test_numbers_that_are_not_allowed_are_hidden():
-    said = "₹2,600 zyada hai, ₹1,800 theek hai"
-    assert hide_numbers(said, "₹2,600 per month") == "₹2,600 zyada hai, ₹... theek hai"
 
 
 @pytest.mark.parametrize(

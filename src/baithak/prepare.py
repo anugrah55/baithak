@@ -1,6 +1,6 @@
-"""Turns an idea card into a neutral pitch and a set of filters.
+"""Turns an idea card into a neutral pitch and, for an evaluation, the filters that pick people.
 
-Both are saved beside the card, where the founder can change them. They are made again only when the
+They are saved beside the card, where the founder can change them. They are made again only when the
 card changes.
 """
 
@@ -15,9 +15,10 @@ from pydantic import BaseModel, Field, create_model
 
 from baithak.card import IdeaCard
 from baithak.checked import only_numbers_from
-from baithak.config import Strict, Written, read_yaml_file
+from baithak.config import Config, Strict, Written, read_yaml_file
 from baithak.errors import BaithakError
 from baithak.llm.client import LLMClient
+from baithak.llm.cost import PlannedCalls, a_call
 from baithak.llm.types import Message
 from baithak.personas.clean import BlockedWords
 from baithak.personas.jobs import JobGroups
@@ -65,7 +66,7 @@ nothing is left, which is common."""
 
 
 class Pitch(Strict):
-    """All that the simulated people hear."""
+    """The offer in plain words. The model hears nothing else about it."""
 
     what_it_is: Written
     price: Written
@@ -86,7 +87,7 @@ class Pitch(Strict):
 class Prepared(Strict):
     made_from: str
     pitch: Pitch
-    filters: Filters
+    filters: Filters | None = None  # only an evaluation picks people
 
 
 def fingerprint(card: IdeaCard) -> str:
@@ -101,7 +102,7 @@ def prepared_file(card_path: Path) -> Path:
 
 
 def load_prepared(card_path: Path, card: IdeaCard) -> Prepared | None:
-    """The saved pitch and filters, or nothing if there are none for this version of the card."""
+    """What is saved for this version of the card, or nothing."""
     path = prepared_file(card_path)
     if not path.exists():
         return None
@@ -112,15 +113,20 @@ def load_prepared(card_path: Path, card: IdeaCard) -> Prepared | None:
 def save_prepared(card_path: Path, prepared: Prepared) -> Path:
     path = prepared_file(card_path)
     head = (
-        f"# Made by Baithak from {card_path.name}: what the simulated people hear, and who counts\n"
-        f"# as being in the target. Change anything you like, and the next run uses your version.\n"
-        f"# If you change {card_path.name}, this file is made again and your changes here go.\n\n"
+        f"# Made by Baithak from {card_path.name}: the offer in plain words, as models hear it.\n"
+        f"# Change anything you like, and the next run uses your version.\n"
+        f"# If you change {card_path.name}, this file is made again and your changes here go.\n"
     )
-    body = yaml.safe_dump(
-        prepared.model_dump(mode="json"), sort_keys=False, allow_unicode=True, width=100
-    )
-    path.write_text(head + body, encoding="utf-8")
+    if prepared.filters:
+        head += "# The filters say which simulated people count as being in the target.\n"
+    saved = prepared.model_dump(mode="json", exclude_none=True)
+    body = yaml.safe_dump(saved, sort_keys=False, allow_unicode=True, width=100)
+    path.write_text(f"{head}\n{body}", encoding="utf-8")
     return path
+
+
+def calls_for_the_pitch(settings: Config) -> list[PlannedCalls]:
+    return [a_call(settings, "synthesis", len(PITCH_RULES) + 300, 80)]
 
 
 async def write_pitch(client: LLMClient, card: IdeaCard) -> Pitch:

@@ -68,11 +68,10 @@ Go through the lines after the first list, in order. For each one:
 
 
 class Line(Strict):
-    """One line of a top ten."""
+    """One objection on one list."""
 
     name: str
     concern: str
-    answers: int | None = None  # how many simulated answers raised it. A direct list has none
 
     @property
     def text(self) -> str:

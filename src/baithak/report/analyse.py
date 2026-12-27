@@ -1,4 +1,4 @@
-"""Two calls that read the answers: the risky assumptions, and the questions for real people."""
+"""Two calls that read the concerns: the risky assumptions, and the questions for real people."""
 
 import re
 from collections.abc import Mapping, Sequence
@@ -7,26 +7,25 @@ from typing import Annotated, Any, Literal
 from pydantic import AfterValidator, Field, create_model
 
 from baithak.card import IdeaCard
-from baithak.checked import NoCounts, hide_numbers, words_without_counts
+from baithak.checked import NoCounts, words_without_counts
 from baithak.config import Strict
 from baithak.llm.client import LLMClient
 from baithak.llm.types import Message
+from baithak.objections import Concern
 from baithak.personas.clean import finds_religion
-from baithak.personas.describe import DECIDES, PAYS, WATCHES_PRICES, Person
 from baithak.prepare import SAYS_GENDER, Pitch
-from baithak.simulate.group import Theme
 from baithak.simulate.prompts import WRITE_IN, Language
-from baithak.simulate.react import Answer
 
-ANALYSIS = """\
-You help a first-time founder in India read a rehearsal. A language model played different people, \
-who heard an offer and said what puts them off. This is practice before the founder talks to real \
-people. It does not show what real people want or do.
+ASSUMPTIONS = """\
+You help a first-time founder in India get ready to talk to real people. A language model listed \
+what customers may object to about an offer. Nobody real has said any of it yet, so it shows what \
+to check and not what is true.
 
 Rules
 - Use only what you are given. Never add facts, prices, competitors or market figures.
+- Never write as if real people had said or done something.
 - Do not count. Write no numbers of people, no percentages, and no words like majority or half. \
-The only numbers you may use are those in the offer. Never quote anyone's age or spending.
+The only numbers you may use are those in the offer.
 - Never predict sales or demand.
 - Describe people by their work, situation, money and what they do today. Never mention gender, \
 religion, caste, language or region.
@@ -36,13 +35,10 @@ Fill in
 - assumptions: exactly five things that must be true for this idea to work, riskiest first. One is \
 risky if the idea depends on it and the concerns below put it in doubt. For each one:
   - must_be_true: one sentence that could turn out to be false
-  - why_it_is_risky: one or two sentences on what these simulated people said
+  - why_it_is_risky: one or two sentences on how the concerns put it in doubt
   - concerns: the concerns behind it, one or more
   - cheap_test: one sentence on the cheapest way to check it with real people this week, by \
-looking at what they do or have done, not by asking what they would do
-- leaned_in: two to four sentences on the people listed as open to it. What do their situations \
-have in common, and what drew them? Describe the group, not one person after another.
-- held_back: the same for the people listed as not open to it. What stopped them?"""
+looking at what they do or have done, not by asking what they would do"""
 
 QUESTIONS = """\
 A founder in India is going to talk to five real people. Write five questions that find out what \
@@ -119,34 +115,26 @@ class Assumption(Strict):
     cheap_test: str
 
 
-class Analysis(Strict):
-    assumptions: tuple[Assumption, ...]
-    leaned_in: str
-    held_back: str
-
-
 class InterviewGuide(Strict):
     whom_to_find: str
     questions: tuple[str, ...]
     written_by_model: bool = True
 
 
-async def analyse(
+async def find_assumptions(
     client: LLMClient,
     card: IdeaCard,
     pitch: Pitch,
-    themes: Sequence[Theme],
-    people: Mapping[int, Person],
-    answers: Sequence[Answer],
+    concerns: Sequence[Concern],
     *,
     run_no: int = 1,
-) -> Analysis | None:
-    if not themes:
+) -> tuple[Assumption, ...] | None:
+    if not concerns:
         return None
     neutral = _leaves_out_religion(card)
     text = Annotated[words_without_counts(pitch.text()), neutral]
     # The full name, not only the letter: a model that slips by one letter cites the wrong concern.
-    letter_of = {f"{theme.letter}. {theme.name}": theme.letter for theme in themes}
+    letter_of = {f"{concern.letter}. {concern.name}": concern.letter for concern in concerns}
     assumption = create_model(
         "RiskyAssumption",
         __base__=Strict,
@@ -156,34 +144,35 @@ async def analyse(
         cheap_test=(Annotated[NoCounts, neutral], ...),
     )
     shape = create_model(
-        "Analysis",
+        "Assumptions",
         __base__=Strict,
         assumptions=(Annotated[list[assumption], Field(min_length=5, max_length=5)], ...),
-        leaned_in=(text, ...),
-        held_back=(text, ...),
     )
     given = "\n\n".join(
         [
             f"The offer\n{pitch.text()}",
             f"Who it is for\n{card.target}",
-            f"The concerns, most common first\n{listed(themes)}",
-            f"Open to it: they said yes or maybe\n"
-            f"{_said_by(people, answers, pitch, 'yes', 'maybe')}",
-            f"Not open to it: they said no\n{_said_by(people, answers, pitch, 'no')}",
+            f"The concerns\n{listed(concerns)}",
         ]
     )
-    messages = (Message(role="system", content=ANALYSIS), Message(role="user", content=given))
+    messages = (Message(role="system", content=ASSUMPTIONS), Message(role="user", content=given))
     reply = await client.ask("synthesis", messages, shape, run_no=run_no)
     if reply.value is None:
         return None
-    said = reply.value.model_dump()
-    for one in said["assumptions"]:
-        one["concerns"] = tuple(dict.fromkeys(letter_of[name] for name in one["concerns"]))
-    return Analysis.model_validate(said)
+    said: Any = reply.value
+    return tuple(
+        Assumption(
+            must_be_true=one.must_be_true,
+            why_it_is_risky=one.why_it_is_risky,
+            concerns=tuple(dict.fromkeys(letter_of[name] for name in one.concerns)),
+            cheap_test=one.cheap_test,
+        )
+        for one in said.assumptions
+    )
 
 
 async def write_questions(
-    client: LLMClient, card: IdeaCard, themes: Sequence[Theme], *, run_no: int = 1
+    client: LLMClient, card: IdeaCard, concerns: Sequence[Concern], *, run_no: int = 1
 ) -> InterviewGuide:
     neutral = _leaves_out_religion(card)
     question = Annotated[str, Field(min_length=10), AfterValidator(_about_the_past), neutral]
@@ -201,7 +190,7 @@ async def write_questions(
         [
             f"The offer, which the questions must not mention\n{card.what_it_is}",
             f"Who it is for\n{card.target}",
-            f"The concerns to cover\n{listed(themes[:10]) or 'None were raised.'}",
+            f"The concerns to cover\n{listed(concerns) or 'None were raised.'}",
             "What the founder wants to learn\n" + ("\n".join(card.want_to_learn) or "Not said."),
         ]
     )
@@ -254,33 +243,5 @@ def _about_the_past(question: str) -> str:
     return question.strip()
 
 
-def listed(themes: Sequence[Theme]) -> str:
-    return "\n".join(f"{theme.letter}. {theme.name}: {theme.concern}" for theme in themes)
-
-
-def _said_by(
-    people: Mapping[int, Person], answers: Sequence[Answer], pitch: Pitch, *choices: str
-) -> str:
-    lines = [
-        _one_line(people[answer.person], answer, pitch)
-        for answer in answers
-        if answer.reaction and answer.reaction.would_consider in choices
-    ]
-    return "\n".join(lines) or "- nobody"
-
-
-def _one_line(person: Person, answer: Answer, pitch: Pitch) -> str:
-    """One person for the model to read. Gender is left out, so it cannot be used. So are amounts
-    of money that are not in the offer, because "they would pay ₹1,800" would be a forecast."""
-    money, said = person.money, answer.reaction
-    who = (
-        f"{'In the target' if person.in_target else 'Outside the target'}. {person.age}, "
-        f"{person.job}, household of {money.household_size}. "
-        f"{WATCHES_PRICES[money.price_sensitivity]} "
-        f"{PAYS[money.usual_payment]} {DECIDES[money.who_decides]}"
-    )
-    words = (
-        f"Today: {said.today_i} Reaction: {said.first_reaction} "
-        f"Could change their mind: {said.what_would_change_my_mind or 'nothing'}"
-    )
-    return f"- {who} {hide_numbers(words, pitch.text())}"
+def listed(concerns: Sequence[Concern]) -> str:
+    return "\n".join(f"{one.letter}. {one.name}: {one.concern}" for one in concerns)

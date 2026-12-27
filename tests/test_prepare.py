@@ -136,6 +136,15 @@ def test_changes_the_founder_makes_are_used(saved, card):
     assert load_prepared(saved, card).pitch.what_it_is == "Lunch box"
 
 
+def test_a_run_saves_a_pitch_without_filters(saved, card):
+    file = prepared_file(saved)
+    assert "The filters say which simulated people count" in file.read_text("utf-8")
+    pitch = load_prepared(saved, card).pitch
+    save_prepared(saved, Prepared(made_from=fingerprint(card), pitch=pitch))
+    assert "filters" not in file.read_text("utf-8")
+    assert load_prepared(saved, card) == Prepared(made_from=fingerprint(card), pitch=pitch)
+
+
 def test_a_changed_card_needs_a_new_pitch_but_a_new_question_does_not(saved, card):
     assert load_prepared(saved, card.model_copy(update={"price": "₹99 per day"})) is None
     assert load_prepared(saved, card.model_copy(update={"want_to_learn": ("Why?",)})) is not None

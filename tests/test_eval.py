@@ -16,7 +16,7 @@ from baithak.evals.score import SYSTEMS
 from baithak.evals.sheet import read_sheet
 from baithak.llm.fake import FakeProvider, fake_reply
 from baithak.personas.people import Filters
-from baithak.prepare import Pitch, Prepared, fingerprint, save_prepared
+from baithak.prepare import Pitch, Prepared, fingerprint, load_prepared, save_prepared
 from tests.conftest import TESTS
 from tests.crowd import crowd
 
@@ -176,6 +176,19 @@ def test_the_first_run_only_makes_the_pitch_and_the_filters(baithak, business):
     second, fake = baithak("eval", business)
     assert "Start 3 runs of each system" in second.output
     assert "NeutralPitch" not in {request.reply_name for request in fake.requests}
+
+
+def test_missing_filters_are_added_without_touching_the_pitch(baithak, business):
+    """`baithak run` on the same card only writes a pitch, which the founder may have changed."""
+    card = load_card(business / "idea.yaml")
+    mine = Pitch(what_it_is="FAKE my own words", where=card.where, channel="FAKE", price="₹2,600")
+    save_prepared(business / "idea.yaml", Prepared(made_from=fingerprint(card), pitch=mine))
+    result, fake = baithak("eval", business)
+    assert [request.reply_name for request in fake.requests] == ["TargetFilters"]
+    assert "Nothing has been compared yet" in result.output
+    assert "has changed" not in result.output
+    prepared = load_prepared(business / "idea.yaml", card)
+    assert prepared.pitch == mine and prepared.filters.jobs == ("office", "teaching")
 
 
 def test_an_evaluation_asks_first_and_no_means_no(baithak, business):

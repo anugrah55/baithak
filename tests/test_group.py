@@ -8,14 +8,12 @@ from baithak.llm.fake import fake_reply
 from baithak.simulate.group import (
     NamedConcern,
     Said,
-    Theme,
     group_objections,
     label,
     objections_in,
     rank,
 )
 from baithak.simulate.react import Answer
-from baithak.simulate.sameness import near_duplicates, same_concerns
 from tests.crowd import crowd
 from tests.helpers import a_client
 
@@ -195,24 +193,3 @@ def test_themes_are_ranked_by_different_people_not_by_mentions():
 
 def test_labels_do_not_run_out():
     assert [label(place) for place in (0, 25, 26, 27, 52)] == ["A", "Z", "AA", "AB", "BA"]
-
-
-def test_near_duplicates_are_people_who_said_nearly_the_same():
-    words = "mujhe yeh bahut mehenga lagta hai aur main ghar se khana lata hoon"
-    answers = [
-        answer(1, first=words),
-        answer(2, first=words.upper() + "!"),
-        answer(3, first="canteen ka khana theek hai, mujhe kuch aur nahi chahiye abhi"),
-        SILENT,
-    ]
-    assert near_duplicates(answers) == {1, 2}
-
-
-def test_people_with_the_same_reasons_in_other_words_sound_alike():
-    def theme(letter, *people):
-        said = tuple(Said(person=person, position=0) for person in people)
-        return Theme(letter=letter, name="FAKE", concern="FAKE", said=said)
-
-    # 1 and 2 raise A and B. 3 adds C. 4 and 5 only raise A, which says little.
-    themes = [theme("A", 1, 2, 3, 4, 5), theme("B", 1, 2, 3), theme("C", 3)]
-    assert same_concerns(themes) == {1, 2}

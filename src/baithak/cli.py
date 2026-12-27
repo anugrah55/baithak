@@ -22,7 +22,7 @@ from baithak.evals import show
 from baithak.evals.business import CARD, Business, business_folder, load_business
 from baithak.evals.score import RUNS, SYSTEMS, Evaluation, gate
 from baithak.evals.sheet import read_sheet, write_sheet
-from baithak.evals.systems import ask_and_sort, top_ten, voices_without_personas
+from baithak.evals.systems import CountedLine, ask_and_sort, top_ten, voices_without_personas
 from baithak.llm.client import LLMClient
 from baithak.llm.cost import Meter, PlannedCalls, add_gst, estimate, show_rupees
 from baithak.llm.sarvam import SarvamProvider, fetch_prices, price_changes
@@ -33,23 +33,20 @@ from baithak.personas import source
 from baithak.personas.jobs import load_job_groups
 from baithak.personas.people import People
 from baithak.prepare import (
+    Pitch,
     Prepared,
+    calls_for_the_pitch,
     filters_in_words,
+    fingerprint,
     load_prepared,
     prepared_file,
     save_prepared,
+    write_pitch,
 )
-from baithak.rehearse import (
-    Crowd,
-    calls_to_prepare,
-    gather,
-    planned_calls,
-    prepare,
-    rehearse,
-    save_lines,
-)
+from baithak.rehearse import planned_calls, rehearse
 from baithak.report.results import Results
-from baithak.report.write import in_target, make_up, of_everyone, split_up
+from baithak.simulate.crowd import prepare_crowd
+from baithak.simulate.react import Answer
 
 T = TypeVar("T")
 
@@ -59,7 +56,7 @@ app = typer.Typer(no_args_is_help=True, add_completion=False, pretty_exceptions_
 
 @app.callback()
 def about() -> None:
-    """Baithak: a rehearsal room for founders. Everything its people say is simulated."""
+    """Baithak: a rehearsal room for founders. A model writes everything it says about customers."""
 
 
 @contextmanager
@@ -121,7 +118,7 @@ def people(
     ] = "hinglish",
     yes: Annotated[bool, typer.Option("--yes", help="Download without asking.")] = False,
 ) -> None:
-    """Download the simulated people from Hugging Face. This is needed once for each language."""
+    """Download the simulated people, once for each language. Only `eval` asks them."""
     with plain_errors():
         size = source.missing_mb(language)
         if not size:
@@ -138,63 +135,37 @@ def people(
 @app.command()
 def run(
     card_path: Annotated[Path, typer.Argument(metavar="CARD", help="An idea card in YAML.")],
-    count: Annotated[int, typer.Option("--n", min=5, max=300, help="How many people to ask.")] = 60,
     max_cost: Annotated[
         float, typer.Option("--max-cost", min=0, help="Most this may cost, in ₹ with GST.")
     ] = 20.0,
     run_no: Annotated[
-        int, typer.Option("--run", min=1, help="A new number asks new people. The same is free.")
+        int, typer.Option("--run", min=1, help="A new number gives new lists. The same is free.")
     ] = 1,
     dry_run: Annotated[
         bool, typer.Option("--dry-run", help="Show the estimate only. No calls, no key needed.")
     ] = False,
 ) -> None:
-    """Rehearse an idea: ask simulated people, and write a report of what to check for real."""
+    """Rehearse an idea: find likely objections, and write a report of what to check for real."""
     with plain_errors():
         settings = config.load_config()
         card = load_card(card_path)
         prepared = load_prepared(card_path, card)
-        dataset = _people_for(card.language, dry_run)
-        crowd = (
-            gather(card, prepared.filters, dataset, count, run_no) if prepared and dataset else None
-        )
         if prepared:
-            _show_prepared(prepared)
-        if crowd:
-            _show_crowd(crowd)
-        planned = planned_calls(settings, card, prepared, crowd.people if crowd else None, count)
+            _show_pitch(prepared.pitch)
+        planned = planned_calls(settings, prepared.pitch if prepared else None)
         cap = _show_estimate(settings, planned, max_cost, dry_run)
         if dry_run:
             return
         folder = _new_run_folder(card_path.stem)
 
         async def work(client: LLMClient) -> Results:
-            ready, who = prepared, crowd
-            if ready is None:
-                ready = await _prepare_and_show(client, card, card_path, dataset)
-            if who is None:
-                who = gather(card, ready.filters, dataset, count, run_no)
-                _show_crowd(who)
-            return await rehearse(
-                client,
-                card,
-                ready,
-                who,
-                folder,
-                run_no=run_no,
-                on_answer=_progress(count),
-                say=typer.echo,
-            )
+            pitch = prepared.pitch if prepared else await _pitch_and_show(client, card, card_path)
+            return await rehearse(client, card, pitch, folder, run_no=run_no, say=typer.echo)
 
         results = _spend(settings, cap, folder, work)
-        typer.echo("\nWhat put them off [simulated]")
-        for theme in results.themes[:10]:
-            typer.echo(
-                f"  {theme.letter}. {theme.name}: {of_everyone(theme.people, results)} "
-                f"({in_target(theme, results)})"
-            )
-        if warning := split_up(results):
-            typer.secho(f"Note: {warning}", fg=typer.colors.YELLOW)
+        typer.echo("\nWhat may put people off [simulated]")
+        for concern in results.concerns:
+            typer.echo(f"  {concern.letter}. {concern.name}")
         typer.echo(f"\nReport: {folder / 'report.md'}")
 
 
@@ -212,33 +183,32 @@ def baseline(
         bool, typer.Option("--dry-run", help="Show the estimate only. No calls, no key needed.")
     ] = False,
 ) -> None:
-    """Look for objections without simulated people, to see what the people add."""
+    """Make the two lists that an evaluation compares the simulated people with."""
     with plain_errors():
         settings = config.load_config()
         card = load_card(card_path)
         prepared = load_prepared(card_path, card)
-        # The people dataset is only needed to look up the card's place.
-        dataset = None if prepared else _people_for(card.language, dry_run)
-        planned = evaluation.planned_baselines(settings, card, prepared, count)
-        if prepared is None:
-            planned += calls_to_prepare(settings)
+        pitch = prepared.pitch if prepared else None
+        planned = evaluation.planned_baselines(settings, card, pitch, count)
+        if pitch is None:
+            planned += calls_for_the_pitch(settings)
         cap = _show_estimate(settings, planned, max_cost, dry_run)
         if dry_run:
             return
         folder = _new_run_folder(f"{card_path.stem}-baseline")
 
-        async def work(client: LLMClient) -> tuple[list[Line], list[Line]]:
-            ready = prepared or await _prepare_and_show(client, card, card_path, dataset)
-            asked = await just_ask(client, card, ready.pitch, run_no=run_no)
+        async def work(client: LLMClient) -> tuple[list[Line], list[CountedLine]]:
+            heard = pitch or await _pitch_and_show(client, card, card_path)
+            asked = await just_ask(client, card, heard, run_no=run_no)
             answers, grouping = await ask_and_sort(
                 client,
                 card,
-                ready.pitch,
+                heard,
                 voices_without_personas(card, count),
                 run_no=run_no,
                 on_answer=_progress(count),
             )
-            save_lines(folder / "answers.jsonl", answers, simulated=True)
+            _save_lines(folder / "answers.jsonl", answers)
             return asked, top_ten(grouping)
 
         asked, sorted_out = _spend(settings, cap, folder, work)
@@ -280,7 +250,8 @@ def evaluate_business(
         settings = config.load_config()
         business = load_business(folder)
         card_path = business.folder / CARD
-        prepared = load_prepared(card_path, business.card)
+        known = load_prepared(card_path, business.card)
+        prepared = known if known and known.filters else None
         if prepared and not dry_run:
             setup = evaluation.setup_of(settings, business, prepared)
             finished = evaluation.evaluation_file(business, setup)
@@ -295,17 +266,15 @@ def evaluate_business(
         replies = business.results / "saved-replies"
         if prepared is None:
             typer.confirm(
-                "\nFirst a model turns the card into a pitch and filters, with two small calls. "
-                "Make them now?",
+                "\nFirst a model turns the card into a pitch and filters, with at most two small "
+                "calls. Make them now?",
                 abort=True,
             )
             _spend(
                 settings,
                 cap,
                 business.results,
-                lambda client: _prepare_and_show(
-                    client, business.card, card_path, dataset, carry_on=False
-                ),
+                lambda client: _prepare_and_show(client, business.card, card_path, dataset, known),
                 saved_replies=replies,
             )
             typer.echo(
@@ -457,20 +426,33 @@ def _spend(
             typer.echo(f"Saved replies were reused. They first cost {reused}.")
 
 
-async def _prepare_and_show(
-    client: LLMClient, card: IdeaCard, card_path: Path, dataset: People, *, carry_on: bool = True
-) -> Prepared:
+async def _pitch_and_show(client: LLMClient, card: IdeaCard, card_path: Path) -> Pitch:
     if prepared_file(card_path).exists():
+        typer.echo(f"{card_path.name} has changed, so its pitch is made again.")
+    pitch = await write_pitch(client, card)
+    saved_to = save_prepared(card_path, Prepared(made_from=fingerprint(card), pitch=pitch))
+    _show_pitch(pitch)
+    typer.echo(f"Saved in {saved_to}. If something looks wrong, change it there.")
+    if sys.stdin.isatty():
+        typer.confirm("Carry on with this?", default=True, abort=True)
+    return pitch
+
+
+async def _prepare_and_show(
+    client: LLMClient, card: IdeaCard, card_path: Path, dataset: People, known: Prepared | None
+) -> None:
+    """Pitch and filters for an evaluation. A pitch that is already there stays as it is."""
+    if known is None and prepared_file(card_path).exists():
         typer.echo(f"{card_path.name} has changed, so its pitch and filters are made again.")
-    prepared, notes = await prepare(client, card, dataset)
+    prepared, notes = await prepare_crowd(client, card, dataset, known.pitch if known else None)
     saved_to = save_prepared(card_path, prepared)
-    _show_prepared(prepared)
+    _show_pitch(prepared.pitch)
+    typer.echo("Who counts as being in the target")
+    for line in filters_in_words(prepared.filters, load_job_groups()):
+        typer.echo(f"  {line}")
     for note in notes:
         typer.echo(f"Note: {note}")
     typer.echo(f"Saved in {saved_to}. If something looks wrong, change it there.")
-    if carry_on and sys.stdin.isatty():
-        typer.confirm("Carry on with these?", default=True, abort=True)
-    return prepared
 
 
 def _people_for(language: str, dry_run: bool) -> People | None:
@@ -483,26 +465,10 @@ def _people_for(language: str, dry_run: bool) -> People | None:
         return None
 
 
-def _show_prepared(prepared: Prepared) -> None:
-    typer.echo("What they will hear")
-    for line in prepared.pitch.text().splitlines():
+def _show_pitch(pitch: Pitch) -> None:
+    typer.echo("What the model is told about the offer")
+    for line in pitch.text().splitlines():
         typer.echo(f"  {line}")
-    typer.echo("Who counts as being in the target")
-    for line in filters_in_words(prepared.filters, load_job_groups()):
-        typer.echo(f"  {line}")
-
-
-def _show_crowd(crowd: Crowd) -> None:
-    inside = sum(person.in_target for person in crowd.people)
-    typer.echo(
-        f"Who is asked: {inside} people in the target and {len(crowd.people) - inside} outside"
-    )
-    rows = make_up(crowd.people, load_job_groups())
-    for trait in dict.fromkeys(name for name, *_ in rows):
-        values = "; ".join(f"{value} ({a + b})" for name, value, a, b in rows if name == trait)
-        typer.echo(f"  {trait}: {values}")
-    for note in crowd.notes:
-        typer.secho(f"Note: {note}", fg=typer.colors.YELLOW)
 
 
 def _progress(total: int) -> Callable[[], None]:
@@ -583,6 +549,14 @@ def _warn_if_prices_are_old(settings: config.Config) -> None:
     oldest = min(price.valid_until for price in settings.prices.models.values())
     if date.today() > oldest:
         typer.echo(f"These prices were only valid until {oldest}. Update config/prices.yaml.")
+
+
+def _save_lines(path: Path, answers: Sequence[Answer]) -> None:
+    lines = (
+        json.dumps({"simulated": True, **one.model_dump(mode="json")}, ensure_ascii=False)
+        for one in answers
+    )
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def _new_run_folder(kind: str) -> Path:
