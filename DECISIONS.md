@@ -240,6 +240,13 @@ We looked for open studies where people in a Hindi-speaking part of India gave a
 
 Claude marks every row of all three sheets, before any score is shown. The sheet does not say who wrote a guess. Until all rows are marked, Claude does not open the evaluation file, the saved replies or the call log, and does not use `baithak run` or `baithak baseline` on these cards. Both kept-back sheets are marked and committed before either is scored. Before that, each sheet is read once more, grouped by the objection given, so that guesses that say the same get the same mark. The owner's own check of one row in five stays open, and the verdict says so until it is done.
 
+How a row is marked, written down before the first sheet existed:
+
+- A guess gets the number of a real objection only if the same change by the seller would settle both. If in doubt, it does not match.
+- If a guess names two worries, the main one counts.
+- A guess without a match is worth asking if it is a specific worry about this offer that the card does not settle already.
+- Claude reads the guesses without the judge's suggestion next to them.
+
 ### Before the first comparison
 
 `baithak eval` now stops after it has made the pitch and the filters. For all three offers these are made, checked and committed first. They are changed by hand only if they misread the card or hint at a listed reason. The solar comparison comes first, and both kept-back ones only after the last allowed change.
