@@ -1,0 +1,929 @@
+{
+  "business": "public_solar_delhi",
+  "used_for": "tuning",
+  "made_at": "2026-12-27T20:06:45.689740+05:30",
+  "setup": "ffe50477",
+  "real": [
+    "I do not know enough about rooftop solar",
+    "I do not know which solar company I can trust",
+    "I doubt that the system will work as well as they say",
+    "I do not know the steps for getting it installed",
+    "It costs too much money at the start",
+    "It would save too little on my electricity bill",
+    "It ties up my roof for many years",
+    "It takes too many years to earn the money back",
+    "The interest on a loan for it is too high",
+    "The government subsidy takes too long to arrive",
+    "My electricity bill is small anyway, so I do not need it",
+    "It does not give power during a power cut",
+    "Upkeep would cost more money later on",
+    "The power company takes too long to approve it"
+  ],
+  "guesses": [
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 2,
+      "as_written": "Unknown technician visit risk: Booking through a website or phone feels risky because unknown people will visit the home, raising safety and fraud concerns.",
+      "plain": "Customers feel booking through a website or phone is risky because unknown people will visit the home, raising safety and fraud concerns.",
+      "closest": 2,
+      "change": "build trust in the company and the visitors",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 6,
+      "as_written": "Process is too complicated: Coordinating a site visit and booking through the website or phone feels like an annoying hassle.",
+      "plain": "Customers find coordinating a site visit and booking through the website or phone to be an annoying hassle.",
+      "closest": 1,
+      "change": "explain the steps to get it installed",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 2,
+      "as_written": "Roof structural damage risk: Drilling holes into the roof to install the panels might cause leaks or structural weakness that worries homeowners.",
+      "plain": "Customers worry that drilling holes into the roof to install the panels might cause leaks or structural weakness.",
+      "closest": 1,
+      "change": "explain the installation process and roof safety",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 3,
+      "as_written": "Weather and output uncertainty: The buyer doubts that the panels will generate consistent electricity throughout the year because of Delhi's unpredictable weather, clouds, rain, and dust.",
+      "plain": "Customers doubt the panels will generate consistent electricity throughout the year because of Delhi's unpredictable weather, clouds, rain, and dust.",
+      "closest": 3,
+      "change": "provide evidence the system will work as claimed",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 5,
+      "as_written": "Panel lifespan and durability: The buyer is unsure how many years the panels will actually last given the harsh local weather conditions.",
+      "plain": "Customers are unsure how many years the panels will actually last given the harsh local weather conditions.",
+      "closest": 3,
+      "change": "provide evidence the system will work as claimed and its durability",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 1,
+      "as_written": "Upfront cost exceeds budget: The one-time payment is too high for their current budget.",
+      "plain": "Customers find the one-time payment too high for their current budget.",
+      "closest": 5,
+      "change": "lower the upfront cost",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 5,
+      "as_written": "Doubt about weather performance: There is skepticism that the solar panels will actually work well in Delhi's specific weather, rain, dust, heat, or pollution.",
+      "plain": "Customers are skeptical that the solar panels will actually work well in Delhi's specific weather, rain, dust, heat, or pollution.",
+      "closest": 3,
+      "change": "provide evidence the system will work as claimed in local conditions",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 2,
+      "as_written": "Reliance on family approval: A spouse, elder, or the wider family must agree to the purchase, and their approval is uncertain or hard to obtain.",
+      "plain": "Customers need a spouse, elder, or the wider family to agree to the purchase, and their approval is uncertain or hard to obtain.",
+      "closest": 1,
+      "change": "explain the steps and benefits to help get family approval",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 9,
+      "as_written": "No backup during power cuts: Standard grid-tied solar systems shut off during outages, so the house will still lose power when the grid fails.",
+      "plain": "Customers worry standard grid-tied solar systems shut off during outages, so the house will still lose power when the grid fails.",
+      "closest": 12,
+      "change": "offer a system that provides power during outages",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 1,
+      "as_written": "High upfront cost: Paying ₹1,80,000 at once is a massive financial burden that strains the family's savings and emergency funds.",
+      "plain": "Customers find paying ₹1,80,000 at once a massive financial burden that strains the family's savings and emergency funds.",
+      "closest": 5,
+      "change": "lower the upfront cost or offer financing",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 4,
+      "as_written": "Difficulty of booking via phone or website: The process of booking online or by phone is confusing and hard to manage.",
+      "plain": "Customers find the process of booking online or by phone confusing and hard to manage.",
+      "closest": 4,
+      "change": "explain the clear step-by-step installation process",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 3,
+      "as_written": "Distrust of solar companies' free repairs: They do not fully trust solar companies and do not know who will repair the panel for free if it breaks later.",
+      "plain": "Customers do not fully trust solar companies and do not know who will repair the panel for free if it breaks later.",
+      "closest": 2,
+      "change": "build trust in the company and clarify free repair/service",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 1,
+      "as_written": "High upfront cost burden: Paying ₹1,80,000 at once drains household savings or requires an expensive bank loan that the family cannot easily afford.",
+      "plain": "Customers find paying ₹1,80,000 at once drains household savings or requires an expensive bank loan the family cannot easily afford.",
+      "closest": 5,
+      "change": "reduce the upfront cost or offer financing",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 7,
+      "as_written": "Uncertain return on investment: Families doubt that the amount of electricity saved will ever justify the ₹1,80,000 expense over time.",
+      "plain": "Customers doubt the amount of electricity saved will ever justify the ₹1,80,000 expense over time.",
+      "closest": 6,
+      "change": "show higher savings or lower cost to improve payback",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 2,
+      "as_written": "Unfamiliar booking process: Booking via website or phone and having someone come home feels like an unfamiliar and bothersome process.",
+      "plain": "Customers find booking via website or phone and having someone come home feels like an unfamiliar and bothersome process.",
+      "closest": 4,
+      "change": "explain the clear step-by-step installation process",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 7,
+      "as_written": "Existing system makes new one unnecessary: They already have a normal connection and do not feel the need to add a new setup.",
+      "plain": "Customers do not feel the need to add a new setup because they already have a normal connection and the existing system makes the new one unnecessary.",
+      "closest": 11,
+      "change": "show that the system is still needed or beneficial despite a small bill",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 8,
+      "as_written": "Bank transfer payment process: Making a large bank transfer requires navigating complex paperwork and bank processes, which feels risky without a secure payment gateway or escrow.",
+      "plain": "Customers find making a large bank transfer risky without a secure payment gateway or escrow because it requires navigating complex paperwork and bank processes.",
+      "closest": 12,
+      "change": "address the power cut issue (e.g., with battery backup)",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 8,
+      "as_written": "Uncertainty about repair and service support: It is unclear who will handle repairs if the panels break, and finding a reliable local technician is worrying.",
+      "plain": "Customers worry about finding a reliable local technician because it is unclear who will handle repairs if the panels break and service support is uncertain.",
+      "closest": 2,
+      "change": "build trust in the company and clarify free repair/service",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 2,
+      "as_written": "Need for family or elder approval: They cannot make such a large purchase alone and must consult their spouse, parents, or other elders first.",
+      "plain": "Customers cannot make such a large purchase alone and must consult their spouse, parents, or other elders first because they need family or elder approval.",
+      "closest": 5,
+      "change": "reduce the upfront cost or offer financing",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 4,
+      "as_written": "Fear of online booking fraud: They distrust booking and paying through a phone call or website, fearing hidden charges or fake companies.",
+      "plain": "Customers distrust booking and paying through a phone call or website because they fear hidden charges or fake companies regarding online booking fraud.",
+      "closest": 2,
+      "change": "build trust in the company and address online security",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 1,
+      "as_written": "High upfront cost: Paying ₹1,80,000 at once strains the household budget and ties up savings that could be used for emergencies or children's education.",
+      "plain": "Customers find paying ₹1,80,000 at once strains the household budget and ties up savings that could be used for emergencies or children's education due to high upfront cost.",
+      "closest": 5,
+      "change": "Reduce or remove the upfront cost (e.g., offer financing or lower price)",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 4,
+      "as_written": "Unknown company reliability: The seller's trustworthiness and local track record in Delhi are unknown, raising fears of poor service.",
+      "plain": "Customers fear poor service because the seller's trustworthiness and local track record in Delhi are unknown regarding company reliability.",
+      "closest": 2,
+      "change": "Build trust by showing credentials, reviews, or local track record",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 7,
+      "as_written": "Maintenance and repair worries: If the panels or inverters break down, finding reliable local technicians and paying for repairs out of pocket could be a hassle.",
+      "plain": "Customers worry that if the panels or inverters break down, finding reliable local technicians and paying for repairs out of pocket could be a hassle about maintenance and repair worries.",
+      "closest": 13,
+      "change": "Reassure about low or covered future maintenance costs",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 9,
+      "as_written": "Disturbance to daily routines and peace: Installation and maintenance workers might disturb their quiet routines, hobbies, or personal space on the roof.",
+      "plain": "Customers are concerned that installation and maintenance workers might disturb their quiet routines, hobbies, or personal space on the roof because of daily routine and peace disturbance.",
+      "closest": 7,
+      "change": "Offer a shorter commitment or clarify that roof use is not permanently restricted",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 8,
+      "as_written": "Difficulty trusting remote technicians: They are unsure if the technicians booked remotely will actually show up and do a proper, safe job at their home.",
+      "plain": "Customers are unsure if the technicians booked remotely will actually show up and do a proper, safe job at their home because they have difficulty trusting remote technicians.",
+      "closest": 2,
+      "change": "Build trust by showing credentials, reviews, or local track record",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 6,
+      "as_written": "Uncertain electricity generation in local weather: It is unclear how much electricity the panels will actually generate given Delhi's unreliable weather and pollution.",
+      "plain": "Customers are unclear how much electricity the panels will actually generate given Delhi's unreliable weather and pollution because of uncertain electricity generation in local weather.",
+      "closest": 3,
+      "change": "Provide evidence or guarantees that the system will perform as claimed",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 6,
+      "as_written": "Inconvenient physical site visit: Having a stranger visit the house to inspect the roof is inconvenient for working families and raises privacy worries.",
+      "plain": "Customers find having a stranger visit the house to inspect the roof inconvenient for working families and raising privacy worries because of inconvenient physical site visit.",
+      "closest": 1,
+      "change": "Educate the customer on the steps and process for installation",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 9,
+      "as_written": "Uncertainty about return on investment: Buyers worry that the solar panels will not quickly generate enough savings to justify the initial expense because they always compare prices before making large purchases.",
+      "plain": "Customers worry that the solar panels will not quickly generate enough savings to justify the initial expense because they always compare prices before making large purchases regarding return on investment uncertainty.",
+      "closest": 8,
+      "change": "Shorten the payback period or show faster savings",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 3,
+      "as_written": "Society or RWA restrictions: The local housing society or RWA might forbid external alterations to the roof, blocking the installation entirely.",
+      "plain": "Customers are blocked from installing because the local housing society or RWA might forbid external alterations to the roof due to society or RWA restrictions.",
+      "closest": 14,
+      "change": "Speed up the approval process with the power company or handle it for the customer",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 9,
+      "as_written": "Roof structural integrity: The buyer is worried that the old roof might not be strong enough to support the weight of the panels and could get damaged.",
+      "plain": "Customers worry that the old roof might not be strong enough to support the weight of the panels and could get damaged because of roof structural integrity.",
+      "closest": 7,
+      "change": "Reassure that the roof is strong enough or that installation is safe",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 3,
+      "as_written": "Uncertainty about panel weather performance: They worry that Delhi's rain, dust, pollution, and lack of winter sun will reduce the panels' output and lifespan.",
+      "plain": "Customers worry that Delhi's rain, dust, pollution, and lack of winter sun will reduce the panels' output and lifespan due to uncertainty about panel weather performance.",
+      "closest": 1,
+      "change": "educate about how weather affects panel performance and lifespan",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 1,
+      "as_written": "Upfront cost is too high: The one-time payment of 1.8 lakh rupees exceeds their current budget and savings capacity.",
+      "plain": "Customers find the one-time payment of 1.8 lakh rupees exceeds their current budget and savings capacity because the upfront cost is too high.",
+      "closest": 5,
+      "change": "reduce the upfront cost or offer financing",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 3,
+      "as_written": "Weather affects electricity generation: Unpredictable weather like fog, rain, and lack of sunlight in Delhi may reduce power output.",
+      "plain": "Customers fear unpredictable weather like fog, rain, and lack of sunlight in Delhi may reduce power output because weather affects electricity generation.",
+      "closest": 1,
+      "change": "educate about how weather affects panel performance and lifespan",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 2,
+      "as_written": "High dust and rain maintenance: Heavy dust and rain in Delhi will require frequent cleaning and create ongoing maintenance hassle.",
+      "plain": "Customers expect heavy dust and rain in Delhi will require frequent cleaning and create ongoing maintenance hassle because of high dust and rain maintenance.",
+      "closest": 13,
+      "change": "reduce or clarify future maintenance costs",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 4,
+      "as_written": "Unfamiliar online booking process: The process of booking via phone or website is confusing, unfamiliar, or feels like a potential fraud.",
+      "plain": "Customers find the process of booking via phone or website confusing, unfamiliar, or like a potential fraud because of the unfamiliar online booking process.",
+      "closest": 4,
+      "change": "simplify and explain the installation steps clearly",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 5,
+      "as_written": "Aesthetics and neighbor complaints: Neighbors might complain about the look of the panels, potentially causing disputes and reducing the pleasantness of the home.",
+      "plain": "Customers fear neighbors might complain about the look of the panels, causing disputes and reducing the pleasantness of the home because of aesthetics and neighbor complaints.",
+      "closest": 1,
+      "change": "educate about how weather affects panel performance and lifespan",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 6,
+      "as_written": "Complex bank transfer process: Making a large bank transfer to an unknown company feels risky, and families fear losing their money to fraud.",
+      "plain": "Customers find making a large bank transfer to an unknown company feels risky and fear losing their money to fraud because of the complex bank transfer process.",
+      "closest": 2,
+      "change": "build trust and credibility of the company",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 3,
+      "as_written": "Risk of online payment and bank transfers: Making a large bank transfer feels risky, and there is fear of fraud or a lack of transaction clarity.",
+      "plain": "Customers find making a large bank transfer feels risky with fear of fraud or lack of transaction clarity because of the risk of online payment and bank transfers.",
+      "closest": 2,
+      "change": "build trust and credibility of the company",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 7,
+      "as_written": "Ongoing maintenance and cleaning hassle: Delhi's dust and rain will require frequent cleaning and maintenance, which is seen as a hassle.",
+      "plain": "Customers see Delhi's dust and rain will require frequent cleaning and maintenance as a hassle because of ongoing maintenance and cleaning hassle.",
+      "closest": 13,
+      "change": "reduce or clarify future maintenance costs",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 8,
+      "as_written": "Concerns about roof space and usage: Installing panels on the roof will take up space needed for other activities like a balcony garden, a roof stall, or a workshop.",
+      "plain": "Customers fear installing panels on the roof will take up space needed for a balcony garden, a roof stall, or a workshop because of concerns about roof space and usage.",
+      "closest": 7,
+      "change": "reassure that roof space is not permanently lost or clarify usage",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 10,
+      "as_written": "Roof space is already occupied: Existing items on the roof leave little space to install the new panels.",
+      "plain": "Customers find existing items on the roof leave little space to install the new panels because the roof space is already occupied.",
+      "closest": 7,
+      "change": "Clarify the long-term commitment and roof usage terms",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 7,
+      "as_written": "Lack of power backup guarantee: The offer does not mention if the system provides electricity during Delhi's frequent power cuts, leaving the family in the dark.",
+      "plain": "Customers fear the offer does not mention if the system provides electricity during Delhi's frequent power cuts, leaving the family in the dark because of lack of power backup guarantee.",
+      "closest": 12,
+      "change": "Provide a power backup guarantee or solution for power cuts",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 6,
+      "as_written": "Lack of trust in the supplier: There is doubt about whether the company will perform the installation correctly or will scam the buyer later under the guise of maintenance.",
+      "plain": "Customers doubt whether the company will perform the installation correctly or scam the buyer later under the guise of maintenance because of lack of trust in the supplier.",
+      "closest": 2,
+      "change": "Build trust in the company's reliability and after-sales service",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 5,
+      "as_written": "Roof cannot support heavy weight: The old roof structure might not be strong enough to hold the weight of the panels and repairs.",
+      "plain": "Customers fear the old roof structure might not be strong enough to hold the weight of the panels and repairs because the roof cannot support heavy weight.",
+      "closest": 1,
+      "change": "Provide information about roof structural requirements and safety",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 5,
+      "as_written": "Lack of cash or bank transfer liquidity: They prefer to pay in cash and find transferring such a large sum to a bank account difficult or impossible.",
+      "plain": "Customers prefer to pay in cash and find transferring such a large sum to a bank account difficult or impossible because of lack of cash or bank transfer liquidity.",
+      "closest": 5,
+      "change": "Offer alternative payment methods like cash or reduce upfront cost",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 3,
+      "as_written": "Maintenance and repair access issues: It is worrying who will climb onto the roof for future repairs, how often it will be needed, or that it will disturb daily routines and schedules.",
+      "plain": "Customers worry about who will climb onto the roof for future repairs, how often it will be needed, or that it will disturb daily routines and schedules.",
+      "closest": 13,
+      "change": "Clarify future maintenance needs and who will perform them",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 7,
+      "as_written": "Unclear warranty and maintenance terms: They do not know how long the system will last, who will handle repairs, or what the ongoing maintenance costs will be.",
+      "plain": "Customers do not know how long the system will last, who will handle repairs, or what the ongoing maintenance costs will be.",
+      "closest": 13,
+      "change": "Clarify the system lifespan, maintenance costs, and who handles repairs",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 10,
+      "as_written": "Online booking fraud fear: The buyer is afraid of getting scammed or encountering hidden charges after booking online or over the phone.",
+      "plain": "Customers are afraid of getting scammed or encountering hidden charges after booking online or over the phone.",
+      "closest": 2,
+      "change": "Build trust in the company and ensure transparent pricing with no hidden charges",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 9,
+      "as_written": "Space and shadow issues: Trees, adjacent buildings, or shadows on the Delhi roof might block sunlight, drastically reducing the electricity generated by the 3 kW system.",
+      "plain": "Customers fear that trees, adjacent buildings, or shadows on the Delhi roof might block sunlight, drastically reducing the electricity generated by the 3 kW system.",
+      "closest": 1,
+      "change": "Provide information about site assessment for sunlight and shading",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 5,
+      "as_written": "Hidden future maintenance costs: Because the price is one-time, families fear they will have to pay extra later for repairs, inverters, or cleaning.",
+      "plain": "Customers fear they will have to pay extra later for repairs, inverters, or cleaning because the price is one-time.",
+      "closest": 13,
+      "change": "Include future maintenance, repairs, and component costs in the price or clarify them",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 6,
+      "as_written": "Lack of personal time for maintenance: Their busy schedules, long work shifts, or time away at sea make it hard to find time for cleaning or upkeep.",
+      "plain": "Customers find it hard to find time for cleaning or upkeep because their busy schedules, long work shifts, or time away at sea leave no personal time for maintenance.",
+      "closest": 13,
+      "change": "guarantee low or no future upkeep costs",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 10,
+      "as_written": "Disruption of daily routines during installation: The installation process will disturb daily routines, peace, or creative work happening on the roof.",
+      "plain": "Customers are concerned the installation process will disturb daily routines, peace, or creative work happening on the roof.",
+      "closest": 14,
+      "change": "speed up the power company approval process",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 10,
+      "as_written": "Lack of flexible financing options: There are no easy EMI or loan options provided, forcing the family to rely entirely on their own lump-sum savings for the purchase.",
+      "plain": "Customers are forced to rely entirely on their own lump-sum savings for the purchase because there are no easy EMI or loan options provided.",
+      "closest": 5,
+      "change": "offer easy EMI or loan options",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 4,
+      "as_written": "Fear of extra maintenance costs due to weather: People fear that rain and dust will cause the panels to degrade or require frequent cleaning, leading to separate repair or maintenance expenses.",
+      "plain": "Customers fear that rain and dust will cause the panels to degrade or require frequent cleaning, leading to separate repair or maintenance expenses.",
+      "closest": 13,
+      "change": "guarantee low or no future upkeep costs",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 7,
+      "as_written": "Distrust of online payments: There is a fear that paying via bank transfer or online methods will lead to fraud or make recovering money difficult.",
+      "plain": "Customers fear that paying via bank transfer or online methods will lead to fraud or make recovering money difficult.",
+      "closest": 10,
+      "change": "make the payment/subsidy process faster and more secure",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 8,
+      "as_written": "Difficult one-time payment process: Making a large bank transfer upfront is harder to manage than small monthly EMIs for a middle-class budget.",
+      "plain": "Customers find making a large bank transfer upfront harder to manage than small monthly EMIs for a middle-class budget.",
+      "closest": 5,
+      "change": "offer easy EMI or loan options",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 4,
+      "as_written": "Net metering and DISCOM hurdles: Getting approval from the local electricity board like BSES or TPDDL for net metering is complicated, slow, and might result in lower actual savings than promised.",
+      "plain": "Customers find getting approval from the local electricity board like BSES or TPDDL for net metering complicated, slow, and worry it might result in lower actual savings than promised.",
+      "closest": 14,
+      "change": "speed up the power company approval process",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 1,
+      "as_written": "Upfront cost is too high: The single large payment of ₹1,80,000 severely disrupts the monthly budget or is impossible to gather at once.",
+      "plain": "Customers find the single large payment of ₹1,80,000 severely disrupts the monthly budget or is impossible to gather at once.",
+      "closest": 5,
+      "change": "offer easy EMI or loan options",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 3,
+      "as_written": "Delhi pollution reduces output: Heavy dust and smog in Delhi block sunlight, meaning the 3 kW system will generate less electricity than expected.",
+      "plain": "Customers fear heavy dust and smog in Delhi block sunlight, meaning the 3 kW system will generate less electricity than expected.",
+      "closest": 3,
+      "change": "prove the system will generate the expected electricity",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 6,
+      "as_written": "Maintenance and cleaning burden: The buyer is worried about who will clean and maintain the panels regularly in a dusty and rainy environment.",
+      "plain": "Customers are worried about who will clean and maintain the panels regularly in a dusty and rainy environment.",
+      "closest": 13,
+      "change": "guarantee low or no future upkeep costs",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 10,
+      "as_written": "Difficult installation process: Coordinating a site visit, getting family members to be home, and dealing with construction noise disrupts daily routines.",
+      "plain": "Customers are put off by the difficult installation process because coordinating a site visit, getting family members to be home, and dealing with construction noise disrupts daily routines.",
+      "closest": 4,
+      "change": "explain the clear step-by-step installation process",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 9,
+      "as_written": "Scam risk in online booking: The online or phone booking process seems unclear and raises fears of being scammed.",
+      "plain": "Customers are put off by the scam risk in online booking because the online or phone booking process seems unclear and raises fears of being scammed.",
+      "closest": 2,
+      "change": "build trust and show the company is reliable",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 10,
+      "as_written": "Society permission required: They need to get permission from their housing society before installing panels on the roof.",
+      "plain": "Customers are put off because they need to get permission from their housing society before installing panels on the roof.",
+      "closest": 14,
+      "change": "speed up the approval process from the power company",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 5,
+      "as_written": "Uncertainty about power generation in cloudy weather: People worry that because the weather is often cloudy, the panels will not generate enough electricity to be useful.",
+      "plain": "Customers are put off by the uncertainty about power generation in cloudy weather because people worry that because the weather is often cloudy, the panels will not generate enough electricity to be useful.",
+      "closest": 3,
+      "change": "provide proof or guarantees that the system will work as claimed",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 6,
+      "as_written": "Uncertainty about long-term savings: It is unclear if the reduction in monthly electricity bills will actually recover the ₹1,80,000 investment within a reasonable timeframe.",
+      "plain": "Customers are put off by the uncertainty about long-term savings because it is unclear if the reduction in monthly electricity bills will actually recover the ₹1,80,000 investment within a reasonable timeframe.",
+      "closest": 8,
+      "change": "reduce the payback period to a reasonable timeframe",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 4,
+      "as_written": "Monsoon electricity generation: During Delhi's cloudy and rainy monsoons, the panels will produce very little electricity, leaving the house dependent on the grid.",
+      "plain": "Customers are put off by monsoon electricity generation because during Delhi's cloudy and rainy monsoons, the panels will produce very little electricity, leaving the house dependent on the grid.",
+      "closest": 3,
+      "change": "provide proof or guarantees that the system will work as claimed",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 10,
+      "as_written": "Lack of technical knowledge: They do not understand these technical systems well enough to feel comfortable risking so much money on them.",
+      "plain": "Customers are put off by the lack of technical knowledge because they do not understand these technical systems well enough to feel comfortable risking so much money on them.",
+      "closest": 1,
+      "change": "educate customers about how rooftop solar works",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 9,
+      "as_written": "Bank transfer risks: Transferring such a large amount via bank transfer feels risky and difficult to arrange.",
+      "plain": "Customers are put off by bank transfer risks because transferring such a large amount via bank transfer feels risky and difficult to arrange.",
+      "closest": 5,
+      "change": "reduce the upfront cost or offer easier payment options",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 1,
+      "as_written": "One-time cost exceeds monthly budget: The upfront payment of ₹1,80,000 is too large compared to their regular monthly spending limits.",
+      "plain": "Customers are put off because the one-time cost exceeds monthly budget as the upfront payment of ₹1,80,000 is too large compared to their regular monthly spending limits.",
+      "closest": 5,
+      "change": "reduce the upfront cost or offer easier payment options",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 8,
+      "as_written": "Space and shading issues: Delhi homes often have water tanks, AC outdoor units, or neighboring buildings that cast shadows and block sunlight.",
+      "plain": "Customers are put off by space and shading issues because Delhi homes often have water tanks, AC outdoor units, or neighboring buildings that cast shadows and block sunlight.",
+      "closest": 3,
+      "change": "provide proof or guarantees that the system will work as claimed",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 10,
+      "as_written": "Preference to learn technical skills before installing: Buyers feel they should personally acquire electrical skills first through courses rather than immediately outsourcing the panel installation.",
+      "plain": "Customers are put off by the preference to learn technical skills before installing because buyers feel they should personally acquire electrical skills first through courses rather than immediately outsourcing the panel installation.",
+      "closest": 1,
+      "change": "provide simple education and guidance to the customer",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 7,
+      "as_written": "Post-installation repair responsibility: The buyer fears the company might ignore them for future repairs or maintenance after the installation is complete.",
+      "plain": "Customers are put off by the post-installation repair responsibility because the buyer fears the company might ignore them for future repairs or maintenance after the installation is complete.",
+      "closest": 13,
+      "change": "guarantee low or covered future maintenance costs",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 8,
+      "as_written": "Complex booking process: The process of booking online or by phone and then scheduling a home visit feels like a complicated hassle.",
+      "plain": "Customers are put off by the complex booking process because the process of booking online or by phone and then scheduling a home visit feels like a complicated hassle.",
+      "closest": 4,
+      "change": "simplify and explain the installation steps clearly",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 3,
+      "as_written": "Roof structural safety: Adding heavy panels to the roof might cause leaks or structural damage, leading to expensive repairs down the line.",
+      "plain": "Customers are put off by roof structural safety because adding heavy panels to the roof might cause leaks or structural damage, leading to expensive repairs down the line.",
+      "closest": 14,
+      "change": "speed up or handle the approval process for the customer",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 8,
+      "as_written": "Worry about warranty claims: There is fear that panels might break due to weather and warranty claims will take too long or be denied.",
+      "plain": "Customers are put off by the worry about warranty claims because there is fear that panels might break due to weather and warranty claims will take too long or be denied.",
+      "closest": 13,
+      "change": "guarantee low or covered future maintenance costs",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 2,
+      "as_written": "Society or RWA approval: The housing society committee or RWA might reject the installation due to aesthetic rules or structural concerns, blocking the project entirely.",
+      "plain": "Customers worry the housing society committee or RWA might reject the installation due to aesthetic rules or structural concerns, blocking the project entirely.",
+      "closest": 1,
+      "change": "provide simple education and guidance to the customer",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 1,
+      "as_written": "One-time payment exceeds monthly budget: The upfront cost of 1,80,000 rupees is too high compared to the household's monthly spending limits.",
+      "plain": "Customers find the upfront cost of 1,80,000 rupees too high compared to the household's monthly spending limits.",
+      "closest": 5,
+      "change": "reduce the upfront cost or offer financing",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 1,
+      "as_written": "High one-time upfront cost: The buyer cannot afford to pay the full amount in a single payment because it exceeds their current savings and budget.",
+      "plain": "Customers cannot afford to pay the full amount in a single payment because it exceeds their current savings and budget.",
+      "closest": 5,
+      "change": "reduce the upfront cost or offer financing",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 7,
+      "as_written": "Security risk of home visit: Allowing an unknown person booked online to enter the home and access the roof feels unsafe.",
+      "plain": "Customers feel allowing an unknown person booked online to enter the home and access the roof is unsafe.",
+      "closest": 1,
+      "change": "provide simple education and guidance to the customer",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 9,
+      "as_written": "Uncertain government subsidy loss: Families worry that buying directly might mean missing out on central or state government subsidies that lower the true cost.",
+      "plain": "Customers worry that buying directly might mean missing out on central or state government subsidies that lower the true cost.",
+      "closest": 10,
+      "change": "speed up the subsidy arrival or provide it upfront",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 2,
+      "as_written": "Need for family approval for large expenses: A large expense requires permission and consensus from family members or elders before proceeding.",
+      "plain": "Customers need permission and consensus from family members or elders before proceeding with a large expense.",
+      "closest": 1,
+      "change": "provide more information and education about rooftop solar",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 10,
+      "as_written": "Long payback period anxiety: At this price, it will take many years to recover the investment through saved bills, which feels like a risky gamble.",
+      "plain": "Customers feel it will take many years to recover the investment through saved bills at this price, which feels like a risky gamble.",
+      "closest": 8,
+      "change": "reduce the payback period or make the return faster",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 2,
+      "as_written": "Roof structural damage: Families worry that drilling holes into their flat roof to mount the panels will cause leaks or structural weakness.",
+      "plain": "Customers worry that drilling holes into their flat roof to mount the panels will cause leaks or structural weakness.",
+      "closest": 13,
+      "change": "reassure that there are no future maintenance or repair costs",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 5,
+      "as_written": "Lack of trust in vendor and installation quality: There is hesitation to trust an unknown online vendor to perform work on the roof safely and correctly.",
+      "plain": "Customers hesitate to trust an unknown online vendor to perform work on the roof safely and correctly.",
+      "closest": 2,
+      "change": "build trust in the company or provide proof of reliability",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 9,
+      "as_written": "Physical difficulty accessing the roof: Health issues like knee pain, age, or heavy physical work make going up to the roof difficult or impossible.",
+      "plain": "Customers find going up to the roof difficult or impossible due to health issues like knee pain, age, or heavy physical work.",
+      "closest": 1,
+      "change": "provide more information and education about rooftop solar",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 4,
+      "as_written": "Society or neighbor objections: The housing society committee or neighbors might complain about the ugly look of the panels or block the installation.",
+      "plain": "Customers worry the housing society committee or neighbors might complain about the ugly look of the panels or block the installation.",
+      "closest": 14,
+      "change": "speed up the approval process from the power company or housing society",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 6,
+      "as_written": "Roof structure and waterproofing risks: They fear installing panels might damage the roof's waterproofing or structure, leading to repair costs.",
+      "plain": "Customers fear installing panels might damage the roof's waterproofing or structure, leading to repair costs.",
+      "closest": 13,
+      "change": "reassure that there are no future maintenance or repair costs",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 8,
+      "as_written": "Roof space might be too small: Their roof is small, so it might not generate enough power to be useful.",
+      "plain": "Customers worry their roof is small, so it might not generate enough power to be useful.",
+      "closest": 1,
+      "change": "provide more information and education about rooftop solar",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 5,
+      "as_written": "Maintenance and repairs: If the panels or inverters break down, finding reliable local technicians and paying for repairs will be difficult and expensive.",
+      "plain": "Customers worry that if the panels or inverters break down, finding reliable local technicians and paying for repairs will be difficult and expensive.",
+      "closest": 13,
+      "change": "reassure that there are no future maintenance or repair costs",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 4,
+      "as_written": "Panel efficiency in dust and rain: Dust, pollution, and rain might cover the panels quickly, reducing their electricity output and overall efficiency.",
+      "plain": "Customers worry dust, pollution, and rain might cover the panels quickly, reducing their electricity output and overall efficiency.",
+      "closest": 3,
+      "change": "prove the system will work as well as claimed despite dust and pollution",
+      "same": true
+    }
+  ],
+  "unusable": 0,
+  "rupees_with_gst": 6.58282706,
+  "public_sources": [
+    "https://www.ceew.in/sites/default/files/CEEW-Scaling-Rooftop-Solar-Report-17July19.pdf"
+  ]
+}
