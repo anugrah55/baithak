@@ -1,0 +1,91 @@
+﻿row,guess,closest real objection,"same concern? y, n, or the number of a better match",if n: worth asking real people anyway? y or n,who marked this row? leave empty if you are the owner
+1,"Customers fear the cup might leak or fail to fit properly, causing stress and mess throughout the day.","4. Blood could spill or leak, because it may not hold enough",4,,Claude
+2,Customers worry that their husbands or in-laws might object to using an internal product or misunderstand it as harmful to their health.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+3,Customers are not used to this new method because they have always relied on pads.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+4,"Customers dislike waiting for home delivery, especially when their period is approaching.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+5,Customers think paying 380 rupees once is too expensive compared to cheap regular pads.,10. The cup costs too much,10,,Claude
+6,"Customers feel spending ₹380 at once is a heavy, unnecessary outlay when monthly pad purchases can be spread out in small, manageable amounts.",10. The cup costs too much,10,,Claude
+7,"Customers fear that their husbands or in-laws will strongly object to using an internal menstrual product, viewing it as unnatural or promiscuous.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+8,Customers are concerned about the challenge of explaining this new item to everyone in the household who jointly decides on expenses.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+9,"Customers think the single upfront price of 380 rupees is too high, especially when their household budget is tight.",10. The cup costs too much,10,,Claude
+10,"Customers fear the cup might shift or leak while at work, college, or in public, leading to visible staining and social shame that pads are perceived to prevent.","5. It could slip or come out when I cough, strain or move",4,,Claude
+11,"Customers dread having to empty, rinse, and wipe the cup in a messy way, especially during heavy flow days when there is more to handle.",7. I could lose my virginity,8,,Claude
+12,Customers do not know how the cup will fit inside and fear it might not work properly for them.,"1. I do not know enough about it, or how to use and sterilise it properly",1,,Claude
+13,"Customers do not trust online shopping because delivery might be late, the packaging could get damaged, or they might not receive it exactly when their period starts.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+14,Customers do not know how many years the product will last and worry about replacing it if it breaks or wears out.,"13. It will not last, because boiling could damage it",13,,Claude
+15,Customers feel the one-time price of 380 rupees is too high.,10. The cup costs too much,10,,Claude
+16,Customers lack local support in Lucknow if the cup gets stuck and they need immediate help or advice from doctors or trusted friends.,6. It could get stuck inside my body,6,,Claude
+17,Customers do not understand how to keep the product clean safely without risking infection.,"1. I do not know enough about it, or how to use and sterilise it properly",1,,Claude
+18,Customers without medical knowledge fear that keeping a cup inside for hours might trap bacteria and cause foul-smelling infections or toxic shock syndrome.,3. It could give me an infection,3,,Claude
+19,"Customers feel uncomfortable with the very idea of putting something inside their body, preferring external and safer alternatives.","2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+20,Customers are concerned about how to properly sterilize the silicone cup at home and fear it might harbor bacteria if not cleaned perfectly.,"1. I do not know enough about it, or how to use and sterilise it properly",1,,Claude
+21,"Customers fear putting something inside will cause an infection or discomfort, which is a major worry for them.",3. It could give me an infection,3,,Claude
+22,Customers worry that inserting the product inside the body will cause hygiene issues or lead to infections.,"1. I do not know enough about it, or how to use and sterilise it properly",3,,Claude
+23,"Customers fear the product might leak from the body, ruining clothes and causing embarrassment.","4. Blood could spill or leak, because it may not hold enough",4,,Claude
+24,Customers feel spending ₹380 at once is a heavy expense when they are used to buying cheap daily pads from the local medical store.,10. The cup costs too much,10,,Claude
+25,"Customers strongly dislike the very idea of inserting anything inside the body, finding it gross or scary.","2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+26,"Customers are unsure if the single size will fit their body properly, fearing it might be too large or too small for their specific anatomy.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+27,"Customers worry that they will have to tell the elders in the family, and their way of approving expenses is different.",10. The cup costs too much,n,y,Claude
+28,"Customers worry that inserting a hard object inside the body will cause severe pain or permanently damage their hymen, which carries heavy social and marital stigma in conservative Lucknow households.","2. Putting it in and taking it out would hurt, and it would be uncomfortable",7,,Claude
+29,Customers worry that failing to clean the cup properly will cause an infection.,"1. I do not know enough about it, or how to use and sterilise it properly",3,,Claude
+30,Customers fear that using the product inside the body will cause an infection or irritation.,3. It could give me an infection,3,,Claude
+31,"Customers fear the internal product might cause medical issues, allergies, or irritation.",9. The material could give me a rash or an allergy,9,,Claude
+32,"Customers are afraid they will not be able to comfortably insert or pull out the cup, especially if they have never used an internal menstrual product before.","2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+33,Customers find it slightly difficult to safely clean the item at the office while working as a daily machine supervisor.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+34,"Customers are worried that the product might not fit properly and could leak, causing embarrassment in public or at work.","4. Blood could spill or leak, because it may not hold enough",4,,Claude
+35,Customers feel the upfront price of 380 rupees for a single cup is too expensive compared to their current routine.,10. The cup costs too much,10,,Claude
+36,Customers in joint families worry about having no private space or time to safely insert and remove the cup without being seen or interrupted.,"2. Putting it in and taking it out would hurt, and it would be uncomfortable",n,y,Claude
+37,Customers feel that paying 380 rupees at once is too much when they can currently buy cheap pads.,10. The cup costs too much,10,,Claude
+38,Customers do not know how to properly clean and store the cup because they have never used one before.,"1. I do not know enough about it, or how to use and sterilise it properly",1,,Claude
+39,"Customers worry that inserting a hard silicone cup inside the body will be painful, difficult to learn, or cause discomfort during daily activities like sitting or walking.","2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+40,"Customers feel spending ₹380 at once is a risky investment compared to buying cheap disposable pads monthly, especially if their household budget is tight.",10. The cup costs too much,10,,Claude
+41,Customers worry that putting the cup in or taking it out will hurt.,"2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+42,Customers cannot make this personal purchase without asking their husband and obtaining his permission first.,"1. I do not know enough about it, or how to use and sterilise it properly",n,n,Claude
+43,Customers have never used this type of product before and are afraid of adjusting their bodies to it.,"1. I do not know enough about it, or how to use and sterilise it properly",2,,Claude
+44,"Customers worry that if the cup shifts or overflows, it will leak onto their clothes and cause an embarrassing stain at work or college.","4. Blood could spill or leak, because it may not hold enough",4,,Claude
+45,Customers are unfamiliar with their own bodies and fear they will not be able to properly insert or safely pull out the cup during heavy flow days.,"1. I do not know enough about it, or how to use and sterilise it properly",2,,Claude
+46,Customers fear leakage and fitting issues because they worry the cup will not fit correctly and will leak.,"5. It could slip or come out when I cough, strain or move",4,,Claude
+47,Customers worry that cleaning and maintaining the product will take extra time and effort.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+48,Customers are afraid they will struggle to insert or remove the cup and might bleed.,"2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+49,Customers already manage a monthly pad expense and feel that spending extra money on a cup right now is not necessary.,10. The cup costs too much,10,,Claude
+50,"Customers feel awkward or disgusted by the idea of touching and washing the cup, as it is not their current daily habit.",8. Handling it and using the same cup again and again is messy and unhygienic,8,,Claude
+51,Customers feel uneasy about inserting any object inside their body.,"2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+52,"Customers are afraid that keeping the product inside the body will lead to infections, irritation, or allergic reactions.",3. It could give me an infection,3,,Claude
+53,Customers worry that putting the cup inside their body will cause pain or lead to an infection.,"2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+54,Customers fear that putting the product in or taking it out will cause pain.,"2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+55,Customers worry about how to safely wash and boil the cup daily without family members discovering it because they lack a private bathroom or kitchen space.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+56,Customers feel that having to clean and maintain the cup will add extra hassle to their current daily household routine.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+57,"Customers feel uncomfortable, dirty, or scared about putting something inside their body.","2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+58,"Customers are used to pads and have no problems with them, so they do not see any special need for this new item.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+59,Customers find it hard to find clean water and privacy to wash and boil the cup in shared family bathrooms or during long commutes away from home.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+60,"Customers fear the cup might press against sensitive areas or cause cramps, making it hard to sit through a long workday or college class.",12. It could make period cramps worse,2,,Claude
+61,"Customers worry about removing, emptying, and reinserting the cup in dirty public or office toilets without running water or privacy.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+62,"Customers fear that plain delivery packaging might expose their private health choices to neighbors, delivery agents, or family members opening the parcel.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+63,"Customers worry the cup might break or wear out, wasting the money spent.","13. It will not last, because boiling could damage it",13,,Claude
+64,Customers are worried about having to explain this new and private product to family members who might not easily accept it.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+65,Customers are already used to their current routine and do not want to change to a new method.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+66,"Customers worry they will struggle to put it in and take it out, especially since they have never used this type of product before.","2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+67,Customers have a long-standing habit of using pads and feel anxious about learning and adapting to a completely new method.,"1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+68,"Customers do not know how many years the cup is designed to last, making the cost seem uncertain.",10. The cup costs too much,13,,Claude
+69,Customers are afraid to enter money or UPI details on unknown websites.,10. The cup costs too much,n,y,Claude
+70,"Customers fear older relatives or husbands may view using an internal menstrual product as unnatural, unhygienic, or sexually inappropriate, causing conflict at home.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+71,"Customers fear that the cup will not fit inside properly or will leak, and they do not want to take a risk with their hygiene.","5. It could slip or come out when I cough, strain or move",4,,Claude
+72,Customers cannot buy the product on their own because their entire family or spouse must agree and decide on all new expenses together.,10. The cup costs too much,n,n,Claude
+73,"Customers are anxious that if the cup shifts or leaks while working or commuting, it will ruin their clothes and cause public humiliation.","4. Blood could spill or leak, because it may not hold enough",4,,Claude
+74,Customers feel that using this product goes against their nature and feels weird or unnatural because they are used to wearing pads.,7. I could lose my virginity,n,y,Claude
+75,"Customers doing heavy household chores or manual labor fear the cup might dislodge, cause discomfort, or shift while bending and lifting.","5. It could slip or come out when I cough, strain or move",5,,Claude
+76,Customers do not understand why the cup is necessary when pads already work.,6. It could get stuck inside my body,n,y,Claude
+77,"Customers are used to the simple, throwaway convenience of pads and do not want to deal with learning a new routine, tracking their cycle closely, and managing cup removal times.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+78,"Customers are worried about delivery times, return difficulties, and the hassle of ordering online.",8. Handling it and using the same cup again and again is messy and unhygienic,n,y,Claude
+79,Customers feel that a one-time rate of 380 rupees for a cup is quite high when they always use cheaper pads.,10. The cup costs too much,10,,Claude
+80,Customers are unsure how to properly sterilize the silicone cup between cycles and worry that improper cleaning could lead to infections or bad odors.,"1. I do not know enough about it, or how to use and sterilise it properly",1,,Claude
+81,"Customers worry that ordering an intimate hygiene product online raises worries about package privacy, delivery boy seeing the contents, and online payment security.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+82,Customers must get permission or agreement from family elders or their husband before making the purchase.,"1. I do not know enough about it, or how to use and sterilise it properly",n,n,Claude
+83,"Customers are concerned that if the cup breaks or wears out quickly, the one-time purchase of 380 rupees will be wasted.","13. It will not last, because boiling could damage it",13,,Claude
+84,Customers fear that inserting or removing the product will cause pain or physical discomfort.,"2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+85,Customers do not understand how this one-time 380 rupee expense is better or cheaper than buying monthly pads.,10. The cup costs too much,10,,Claude
+86,"Customers worry that the silicone material might cause allergic reactions, irritation, or long-term health problems inside the body compared to the cotton-like feel of pads.",9. The material could give me a rash or an allergy,9,,Claude
+87,"Customers worry about having to wash and reinsert the cup in public or office washrooms that lack running water, soap, or private cubicles.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude
+88,Customers have doubts about how to properly clean the cup and maintain hygiene to keep it safe.,"1. I do not know enough about it, or how to use and sterilise it properly",1,,Claude
+89,Customers worry that putting the product inside and taking it out will be hard or cause trouble.,"2. Putting it in and taking it out would hurt, and it would be uncomfortable",2,,Claude
+90,"Customers are concerned that cleaning, sterilizing, and storing the product safely will be too complicated or time-consuming for their busy routines.","1. I do not know enough about it, or how to use and sterilise it properly",n,y,Claude

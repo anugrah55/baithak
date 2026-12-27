@@ -1,0 +1,925 @@
+{
+  "business": "public_millet_delhi",
+  "used_for": "final",
+  "made_at": "2026-12-27T20:21:30.333815+05:30",
+  "setup": "06aa234f",
+  "real": [
+    "Nobody else at home eats it, so I cannot either",
+    "It is hard to find, because many shops do not sell it",
+    "It is expensive",
+    "I do not like the taste",
+    "It takes too long to cook",
+    "I do not know how to cook it",
+    "It does not keep, and turns bitter within about two weeks",
+    "It heats the body, so it is only for winter",
+    "It upsets my stomach, with bloating, indigestion or constipation",
+    "I do not know what it is or what it is good for"
+  ],
+  "guesses": [
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 5,
+      "as_written": "Uncertainty about safety for diabetes: Because the buyer has diabetes, they are worried about whether consuming this new mixed millet flour will negatively affect their blood sugar levels.",
+      "plain": "Customers worry that consuming this new mixed millet flour will negatively affect their blood sugar levels because they have diabetes.",
+      "closest": 10,
+      "change": "Explain what the flour is and its benefits",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 6,
+      "as_written": "Price too high compared to normal flour: People worry that the ₹160 per kg price is much higher than the cost of regular wheat flour, making it a poor value for money.",
+      "plain": "Customers worry that the ₹160 per kg price is much higher than regular wheat flour, making it a poor value for money.",
+      "closest": 3,
+      "change": "Lower the price",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 6,
+      "as_written": "Wife's approval needed for purchase: The wife also decides together on groceries, so asking her is necessary before buying.",
+      "plain": "Customers must ask their wife for approval before buying because she decides together on groceries.",
+      "closest": 1,
+      "change": "Get other family members to eat it",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 5,
+      "as_written": "No nearby shop: People state there is no nearby shop to easily buy this product.",
+      "plain": "Customers state there is no nearby shop to easily buy this product.",
+      "closest": 2,
+      "change": "Make it available in more shops",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 4,
+      "as_written": "Uncertainty about regular availability: The buyer is unsure if this specific flour will be regularly available at their usual East Delhi grocery shops.",
+      "plain": "Customers are unsure if this specific flour will be regularly available at their usual East Delhi grocery shops.",
+      "closest": 2,
+      "change": "Make it available in more shops",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 8,
+      "as_written": "Unclear carb and sugar levels: People fear there is too much sugar or carbs, which could worsen their diabetes and blood pressure.",
+      "plain": "Customers fear there is too much sugar or carbs, which could worsen their diabetes and blood pressure.",
+      "closest": 1,
+      "change": "Get other family members to eat it",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 2,
+      "as_written": "High price compared to normal flour: People feel the ₹160 per kg price is too high compared to the cost of normal wheat flour.",
+      "plain": "Customers feel the ₹160 per kg price is too high compared to the cost of normal wheat flour.",
+      "closest": 3,
+      "change": "Lower the price",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 1,
+      "as_written": "Unfamiliar taste ruins roti experience: Family members might refuse to eat the rotis because the mix of bajra, jowar, and ragi tastes too different from regular wheat rotis.",
+      "plain": "Customers fear family members might refuse to eat the rotis because the mix of bajra, jowar, and ragi tastes too different from regular wheat rotis.",
+      "closest": 4,
+      "change": "Improve the taste",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 4,
+      "as_written": "Uncertainty about health benefits: People doubt whether the flour will actually control or lower their blood sugar because the label lacks full details and they have no doctor's advice on it.",
+      "plain": "Customers doubt whether the flour will actually control or lower their blood sugar because the label lacks full details and they have no doctor's advice on it.",
+      "closest": 1,
+      "change": "Get other family members to eat it",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 4,
+      "as_written": "Family and elder rejection: My children or elderly parents might refuse to eat these rotis, causing daily arguments at the dining table.",
+      "plain": "Customers fear their children or elderly parents might refuse to eat these rotis, causing daily arguments at the dining table.",
+      "closest": 1,
+      "change": "Get other family members to eat it",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 8,
+      "as_written": "Unfamiliar texture might ruin roti making: People worry that the new flour will make the rotis hard, stiff, or difficult to roll out compared to normal wheat flour.",
+      "plain": "Customers worry that the new flour will make the rotis hard, stiff, or difficult to roll out compared to normal wheat flour.",
+      "closest": 4,
+      "change": "make the rotis taste like normal wheat flour",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 9,
+      "as_written": "Lack of trust in new local brands: Since it is sold in local grocery shops without a big known brand name, I worry about the quality and hygiene of the milling process.",
+      "plain": "Customers worry about the quality and hygiene of the milling process because it is sold in local grocery shops without a big known brand name.",
+      "closest": 10,
+      "change": "explain what the flour is and what it is good for",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 1,
+      "as_written": "Price compared to normal flour: The 160 rupees per kg price seems quite high compared to normal flour when always comparing prices.",
+      "plain": "Customers feel the 160 rupees per kg price seems quite high compared to normal flour when always comparing prices.",
+      "closest": 3,
+      "change": "lower the price",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 10,
+      "as_written": "Doctor has not approved it: The buyer's doctor has not suggested trying anything new, so they are hesitant to risk their health.",
+      "plain": "Customers are hesitant to risk their health because their doctor has not suggested trying anything new.",
+      "closest": 9,
+      "change": "make it easier to digest and not cause stomach upset",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 3,
+      "as_written": "Uncertainty about taste and family acceptance: The buyer is unsure if the family will like the different taste and texture of the millet mix, fearing they might refuse to eat it.",
+      "plain": "Customers are unsure if the family will like the different taste and texture of the millet mix, fearing they might refuse to eat it.",
+      "closest": 4,
+      "change": "make the rotis taste like normal wheat flour",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 7,
+      "as_written": "Risk of disrupting existing diet routine: People do not want to risk upsetting their current diabetes management routine by experimenting with a new flour without medical clearance.",
+      "plain": "Customers do not want to risk upsetting their current diabetes management routine by experimenting with a new flour without medical clearance.",
+      "closest": 9,
+      "change": "make it easier to digest and not cause stomach upset",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 4,
+      "as_written": "Unclear if safe for diabetes: There is no certainty about the quality or whether it is truly safe for diabetes beyond what is written on the packet.",
+      "plain": "Customers see no certainty about the quality or whether it is truly safe for diabetes beyond what is written on the packet.",
+      "closest": 10,
+      "change": "explain what the flour is and what it is good for",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 8,
+      "as_written": "Family might not like the taste: Family members are used to old wheat flour and may not like the taste of rotis made from this new mix.",
+      "plain": "Customers worry family members used to old wheat flour may not like the taste of rotis made from this new mix.",
+      "closest": 4,
+      "change": "make the rotis taste like normal wheat flour",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 7,
+      "as_written": "Time required to visit shop: People do not have enough time to regularly visit East Delhi shops to buy this.",
+      "plain": "Customers do not have enough time to regularly visit East Delhi shops to buy this.",
+      "closest": 2,
+      "change": "make it available in more shops",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 5,
+      "as_written": "Difficulty of regular shopping trips: People find it hard to regularly travel to East Delhi shops to buy this item due to work, fatigue, or busy schedules.",
+      "plain": "Customers find it hard to regularly travel to East Delhi shops to buy this item due to work, fatigue, or busy schedules.",
+      "closest": 2,
+      "change": "make it available in more shops",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 4,
+      "as_written": "Price is too high per kilo: Paying ₹160 for a 1 kg pack feels expensive compared to regular wheat atta, straining the monthly grocery budget.",
+      "plain": "Customers feel paying ₹160 for a 1 kg pack is expensive compared to regular wheat atta, straining the monthly grocery budget.",
+      "closest": 3,
+      "change": "Lower the price",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 6,
+      "as_written": "Spouse must agree to the purchase: The buyer cannot spend cash or use UPI for this item without first discussing and getting agreement from their spouse.",
+      "plain": "Customers cannot spend cash or use UPI for this item without first discussing and getting agreement from their spouse.",
+      "closest": 1,
+      "change": "Get other household members to also eat it",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 10,
+      "as_written": "Inconvenience of cash or UPI payment: Having to pay in cash or manually enter a UPI ID every time I buy groceries is an extra hassle compared to monthly credit or subscription billing.",
+      "plain": "Customers find having to pay in cash or manually enter a UPI ID every time they buy groceries is an extra hassle compared to monthly credit or subscription billing.",
+      "closest": 1,
+      "change": "Get other household members to also eat it",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 10,
+      "as_written": "No option to try a small quantity first: Having to buy a full 1 kg pack upfront is risky when they are unsure if their household will actually like or tolerate the flour.",
+      "plain": "Customers find having to buy a full 1 kg pack upfront is risky when they are unsure if their household will actually like or tolerate the flour.",
+      "closest": 4,
+      "change": "Make the flour taste better",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 1,
+      "as_written": "Price seems too high: People feel 160 rupees per kg is too expensive compared to normal flour.",
+      "plain": "Customers feel 160 rupees per kg is too expensive compared to normal flour.",
+      "closest": 3,
+      "change": "Lower the price",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 6,
+      "as_written": "Short shelf life and spoilage: The mix of three millets might go rancid or attract pests faster than standard wheat flour if not consumed quickly in a humid Delhi climate.",
+      "plain": "Customers worry the mix of three millets might go rancid or attract pests faster than standard wheat flour if not consumed quickly in a humid Delhi climate.",
+      "closest": 7,
+      "change": "Make the flour last longer without turning bitter",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 9,
+      "as_written": "Uncertainty about product quality and expiry: People cannot read the packaging to verify the exact quality, ingredients, or expiry date of the flour.",
+      "plain": "Customers cannot read the packaging to verify the exact quality, ingredients, or expiry date of the flour.",
+      "closest": 10,
+      "change": "Explain what the flour is and its benefits",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 2,
+      "as_written": "Sudden blood sugar spikes: People fear the mix will suddenly spike their blood sugar because their diabetes is hard to control.",
+      "plain": "Customers fear the mix will suddenly spike their blood sugar because their diabetes is hard to control.",
+      "closest": 9,
+      "change": "Make the flour easier to digest and not cause stomach issues",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 6,
+      "as_written": "Difficulty rolling and cooking: These flours might not bind well with water, making it hard to roll smooth rotis without them breaking.",
+      "plain": "Customers find these flours might not bind well with water, making it hard to roll smooth rotis without them breaking.",
+      "closest": 9,
+      "change": "Make the flour easier to digest and not cause stomach issues",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 2,
+      "as_written": "Extra effort for payment and travel: Going to the East Delhi shop to pay by cash or UPI will take extra time and hassle.",
+      "plain": "Customers find going to the East Delhi shop to pay by cash or UPI will take extra time and hassle.",
+      "closest": 2,
+      "change": "Make the flour available in more shops",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 3,
+      "as_written": "Doubt about health benefits: I am unsure if switching to this flour will actually lower my blood sugar or blood pressure, or if it is just a marketing gimmick.",
+      "plain": "Customers doubt if switching to this flour will actually lower their blood sugar or blood pressure, or if it is just a marketing gimmick.",
+      "closest": 10,
+      "change": "explain what the flour is and its health benefits",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 10,
+      "as_written": "Concerns about hidden sweetness or carbs: People fear the flour might contain hidden sweetness or high carbohydrates that could spike their sugar or pressure levels.",
+      "plain": "Customers fear the flour might contain hidden sweetness or high carbohydrates that could spike their sugar or pressure levels.",
+      "closest": 10,
+      "change": "explain what the flour is and its health benefits",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 4,
+      "as_written": "Unfamiliar taste might be rejected: People fear that the mixed millet flour will taste too different from regular wheat, and their family members will refuse to eat it.",
+      "plain": "Customers fear the mixed millet flour will taste too different from regular wheat, and their family members will refuse to eat it.",
+      "closest": 4,
+      "change": "make the taste more like regular wheat",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 2,
+      "as_written": "Inconvenient travel to shop: The grocery shop is far away or not on the buyer's daily route, making frequent trips difficult due to time or health constraints.",
+      "plain": "Customers find the grocery shop far away or not on their daily route, making frequent trips difficult due to time or health constraints.",
+      "closest": 2,
+      "change": "make it available in more local shops",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 2,
+      "as_written": "Taste differs from wheat rotis: Family members accustomed to the soft, familiar taste of wheat rotis may reject the distinct earthy flavor of bajra, jowar, and ragi.",
+      "plain": "Customers find family members accustomed to the soft, familiar taste of wheat rotis may reject the distinct earthy flavor of bajra, jowar, and ragi.",
+      "closest": 4,
+      "change": "make the taste more like regular wheat",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 1,
+      "as_written": "Price is too high: The cost of ₹160 per kg is significantly more than regular wheat flour, making it difficult to afford within a tight monthly household budget.",
+      "plain": "Customers find the cost of ₹160 per kg is significantly more than regular wheat flour, making it difficult to afford within a tight monthly household budget.",
+      "closest": 3,
+      "change": "lower the price",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 5,
+      "as_written": "Uncertainty of regular availability: There is no certainty that this will be regularly available at the East Delhi local shop.",
+      "plain": "Customers find there is no certainty that this will be regularly available at the East Delhi local shop.",
+      "closest": 2,
+      "change": "make it available in more local shops",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 10,
+      "as_written": "Blood sugar might spike: Because of diabetes, there is fear that trying this new flour might suddenly spike blood sugar levels.",
+      "plain": "Customers fear that because of diabetes, trying this new flour might suddenly spike blood sugar levels.",
+      "closest": 10,
+      "change": "explain what the flour is and its health benefits",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 7,
+      "as_written": "Family might reject the taste: The family is used to wheat rotis and might complain or refuse to eat if the millet taste and texture are unfamiliar.",
+      "plain": "Customers find the family is used to wheat rotis and might complain or refuse to eat if the millet taste and texture are unfamiliar.",
+      "closest": 4,
+      "change": "make the taste more like regular wheat",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 4,
+      "as_written": "Doubt it actually controls blood sugar: People worry the flour might not lower their blood sugar or blood pressure enough to justify switching from their current diet.",
+      "plain": "Customers worry the flour might not lower their blood sugar or blood pressure enough to justify switching from their current diet.",
+      "closest": 10,
+      "change": "explain what the flour is and its health benefits",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 2,
+      "as_written": "Inconvenience of traveling to East Delhi: Traveling to East Delhi shops to buy this flour is inconvenient, takes too much time, and does not fit into the buyer's busy or irregular schedule.",
+      "plain": "Customers find traveling to East Delhi shops to buy this flour is inconvenient, takes too much time, and does not fit into their busy or irregular schedule.",
+      "closest": 2,
+      "change": "Make the flour available in more local shops",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 9,
+      "as_written": "Doctor did not recommend it: Buyers fear that switching to an unprescribed flour might interfere with their current diabetes or hypertension medication routines.",
+      "plain": "Customers fear that switching to an unprescribed flour might interfere with their current diabetes or hypertension medication routines.",
+      "closest": 9,
+      "change": "Make the flour easier to digest or less likely to cause stomach issues",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 8,
+      "as_written": "Difficult to find locally: The product is not easily available in local East Delhi grocery shops, making regular purchases difficult.",
+      "plain": "Customers find the product is not easily available in local East Delhi grocery shops, making regular purchases difficult.",
+      "closest": 2,
+      "change": "Make the flour available in more local shops",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 9,
+      "as_written": "Confusing glycemic index and carbs: People find the glycemic index and carb levels of the millets confusing and risky for their sugar.",
+      "plain": "Customers find the glycemic index and carb levels of the millets confusing and risky for their sugar.",
+      "closest": 10,
+      "change": "Explain what the flour is and its benefits clearly",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 2,
+      "as_written": "Unfamiliar taste and texture: Mixing three different millets might make the rotis hard or taste bitter, ruining the daily meals my family expects.",
+      "plain": "Customers fear mixing three different millets might make the rotis hard or taste bitter, ruining the daily meals their family expects.",
+      "closest": 4,
+      "change": "Improve the taste of the rotis",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 10,
+      "as_written": "Large pack size does not fit usage: People do not consume enough flour to finish a 1 kg pack before it goes bad or before they need to buy more.",
+      "plain": "Customers do not consume enough flour to finish a 1 kg pack before it goes bad or before they need to buy more because the large pack size does not fit usage.",
+      "closest": 7,
+      "change": "Make the flour last longer without going bitter",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 10,
+      "as_written": "Risk without medical advice: People feel using the product is risky without medical advice because they have diabetes.",
+      "plain": "Customers feel using the product is risky without medical advice because they have diabetes and fear the risk without medical advice.",
+      "closest": 9,
+      "change": "Make the flour easier to digest or less likely to cause stomach issues",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 9,
+      "as_written": "Difficulty of regular purchase: Regularly buying this from an East Delhi shop is difficult because it requires going out of the way.",
+      "plain": "Customers find regularly buying this from an East Delhi shop difficult because it requires going out of the way and causes difficulty of regular purchase.",
+      "closest": 2,
+      "change": "Make the flour available in more local shops",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 3,
+      "as_written": "Daily cooking takes too long: Preparing soft rotis from this flour might require extra water, resting time, or rolling effort, making the daily morning routine more exhausting.",
+      "plain": "Customers find preparing soft rotis from this flour might require extra water, resting time, or rolling effort, making the daily morning routine more exhausting because daily cooking takes too long.",
+      "closest": 5,
+      "change": "Make the flour faster to cook or prepare",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 2,
+      "as_written": "Family or elders must approve the purchase: People cannot buy the item without asking their husband, wife, or elders because they share household financial decisions.",
+      "plain": "Customers cannot buy the item without asking their husband, wife, or elders because they share household financial decisions and family or elders must approve the purchase.",
+      "closest": 1,
+      "change": "Get other family members to also eat the flour",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 9,
+      "as_written": "Too heavy or causes digestive issues: Consuming a mix of three millets daily might cause bloating, gas, or stomach discomfort over a month of regular use.",
+      "plain": "Customers worry consuming a mix of three millets daily might cause bloating, gas, or stomach discomfort over a month of regular use because it is too heavy or causes digestive issues.",
+      "closest": 9,
+      "change": "make it easier to digest or not cause stomach issues",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 5,
+      "as_written": "Uncertain regular availability: The buyer is unsure if the specific 1 kg packs will be consistently in stock at East Delhi shops.",
+      "plain": "Customers are unsure if the specific 1 kg packs will be consistently in stock at East Delhi shops because of uncertain regular availability.",
+      "closest": 2,
+      "change": "make it available in more shops",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 1,
+      "as_written": "Price is too high: The ₹160 per kg price tag is significantly more expensive than regular wheat flour, straining the buyer's limited budget.",
+      "plain": "Customers find the ₹160 per kg price tag significantly more expensive than regular wheat flour, straining the buyer's limited budget because the price is too high.",
+      "closest": 3,
+      "change": "lower the price",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 6,
+      "as_written": "Hard to find replacement stock locally: If the East Delhi shop runs out of this specific blend, they will struggle to find an alternative nearby to buy.",
+      "plain": "Customers will struggle to find an alternative nearby to buy if the East Delhi shop runs out of this specific blend because it is hard to find replacement stock locally.",
+      "closest": 2,
+      "change": "make it available in more shops",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 1,
+      "as_written": "High price compared to regular atta: Paying ₹160 for a kilo of flour feels like a waste when standard wheat atta costs much less and fills the stomach just as well.",
+      "plain": "Customers feel paying ₹160 for a kilo of flour is a waste when standard wheat atta costs much less and fills the stomach just as well because the price is too high compared to regular atta.",
+      "closest": 3,
+      "change": "lower the price",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 7,
+      "as_written": "Uncertainty about exact carb content: The buyer cannot determine the exact carbohydrate content of the three mixed millets, making it hard to manage their strict diabetic diet.",
+      "plain": "Customers cannot determine the exact carbohydrate content of the three mixed millets, making it hard to manage their strict diabetic diet because of uncertainty about exact carb content.",
+      "closest": 10,
+      "change": "explain what it is and its benefits",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 5,
+      "as_written": "Digestive discomfort and bloating: Millets are known to be heavy, and eating them daily for a month might cause gas, acidity, or stomach pain.",
+      "plain": "Customers worry millets are known to be heavy, and eating them daily for a month might cause gas, acidity, or stomach pain because of digestive discomfort and bloating.",
+      "closest": 9,
+      "change": "make it easier to digest or not cause stomach issues",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 3,
+      "as_written": "Taste unfamiliar to family: People fear the family will not like the different taste and may stop eating the rotis.",
+      "plain": "Customers fear the family will not like the different taste and may stop eating the rotis because the taste is unfamiliar to family.",
+      "closest": 4,
+      "change": "improve the taste",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 7,
+      "as_written": "Short shelf life and spoilage: Because it contains ragi and other millets, the flour might attract moisture and spoil quickly in Delhi's humid weather.",
+      "plain": "Customers worry the flour might attract moisture and spoil quickly in Delhi's humid weather because it contains ragi and other millets and has a short shelf life and spoilage.",
+      "closest": 7,
+      "change": "improve shelf life or prevent it from turning bitter",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 9,
+      "as_written": "Difficulty managing new cooking routine: Switching to this new flour will disrupt the established daily routine of making rotis and requires extra effort to manage.",
+      "plain": "Customers worry switching to this new flour will disrupt the established daily routine of making rotis and requires extra effort to manage because of difficulty managing new cooking routine.",
+      "closest": 5,
+      "change": "make it cook faster",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 7,
+      "as_written": "Family decides together, risk of waste: The whole family decides everything together, so if anyone does not like the taste, future stock will be wasted.",
+      "plain": "Customers worry the whole family deciding together risks wasting future stock if anyone dislikes the taste.",
+      "closest": 1,
+      "change": "Get other family members to also eat it",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 6,
+      "as_written": "Uncertainty about regular stock availability: People are unsure if the local East Delhi grocery shops will consistently keep this special flour in stock.",
+      "plain": "Customers are unsure if local East Delhi grocery shops will consistently keep this special flour in stock.",
+      "closest": 2,
+      "change": "Make it available in more shops",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 3,
+      "as_written": "Budget is too tight: The 160 rupees per kg rate is far outside the budget when only 10,000 to 15,000 rupees are spent monthly.",
+      "plain": "Customers find the 160 rupees per kg rate far outside the budget when only 10,000 to 15,000 rupees are spent monthly.",
+      "closest": 3,
+      "change": "Lower the price",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 5,
+      "as_written": "Short shelf life and goes rancid: Millet flour can spoil or develop a bad smell quickly in Delhi's heat, forcing them to throw away leftover flour within a month.",
+      "plain": "Customers fear millet flour spoils or goes rancid quickly in Delhi's heat, forcing them to throw away leftover flour within a month.",
+      "closest": 7,
+      "change": "Improve shelf life or prevent it from turning bitter",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 1,
+      "as_written": "Tight monthly budget cannot afford it: People feel that spending ₹160 on a single kilo of flour will severely strain their tight monthly household budget.",
+      "plain": "Customers feel spending ₹160 on a single kilo of flour will severely strain their tight monthly household budget.",
+      "closest": 3,
+      "change": "Lower the price",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 3,
+      "as_written": "Uncertain impact on blood sugar levels: People with diabetes are worried that eating this millet flour will unexpectedly raise their blood sugar levels.",
+      "plain": "Customers with diabetes worry that eating this millet flour will unexpectedly raise their blood sugar levels.",
+      "closest": 10,
+      "change": "Explain what the flour is and its health benefits",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 8,
+      "as_written": "Limited local availability: Relying on specific East Delhi grocery shops makes restocking difficult if the store runs out of stock during the month.",
+      "plain": "Customers find relying on specific East Delhi grocery shops makes restocking difficult if the store runs out of stock during the month.",
+      "closest": 2,
+      "change": "Make it available in more shops",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 8,
+      "as_written": "Uncertain digestion and stomach issues: People are unsure if trying this new flour will upset their stomach or cause digestive problems since their bodies are used to regular wheat.",
+      "plain": "Customers are unsure if trying this new flour will upset their stomach or cause digestive problems since their bodies are used to regular wheat.",
+      "closest": 9,
+      "change": "Make it easier to digest or reduce stomach upset",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 3,
+      "as_written": "Potential blood sugar spike: People worry that eating the millet mix might cause their blood sugar to suddenly rise because they already have high sugar or diabetes.",
+      "plain": "Customers worry that eating the millet mix might cause their blood sugar to suddenly rise because they already have high sugar or diabetes.",
+      "closest": 10,
+      "change": "Explain what the flour is and its health benefits",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 4,
+      "as_written": "Risk of sudden sugar spikes: The buyer fears that eating this flour might suddenly spike their blood sugar due to hidden carbs or sugars.",
+      "plain": "Customers fear that eating this flour might suddenly spike their blood sugar due to hidden carbs or sugars.",
+      "closest": 10,
+      "change": "Explain what the flour is and its health benefits",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 5,
+      "as_written": "Health claims are unproven: Buyers doubt that simply switching flour will actually lower their blood sugar or blood pressure without strict medication and diet control.",
+      "plain": "Customers doubt that simply switching flour will actually lower their blood sugar or blood pressure without strict medication and diet control.",
+      "closest": 10,
+      "change": "Explain what the flour is and its health benefits",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 3,
+      "as_written": "Uncertain blood sugar impact: The buyer does not know how this new flour will affect their already fluctuating or high blood sugar levels.",
+      "plain": "Customers do not know how this new flour will affect their already fluctuating or high blood sugar levels.",
+      "closest": 10,
+      "change": "Explain what the flour is and its health benefits",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 7,
+      "as_written": "Family will refuse to eat it: Since elders managing diabetes do not cook alone, they worry that spouses or children will complain and waste the expensive flour.",
+      "plain": "Customers worry that spouses or children will complain and waste the expensive flour since elders managing diabetes do not cook alone.",
+      "closest": 1,
+      "change": "Get other family members to also eat it",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 3,
+      "as_written": "Price is too high for daily use: Spending ₹160 for a single kilogram makes it an expensive daily staple compared to regular wheat flour.",
+      "plain": "Customers find spending ₹160 for a single kilogram makes it an expensive daily staple compared to regular wheat flour.",
+      "closest": 3,
+      "change": "Lower the price",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 9,
+      "as_written": "Unfamiliar taste and hard roti texture: People fear the new flour will taste different from normal wheat and might make the roti too hard, which their family may not like.",
+      "plain": "Customers fear the new flour will taste different from normal wheat and might make the roti too hard, which their family may not like.",
+      "closest": 4,
+      "change": "Improve the taste or texture of the rotis",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 10,
+      "as_written": "Difficult to find rolling and cooking: Without clear instructions, people worry they will struggle to get the right dough consistency and end up with broken or burnt rotis.",
+      "plain": "Customers worry they will struggle to get the right dough consistency and end up with broken or burnt rotis without clear instructions for rolling and cooking.",
+      "closest": 6,
+      "change": "Provide clear instructions on how to cook it",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 7,
+      "as_written": "Uncertainty about consistent local availability: People are unsure if East Delhi shops will always have this specific item in stock when they go to buy it.",
+      "plain": "Customers are unsure if East Delhi shops will always have this specific item in stock when they go to buy it.",
+      "closest": 2,
+      "change": "Make the flour available in more shops",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 6,
+      "as_written": "Regular shop does not stock it: People's regular grocery shops do not stock this item, forcing them to search elsewhere.",
+      "plain": "Customers are put off because their regular grocery shops do not stock this item, forcing them to search elsewhere.",
+      "closest": 2,
+      "change": "Make the flour available in more shops",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 1,
+      "as_written": "Inconvenient store location: People find it difficult to buy the flour because the specific store in East Delhi is far from their home and not on their regular route.",
+      "plain": "Customers find it difficult to buy the flour because the specific store in East Delhi is far from their home and not on their regular route.",
+      "closest": 2,
+      "change": "Make the flour available in more shops",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 9,
+      "as_written": "Inconvenient payment process: Having to go to the specific East Delhi shop just to pay via cash or UPI is seen as a hassle.",
+      "plain": "Customers are put off by having to go to the specific East Delhi shop just to pay via cash or UPI.",
+      "closest": 2,
+      "change": "Make the flour available in more shops",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 2,
+      "as_written": "Difficult to knead and roll: The dough might be too stiff or dry to knead easily, making daily roti preparation frustrating and time-consuming.",
+      "plain": "Customers find daily roti preparation frustrating and time-consuming because the dough might be too stiff or dry to knead easily.",
+      "closest": 1,
+      "change": "Get other family members to also eat it or make it acceptable to the whole family",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 1,
+      "as_written": "Rotis will be hard and dry: People worry that replacing wheat with this millet blend will make their daily rotis stiff and difficult to roll or eat.",
+      "plain": "Customers worry that replacing wheat with this millet blend will make their daily rotis stiff and difficult to roll or eat.",
+      "closest": 4,
+      "change": "Make the taste more like or better than wheat",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 8,
+      "as_written": "Conflicting advice from family doctors: Their doctor or elder relatives might advise sticking to standard wheat flour, creating doubt about trying this new product.",
+      "plain": "Customers are put off by conflicting advice from family doctors or elder relatives to stick to standard wheat flour.",
+      "closest": 1,
+      "change": "Get other family members to also eat it or make it acceptable to the whole family",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 4,
+      "as_written": "Extra transport cost and time: People worry traveling to the East Delhi shop will cost extra time and transport money.",
+      "plain": "Customers worry traveling to the East Delhi shop will cost extra time and transport money.",
+      "closest": 2,
+      "change": "Make the flour available in more shops or easier to find",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 10,
+      "as_written": "Wife might dislike the taste: The buyer's wife, who cooks, might not like the taste and texture of the three-grain mix, which could cause daily arguments at home.",
+      "plain": "Customers worry the buyer's wife might not like the taste and texture of the three-grain mix, causing daily arguments at home.",
+      "closest": 1,
+      "change": "Get other family members to also eat it or make it acceptable to the whole family",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 6,
+      "as_written": "Unknown glycemic index: The buyer is worried because the glycemic index of the millet mix is unknown, making it risky for their diabetes.",
+      "plain": "Customers are worried because the glycemic index of the millet mix is unknown, making it risky for their diabetes.",
+      "closest": 6,
+      "change": "Provide clear instructions or make it easy to cook",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 8,
+      "as_written": "Limited availability outside East Delhi: If I travel or move, I won't be able to find this specific mix easily, making it an unreliable long-term purchase.",
+      "plain": "Customers worry that if they travel or move, they won't be able to find this specific mix easily outside East Delhi.",
+      "closest": 2,
+      "change": "Make the flour available in more shops or easier to find",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 8,
+      "as_written": "Fear of sudden blood sugar change: The buyer fears that eating this new flour could cause a sudden, unpredictable change in their blood sugar levels.",
+      "plain": "Customers fear that eating this new flour could cause a sudden, unpredictable change in their blood sugar levels.",
+      "closest": 6,
+      "change": "Provide clear instructions or make it easy to cook",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 7,
+      "as_written": "Packaging is not airtight: The 1 kg pack might let in moisture or pests, ruining the flour before they can finish using it.",
+      "plain": "Customers are put off because the 1 kg pack might let in moisture or pests, ruining the flour before they can finish using it.",
+      "closest": 7,
+      "change": "Improve shelf life or packaging to keep it fresh longer",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 5,
+      "as_written": "Inconvenient payment methods: People are put off by the hassle of having to pay via cash or UPI at the specific East Delhi store instead of their usual nearby shop.",
+      "plain": "Customers are put off by the hassle of having to pay via cash or UPI at the specific East Delhi store instead of their usual nearby shop.",
+      "closest": 2,
+      "change": "Make the flour available in more shops or easier to find",
+      "same": false
+    }
+  ],
+  "unusable": 2,
+  "rupees_with_gst": 7.9575601,
+  "public_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13537790/"
+  ]
+}

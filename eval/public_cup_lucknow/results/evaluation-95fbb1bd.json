@@ -1,0 +1,928 @@
+{
+  "business": "public_cup_lucknow",
+  "used_for": "final",
+  "made_at": "2026-12-27T20:31:02.000295+05:30",
+  "setup": "95fbb1bd",
+  "real": [
+    "I do not know enough about it, or how to use and sterilise it properly",
+    "Putting it in and taking it out would hurt, and it would be uncomfortable",
+    "It could give me an infection",
+    "Blood could spill or leak, because it may not hold enough",
+    "It could slip or come out when I cough, strain or move",
+    "It could get stuck inside my body",
+    "I could lose my virginity",
+    "Handling it and using the same cup again and again is messy and unhygienic",
+    "The material could give me a rash or an allergy",
+    "The cup costs too much",
+    "It could upset my hormones",
+    "It could make period cramps worse",
+    "It will not last, because boiling could damage it"
+  ],
+  "guesses": [
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 3,
+      "as_written": "Fear of leaking or poor fit: People worry that the cup might leak or fail to fit properly, causing stress and mess throughout the day.",
+      "plain": "Customers fear the cup might leak or fail to fit properly, causing stress and mess throughout the day.",
+      "closest": 4,
+      "change": "prove it holds enough blood and does not leak",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 6,
+      "as_written": "Husband or family disapproval: Married women worry that their husbands or in-laws might object to using an internal product or misunderstand it as harmful to their health.",
+      "plain": "Customers worry that their husbands or in-laws might object to using an internal product or misunderstand it as harmful to their health.",
+      "closest": 1,
+      "change": "provide clear education and usage guidance",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 6,
+      "as_written": "Lack of usage habit: People are not used to this new method because they have always relied on pads.",
+      "plain": "Customers are not used to this new method because they have always relied on pads.",
+      "closest": 1,
+      "change": "provide clear education and usage guidance",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 6,
+      "as_written": "Inconvenience of waiting for delivery: People dislike waiting for home delivery, especially when their period is approaching.",
+      "plain": "Customers dislike waiting for home delivery, especially when their period is approaching.",
+      "closest": 1,
+      "change": "provide clear education and usage guidance",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 1,
+      "as_written": "High one-time cost: People think paying 380 rupees once is too expensive compared to cheap regular pads.",
+      "plain": "Customers think paying 380 rupees once is too expensive compared to cheap regular pads.",
+      "closest": 10,
+      "change": "lower the price",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 5,
+      "as_written": "Upfront cost feels like an unnecessary expense: Spending ₹380 at once feels like a heavy, unnecessary outlay when monthly pad purchases can be spread out in small, manageable amounts.",
+      "plain": "Customers feel spending ₹380 at once is a heavy, unnecessary outlay when monthly pad purchases can be spread out in small, manageable amounts.",
+      "closest": 10,
+      "change": "lower the price or offer payment plans",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 6,
+      "as_written": "Husband or family disapproval: Married women fear that their husbands or in-laws will strongly object to using an internal menstrual product, viewing it as unnatural or promiscuous.",
+      "plain": "Customers fear that their husbands or in-laws will strongly object to using an internal menstrual product, viewing it as unnatural or promiscuous.",
+      "closest": 1,
+      "change": "provide clear education and usage guidance",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 2,
+      "as_written": "Difficulty explaining to family: People are concerned about the challenge of explaining this new item to everyone in the household who jointly decides on expenses.",
+      "plain": "Customers are concerned about the challenge of explaining this new item to everyone in the household who jointly decides on expenses.",
+      "closest": 1,
+      "change": "provide clear education and usage guidance",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 1,
+      "as_written": "High one-time purchase cost: People think the single upfront price of 380 rupees is too high, especially when their household budget is tight.",
+      "plain": "Customers think the single upfront price of 380 rupees is too high, especially when their household budget is tight.",
+      "closest": 10,
+      "change": "lower the price",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 2,
+      "as_written": "Risk of leaks and public embarrassment: They fear the cup might shift or leak while at work, college, or in public, leading to the kind of visible staining and social shame that pads are perceived to prevent.",
+      "plain": "Customers fear the cup might shift or leak while at work, college, or in public, leading to visible staining and social shame that pads are perceived to prevent.",
+      "closest": 5,
+      "change": "show it stays in during movement and does not leak",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 10,
+      "as_written": "Messy cleaning process: They dread having to empty, rinse, and wipe the cup in a messy way, especially during heavy flow days when there is more to handle.",
+      "plain": "Customers dread having to empty, rinse, and wipe the cup in a messy way, especially during heavy flow days when there is more to handle.",
+      "closest": 7,
+      "change": "reassure that it does not affect virginity or explain it is not related to virginity",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 9,
+      "as_written": "Uncertainty about proper fitting: People do not know how the cup will fit inside and fear it might not work properly for them.",
+      "plain": "Customers do not know how the cup will fit inside and fear it might not work properly for them.",
+      "closest": 1,
+      "change": "provide more information, training, and clear instructions on use and sterilisation",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 8,
+      "as_written": "Distrust of online ordering and delivery: People do not trust online shopping because delivery might be late, the packaging could get damaged, or they might not receive it exactly when their period starts.",
+      "plain": "Customers do not trust online shopping because delivery might be late, the packaging could get damaged, or they might not receive it exactly when their period starts.",
+      "closest": 1,
+      "change": "provide more information, training, and clear instructions on use and sterilisation",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 8,
+      "as_written": "Uncertain product lifespan: People do not know how many years the product will last and worry about replacing it if it breaks or wears out.",
+      "plain": "Customers do not know how many years the product will last and worry about replacing it if it breaks or wears out.",
+      "closest": 13,
+      "change": "guarantee durability and explain that boiling will not damage it",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 1,
+      "as_written": "High upfront cost: People feel the one-time price of 380 rupees is too high.",
+      "plain": "Customers feel the one-time price of 380 rupees is too high.",
+      "closest": 10,
+      "change": "lower the price or offer a cheaper option",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 8,
+      "as_written": "Lack of local support if the cup gets stuck: If the cup becomes difficult to remove or causes issues, there are no local doctors or trusted friends nearby in Lucknow to ask for immediate help or advice.",
+      "plain": "Customers lack local support in Lucknow if the cup gets stuck and they need immediate help or advice from doctors or trusted friends.",
+      "closest": 6,
+      "change": "provide local support and clear guidance on what to do if it gets stuck",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 5,
+      "as_written": "Uncertainty about safe cleaning: People do not understand how to keep the product clean safely without risking infection.",
+      "plain": "Customers do not understand how to keep the product clean safely without risking infection.",
+      "closest": 1,
+      "change": "provide more information, training, and clear instructions on use and sterilisation",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 9,
+      "as_written": "Fear of bad odor or infections: Without medical knowledge, they fear that keeping a cup inside for hours might trap bacteria and cause foul-smelling infections or toxic shock syndrome.",
+      "plain": "Customers without medical knowledge fear that keeping a cup inside for hours might trap bacteria and cause foul-smelling infections or toxic shock syndrome.",
+      "closest": 3,
+      "change": "reassure that it is safe and will not cause infection or provide evidence of safety",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 5,
+      "as_written": "Discomfort with internal insertion: People feel uncomfortable with the very idea of putting something inside their body, preferring external and safer alternatives.",
+      "plain": "Customers feel uncomfortable with the very idea of putting something inside their body, preferring external and safer alternatives.",
+      "closest": 2,
+      "change": "reassure that it is comfortable to insert and remove and will not cause pain",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 7,
+      "as_written": "Hygiene worries about the product: They are concerned about how to properly sterilize the silicone cup at home and fear it might harbor bacteria if not cleaned perfectly.",
+      "plain": "Customers are concerned about how to properly sterilize the silicone cup at home and fear it might harbor bacteria if not cleaned perfectly.",
+      "closest": 1,
+      "change": "provide more information, training, and clear instructions on use and sterilisation",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 7,
+      "as_written": "Fear of internal discomfort or infection: People fear putting something inside will cause an infection or discomfort, which is a major worry for them.",
+      "plain": "Customers fear putting something inside will cause an infection or discomfort, which is a major worry for them.",
+      "closest": 3,
+      "change": "guarantee it is safe and will not cause infection",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 4,
+      "as_written": "Fear of hygiene and infection: People worry that inserting the product inside the body will cause hygiene issues or lead to infections.",
+      "plain": "Customers worry that inserting the product inside the body will cause hygiene issues or lead to infections.",
+      "closest": 1,
+      "change": "provide clear instructions on how to use and sterilise it",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 6,
+      "as_written": "Risk of leakage: People fear the product might leak from the body, ruining clothes and causing embarrassment.",
+      "plain": "Customers fear the product might leak from the body, ruining clothes and causing embarrassment.",
+      "closest": 4,
+      "change": "ensure it holds enough and will not leak",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 4,
+      "as_written": "Upfront cost versus monthly pads: Spending ₹380 at once feels like a heavy expense when they are used to buying cheap daily pads from the local medical store.",
+      "plain": "Customers feel spending ₹380 at once is a heavy expense when they are used to buying cheap daily pads from the local medical store.",
+      "closest": 10,
+      "change": "lower the price or offer a cheaper option",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 2,
+      "as_written": "Discomfort with internal insertion: People strongly dislike the very idea of inserting anything inside the body, finding it gross or scary.",
+      "plain": "Customers strongly dislike the very idea of inserting anything inside the body, finding it gross or scary.",
+      "closest": 2,
+      "change": "make it comfortable to insert and remove",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 9,
+      "as_written": "Uncertainty about sizing and fit: Buyers are unsure if the single size will fit their body properly, fearing it might be too large or too small for their specific anatomy.",
+      "plain": "Customers are unsure if the single size will fit their body properly, fearing it might be too large or too small for their specific anatomy.",
+      "closest": 1,
+      "change": "provide clear instructions on how to use and sterilise it",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 10,
+      "as_written": "Elders control spending: People worry that they will have to tell the elders in the family, and their way of approving expenses is different.",
+      "plain": "Customers worry that they will have to tell the elders in the family, and their way of approving expenses is different.",
+      "closest": 10,
+      "change": "lower the price or offer a cheaper option",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 1,
+      "as_written": "Fear of pain or hymen breaking: Women worry that inserting a hard object inside the body will cause severe pain or permanently damage their hymen, which carries heavy social and marital stigma in conservative Lucknow households.",
+      "plain": "Customers worry that inserting a hard object inside the body will cause severe pain or permanently damage their hymen, which carries heavy social and marital stigma in conservative Lucknow households.",
+      "closest": 2,
+      "change": "make it comfortable to insert and remove",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 7,
+      "as_written": "Fear of infection from improper cleaning: People worry that failing to clean the cup properly will cause an infection.",
+      "plain": "Customers worry that failing to clean the cup properly will cause an infection.",
+      "closest": 1,
+      "change": "provide clear instructions on how to use and sterilise it",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 2,
+      "as_written": "Fear of infection: People fear that using the product inside the body will cause an infection or irritation.",
+      "plain": "Customers fear that using the product inside the body will cause an infection or irritation.",
+      "closest": 3,
+      "change": "guarantee it is safe and will not cause infection",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 10,
+      "as_written": "Fear of medical problems: People worry the internal product might cause medical issues, allergies, or irritation.",
+      "plain": "Customers fear the internal product might cause medical issues, allergies, or irritation.",
+      "closest": 9,
+      "change": "use a hypoallergenic material or reassure about safety",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 2,
+      "as_written": "Difficulty with insertion and removal: Many are afraid they will not be able to comfortably insert or pull out the cup, especially if they have never used an internal menstrual product before.",
+      "plain": "Customers are afraid they will not be able to comfortably insert or pull out the cup, especially if they have never used an internal menstrual product before.",
+      "closest": 2,
+      "change": "make insertion and removal less painful and more comfortable",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 8,
+      "as_written": "Difficulty cleaning at workplace: People find it slightly difficult to safely clean the item at the office while working as a daily machine supervisor.",
+      "plain": "Customers find it slightly difficult to safely clean the item at the office while working as a daily machine supervisor.",
+      "closest": 1,
+      "change": "provide clear instructions and easy cleaning methods",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 10,
+      "as_written": "Risk of leakage: People are worried that the product might not fit properly and could leak, causing embarrassment in public or at work.",
+      "plain": "Customers are worried that the product might not fit properly and could leak, causing embarrassment in public or at work.",
+      "closest": 4,
+      "change": "ensure the cup holds enough and does not leak",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 1,
+      "as_written": "High one-time cost: People feel the upfront price of 380 rupees for a single cup is too expensive compared to their current routine.",
+      "plain": "Customers feel the upfront price of 380 rupees for a single cup is too expensive compared to their current routine.",
+      "closest": 10,
+      "change": "lower the price",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 8,
+      "as_written": "Lack of privacy at home: In joint families, they worry about having no private space or time to safely insert and remove the cup without being seen or interrupted.",
+      "plain": "Customers in joint families worry about having no private space or time to safely insert and remove the cup without being seen or interrupted.",
+      "closest": 2,
+      "change": "make insertion and removal less painful and more comfortable",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 2,
+      "as_written": "High one-time cost compared to cheap pads: People feel that paying 380 rupees at once is too much when they can currently buy cheap pads.",
+      "plain": "Customers feel that paying 380 rupees at once is too much when they can currently buy cheap pads.",
+      "closest": 10,
+      "change": "lower the price",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 7,
+      "as_written": "Lack of knowledge about cleaning and maintenance: People do not know how to properly clean and store the cup because they have never used one before.",
+      "plain": "Customers do not know how to properly clean and store the cup because they have never used one before.",
+      "closest": 1,
+      "change": "provide clear instructions and easy cleaning methods",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 1,
+      "as_written": "Fear of improper insertion and pain: Women worry that inserting a hard silicone cup inside the body will be painful, difficult to learn, or cause discomfort during daily activities like sitting or walking.",
+      "plain": "Customers worry that inserting a hard silicone cup inside the body will be painful, difficult to learn, or cause discomfort during daily activities like sitting or walking.",
+      "closest": 2,
+      "change": "make insertion and removal less painful and more comfortable",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 5,
+      "as_written": "Upfront cost seems too high: Spending ₹380 at once feels like a risky investment compared to buying cheap disposable pads monthly, especially if their household budget is tight.",
+      "plain": "Customers feel spending ₹380 at once is a risky investment compared to buying cheap disposable pads monthly, especially if their household budget is tight.",
+      "closest": 10,
+      "change": "lower the price or offer a cheaper trial",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 5,
+      "as_written": "Fear of pain during insertion or removal: People worry that putting the cup in or taking it out will hurt.",
+      "plain": "Customers worry that putting the cup in or taking it out will hurt.",
+      "closest": 2,
+      "change": "make insertion and removal pain-free and comfortable",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 6,
+      "as_written": "Need for husband's permission: People cannot make this personal purchase without asking their husband and obtaining his permission first.",
+      "plain": "Customers cannot make this personal purchase without asking their husband and obtaining his permission first.",
+      "closest": 1,
+      "change": "provide clear education and usage instructions",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 10,
+      "as_written": "Lack of experience with the product: People have never used this type of product before and are afraid of adjusting their bodies to it.",
+      "plain": "Customers have never used this type of product before and are afraid of adjusting their bodies to it.",
+      "closest": 1,
+      "change": "provide clear education and usage instructions",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 1,
+      "as_written": "Fear of leakage and staining: Women worry that if the cup shifts or overflows, it will leak onto their clothes and cause an embarrassing stain at work or college.",
+      "plain": "Customers worry that if the cup shifts or overflows, it will leak onto their clothes and cause an embarrassing stain at work or college.",
+      "closest": 4,
+      "change": "ensure it holds enough blood without leaking",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 2,
+      "as_written": "Difficulty with insertion and removal: Many are unfamiliar with their own bodies and fear they will not be able to properly insert or safely pull out the cup during heavy flow days.",
+      "plain": "Customers are unfamiliar with their own bodies and fear they will not be able to properly insert or safely pull out the cup during heavy flow days.",
+      "closest": 1,
+      "change": "provide clear education and usage instructions",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 2,
+      "as_written": "Fear of leakage and fitting issues: People worry the cup will not fit correctly and will leak.",
+      "plain": "Customers fear leakage and fitting issues because they worry the cup will not fit correctly and will leak.",
+      "closest": 5,
+      "change": "ensure it stays in place during movement and does not leak",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 9,
+      "as_written": "Extra cleaning and maintenance effort: People worry that cleaning and maintaining the product will take extra time and effort.",
+      "plain": "Customers worry that cleaning and maintaining the product will take extra time and effort.",
+      "closest": 1,
+      "change": "provide clear education and usage instructions",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 4,
+      "as_written": "Difficulty with insertion and removal: People are afraid they will struggle to insert or remove the cup and might bleed.",
+      "plain": "Customers are afraid they will struggle to insert or remove the cup and might bleed.",
+      "closest": 2,
+      "change": "make insertion and removal pain-free and comfortable",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 8,
+      "as_written": "Existing monthly pad budget makes cup seem unnecessary: People already manage a monthly pad expense and feel that spending extra money on a cup right now is not necessary.",
+      "plain": "Customers already manage a monthly pad expense and feel that spending extra money on a cup right now is not necessary.",
+      "closest": 10,
+      "change": "lower the price",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 10,
+      "as_written": "Hygiene and washing feels unpleasant: People feel awkward or disgusted by the idea of touching and washing the cup, as it is not their current daily habit.",
+      "plain": "Customers feel awkward or disgusted by the idea of touching and washing the cup, as it is not their current daily habit.",
+      "closest": 8,
+      "change": "show that it is hygienic and easy to clean",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 3,
+      "as_written": "Discomfort with internal insertion: People feel uneasy about inserting any object inside their body.",
+      "plain": "Customers feel uneasy about inserting any object inside their body.",
+      "closest": 2,
+      "change": "make insertion and removal less painful and more comfortable",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 3,
+      "as_written": "Fear of bodily infection: People are afraid that keeping the product inside the body will lead to infections, irritation, or allergic reactions.",
+      "plain": "Customers are afraid that keeping the product inside the body will lead to infections, irritation, or allergic reactions.",
+      "closest": 3,
+      "change": "ensure the product does not cause infections",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 1,
+      "as_written": "Fear of pain or infection during insertion: People worry that putting the cup inside their body will cause pain or lead to an infection.",
+      "plain": "Customers worry that putting the cup inside their body will cause pain or lead to an infection.",
+      "closest": 2,
+      "change": "make insertion and removal less painful and more comfortable",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 8,
+      "as_written": "Fear of pain during insertion or removal: People fear that putting the product in or taking it out will cause pain.",
+      "plain": "Customers fear that putting the product in or taking it out will cause pain.",
+      "closest": 2,
+      "change": "make insertion and removal less painful and more comfortable",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 4,
+      "as_written": "Lack of private space to clean and boil: Without a private bathroom or kitchen space, they worry about how to safely wash and boil the cup daily without family members discovering it.",
+      "plain": "Customers worry about how to safely wash and boil the cup daily without family members discovering it because they lack a private bathroom or kitchen space.",
+      "closest": 1,
+      "change": "provide clear guidance on use and sterilisation",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 6,
+      "as_written": "Extra cleaning routine disrupts daily life: People feel that having to clean and maintain the cup will add extra hassle to their current daily household routine.",
+      "plain": "Customers feel that having to clean and maintain the cup will add extra hassle to their current daily household routine.",
+      "closest": 1,
+      "change": "provide clear guidance on use and sterilisation",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 4,
+      "as_written": "Uncomfortable internal feeling: People feel uncomfortable, dirty, or scared about putting something inside their body.",
+      "plain": "Customers feel uncomfortable, dirty, or scared about putting something inside their body.",
+      "closest": 2,
+      "change": "make insertion and removal less painful and more comfortable",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 4,
+      "as_written": "Habit and no need for change: People are used to pads and have no problems with them, so they do not see any special need for this new item.",
+      "plain": "Customers are used to pads and have no problems with them, so they do not see any special need for this new item.",
+      "closest": 1,
+      "change": "provide clear guidance on use and sterilisation",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 3,
+      "as_written": "Difficulty cleaning in shared bathrooms: Washing and boiling the cup requires clean water and privacy, which is hard to find in shared family bathrooms or during long commutes away from home.",
+      "plain": "Customers find it hard to find clean water and privacy to wash and boil the cup in shared family bathrooms or during long commutes away from home.",
+      "closest": 1,
+      "change": "provide clear guidance on use and sterilisation",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 5,
+      "as_written": "Pain or discomfort during use: They fear the cup might press against sensitive areas or cause cramps, making it hard to sit through a long workday or college class.",
+      "plain": "Customers fear the cup might press against sensitive areas or cause cramps, making it hard to sit through a long workday or college class.",
+      "closest": 12,
+      "change": "ensure the product does not worsen cramps",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 8,
+      "as_written": "Inconvenience of frequent emptying in public: They worry about having to remove, empty, and reinsert the cup in dirty public or office toilets where there is no running water or privacy.",
+      "plain": "Customers worry about removing, emptying, and reinserting the cup in dirty public or office toilets without running water or privacy.",
+      "closest": 1,
+      "change": "Provide clear instructions and easy sterilisation methods",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 6,
+      "as_written": "Privacy and discreet delivery packaging: Having a menstrual product delivered to the house in a plain box might expose their private health choices to neighbors, delivery agents, or family members opening the parcel.",
+      "plain": "Customers fear that plain delivery packaging might expose their private health choices to neighbors, delivery agents, or family members opening the parcel.",
+      "closest": 1,
+      "change": "Provide clear instructions and easy sterilisation methods",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 8,
+      "as_written": "Worry about product damage and waste: People worry the cup might break or wear out, wasting the money spent.",
+      "plain": "Customers worry the cup might break or wear out, wasting the money spent.",
+      "closest": 13,
+      "change": "Assure the cup is durable and boiling will not damage it",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 9,
+      "as_written": "Difficulty explaining to family: People are worried about having to explain this new and private product to family members like their mother-in-law or husband, who might not easily accept it.",
+      "plain": "Customers are worried about having to explain this new and private product to family members who might not easily accept it.",
+      "closest": 1,
+      "change": "Provide clear instructions and easy sterilisation methods",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 3,
+      "as_written": "Habit and routine with current product: People are already used to their current routine and do not want to change to a new method.",
+      "plain": "Customers are already used to their current routine and do not want to change to a new method.",
+      "closest": 1,
+      "change": "Provide clear instructions and easy sterilisation methods",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 6,
+      "as_written": "Difficulty inserting and removing: People worry that they will struggle to put it in and take it out, especially since they have never used this type of product before.",
+      "plain": "Customers worry they will struggle to put it in and take it out, especially since they have never used this type of product before.",
+      "closest": 2,
+      "change": "Show it is comfortable to insert and remove and will not hurt",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 5,
+      "as_written": "Habit and anxiety about changing routine: People have a long-standing habit of using pads and feel anxious about learning and adapting to a completely new method.",
+      "plain": "Customers have a long-standing habit of using pads and feel anxious about learning and adapting to a completely new method.",
+      "closest": 1,
+      "change": "Provide clear instructions and easy sterilisation methods",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 7,
+      "as_written": "Unclear long-term durability: People do not know how many years the cup is designed to last, making the cost seem uncertain.",
+      "plain": "Customers do not know how many years the cup is designed to last, making the cost seem uncertain.",
+      "closest": 10,
+      "change": "Reduce the price or make it more affordable",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 10,
+      "as_written": "Hesitation about online payments: People are afraid to enter money or UPI details on unknown websites.",
+      "plain": "Customers are afraid to enter money or UPI details on unknown websites.",
+      "closest": 10,
+      "change": "Reduce the price or make it more affordable",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 4,
+      "as_written": "Family and in-law disapproval of internal products: Older relatives or husbands may view using an internal menstrual product as unnatural, unhygienic, or sexually inappropriate, causing conflict at home.",
+      "plain": "Customers fear older relatives or husbands may view using an internal menstrual product as unnatural, unhygienic, or sexually inappropriate, causing conflict at home.",
+      "closest": 1,
+      "change": "Provide clear instructions and easy sterilisation methods",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 3,
+      "as_written": "Fear of poor fit or leakage: People fear that the cup will not fit inside properly or will leak, and they do not want to take a risk with their hygiene.",
+      "plain": "Customers fear that the cup will not fit inside properly or will leak, and they do not want to take a risk with their hygiene.",
+      "closest": 5,
+      "change": "reassure it stays in during movement/strain",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 2,
+      "as_written": "Need for family approval: People cannot buy the product on their own because their entire family or spouse must agree and decide on all new expenses together.",
+      "plain": "Customers cannot buy the product on their own because their entire family or spouse must agree and decide on all new expenses together.",
+      "closest": 10,
+      "change": "lower the price",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 3,
+      "as_written": "Fear of leaks and embarrassment at work: They are anxious that if the cup shifts or leaks while working or commuting, it will ruin their clothes and cause public humiliation.",
+      "plain": "Customers are anxious that if the cup shifts or leaks while working or commuting, it will ruin their clothes and cause public humiliation.",
+      "closest": 4,
+      "change": "reassure it will not leak or spill",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 5,
+      "as_written": "Unnatural feel compared to pads: People feel that using this product goes against their nature and feels weird or unnatural because they are used to wearing pads.",
+      "plain": "Customers feel that using this product goes against their nature and feels weird or unnatural because they are used to wearing pads.",
+      "closest": 7,
+      "change": "reassure it does not affect virginity",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 10,
+      "as_written": "Interference with daily physical work: Women doing heavy household chores or manual labor fear the cup might dislodge, cause discomfort, or shift while bending and lifting.",
+      "plain": "Customers doing heavy household chores or manual labor fear the cup might dislodge, cause discomfort, or shift while bending and lifting.",
+      "closest": 5,
+      "change": "reassure it stays in during movement/strain",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 1,
+      "rank": 9,
+      "as_written": "Uncertainty about long-term value: People do not understand why the cup is necessary when pads already work.",
+      "plain": "Customers do not understand why the cup is necessary when pads already work.",
+      "closest": 6,
+      "change": "reassure it cannot get stuck",
+      "same": false
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 9,
+      "as_written": "Preference for familiar pad routines: They are used to the simple, throwaway convenience of pads and do not want to deal with learning a new routine, tracking their cycle closely, and managing cup removal times.",
+      "plain": "Customers are used to the simple, throwaway convenience of pads and do not want to deal with learning a new routine, tracking their cycle closely, and managing cup removal times.",
+      "closest": 1,
+      "change": "provide clear usage and cleaning instructions",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 7,
+      "as_written": "Inconvenience of online ordering: People are worried about delivery times, return difficulties, and the hassle of ordering online.",
+      "plain": "Customers are worried about delivery times, return difficulties, and the hassle of ordering online.",
+      "closest": 8,
+      "change": "reassure it is hygienic and easy to handle",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 9,
+      "as_written": "Cheaper alternative preference: People feel that a one-time rate of 380 rupees for a cup is quite high when they always use cheaper pads.",
+      "plain": "Customers feel that a one-time rate of 380 rupees for a cup is quite high when they always use cheaper pads.",
+      "closest": 10,
+      "change": "lower the price",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 7,
+      "as_written": "Doubts about hygiene and sterilization: They are unsure how to properly sterilize the silicone cup between cycles and worry that improper cleaning could lead to infections or bad odors.",
+      "plain": "Customers are unsure how to properly sterilize the silicone cup between cycles and worry that improper cleaning could lead to infections or bad odors.",
+      "closest": 1,
+      "change": "provide clear usage and cleaning instructions",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 3,
+      "rank": 7,
+      "as_written": "Unfamiliarity with online menstrual purchases: Ordering an intimate hygiene product online raises worries about package privacy, delivery boy seeing the contents, and online payment security.",
+      "plain": "Customers worry that ordering an intimate hygiene product online raises worries about package privacy, delivery boy seeing the contents, and online payment security.",
+      "closest": 1,
+      "change": "Provide clear instructions and education on use and sterilisation",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 1,
+      "rank": 3,
+      "as_written": "Need for family or husband approval: People must get permission or agreement from family elders or their husband before making the purchase.",
+      "plain": "Customers must get permission or agreement from family elders or their husband before making the purchase.",
+      "closest": 1,
+      "change": "Provide clear instructions and education on use and sterilisation",
+      "same": false
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 4,
+      "as_written": "Uncertainty about product lifespan and waste: People are concerned that if the cup breaks or wears out quickly, the one-time purchase of 380 rupees will be wasted.",
+      "plain": "Customers are concerned that if the cup breaks or wears out quickly, the one-time purchase of 380 rupees will be wasted.",
+      "closest": 13,
+      "change": "Assure the cup is durable and boiling will not damage it",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 4,
+      "as_written": "Risk of pain during use: People fear that inserting or removing the product will cause pain or physical discomfort.",
+      "plain": "Customers fear that inserting or removing the product will cause pain or physical discomfort.",
+      "closest": 2,
+      "change": "Reassure that insertion and removal will not hurt or be uncomfortable",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 2,
+      "rank": 9,
+      "as_written": "Uncertainty if the cup saves money over time: People do not understand how this one-time 380 rupee expense is better or cheaper than buying monthly pads.",
+      "plain": "Customers do not understand how this one-time 380 rupee expense is better or cheaper than buying monthly pads.",
+      "closest": 10,
+      "change": "Lower the price or show it is cost-effective",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 2,
+      "rank": 10,
+      "as_written": "Concerns about material safety and allergies: They worry that the silicone material might cause allergic reactions, irritation, or long-term health problems inside the body compared to the cotton-like feel of pads.",
+      "plain": "Customers worry that the silicone material might cause allergic reactions, irritation, or long-term health problems inside the body compared to the cotton-like feel of pads.",
+      "closest": 9,
+      "change": "Reassure the silicone is safe and will not cause rash or allergy",
+      "same": true
+    },
+    {
+      "system": "just_ask",
+      "run_no": 1,
+      "rank": 3,
+      "as_written": "Unclean washroom facilities: They worry about having to wash and reinsert the cup in public or office washrooms that lack running water, soap, or private cubicles.",
+      "plain": "Customers worry about having to wash and reinsert the cup in public or office washrooms that lack running water, soap, or private cubicles.",
+      "closest": 1,
+      "change": "Provide clear instructions and education on use and sterilisation",
+      "same": false
+    },
+    {
+      "system": "swarm",
+      "run_no": 2,
+      "rank": 1,
+      "as_written": "Doubt about cleaning and hygiene: People have doubts about how to properly clean the cup and maintain hygiene to keep it safe.",
+      "plain": "Customers have doubts about how to properly clean the cup and maintain hygiene to keep it safe.",
+      "closest": 1,
+      "change": "Provide clear instructions and education on use and sterilisation",
+      "same": true
+    },
+    {
+      "system": "no_personas",
+      "run_no": 3,
+      "rank": 5,
+      "as_written": "Difficulty inserting and removing: People worry that putting the product inside and taking it out will be hard or cause trouble.",
+      "plain": "Customers worry that putting the product inside and taking it out will be hard or cause trouble.",
+      "closest": 2,
+      "change": "Reassure that insertion and removal will not hurt or be uncomfortable",
+      "same": true
+    },
+    {
+      "system": "swarm",
+      "run_no": 3,
+      "rank": 7,
+      "as_written": "Difficulty of cleaning and maintenance: People are concerned that cleaning, sterilizing, and storing the product safely will be too complicated or time-consuming for their busy routines.",
+      "plain": "Customers are concerned that cleaning, sterilizing, and storing the product safely will be too complicated or time-consuming for their busy routines.",
+      "closest": 1,
+      "change": "Provide clear instructions and education on use and sterilisation",
+      "same": true
+    }
+  ],
+  "unusable": 0,
+  "rupees_with_gst": 6.7366908,
+  "public_sources": [
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC13160204/"
+  ]
+}

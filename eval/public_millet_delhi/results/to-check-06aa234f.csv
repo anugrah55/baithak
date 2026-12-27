@@ -1,0 +1,91 @@
+﻿row,guess,closest real objection,"same concern? y, n, or the number of a better match",if n: worth asking real people anyway? y or n,who marked this row? leave empty if you are the owner
+1,Customers worry that consuming this new mixed millet flour will negatively affect their blood sugar levels because they have diabetes.,10. I do not know what it is or what it is good for,n,y,Claude
+2,"Customers worry that the ₹160 per kg price is much higher than regular wheat flour, making it a poor value for money.",3. It is expensive,3,,Claude
+3,Customers must ask their wife for approval before buying because she decides together on groceries.,"1. Nobody else at home eats it, so I cannot either",n,n,Claude
+4,Customers state there is no nearby shop to easily buy this product.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+5,Customers are unsure if this specific flour will be regularly available at their usual East Delhi grocery shops.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+6,"Customers fear there is too much sugar or carbs, which could worsen their diabetes and blood pressure.","1. Nobody else at home eats it, so I cannot either",n,y,Claude
+7,Customers feel the ₹160 per kg price is too high compared to the cost of normal wheat flour.,3. It is expensive,3,,Claude
+8,"Customers fear family members might refuse to eat the rotis because the mix of bajra, jowar, and ragi tastes too different from regular wheat rotis.",4. I do not like the taste,1,,Claude
+9,Customers doubt whether the flour will actually control or lower their blood sugar because the label lacks full details and they have no doctor's advice on it.,"1. Nobody else at home eats it, so I cannot either",10,,Claude
+10,"Customers fear their children or elderly parents might refuse to eat these rotis, causing daily arguments at the dining table.","1. Nobody else at home eats it, so I cannot either",1,,Claude
+11,"Customers worry that the new flour will make the rotis hard, stiff, or difficult to roll out compared to normal wheat flour.",4. I do not like the taste,6,,Claude
+12,Customers worry about the quality and hygiene of the milling process because it is sold in local grocery shops without a big known brand name.,10. I do not know what it is or what it is good for,n,y,Claude
+13,Customers feel the 160 rupees per kg price seems quite high compared to normal flour when always comparing prices.,3. It is expensive,3,,Claude
+14,Customers are hesitant to risk their health because their doctor has not suggested trying anything new.,"9. It upsets my stomach, with bloating, indigestion or constipation",n,y,Claude
+15,"Customers are unsure if the family will like the different taste and texture of the millet mix, fearing they might refuse to eat it.",4. I do not like the taste,1,,Claude
+16,Customers do not want to risk upsetting their current diabetes management routine by experimenting with a new flour without medical clearance.,"9. It upsets my stomach, with bloating, indigestion or constipation",n,y,Claude
+17,Customers see no certainty about the quality or whether it is truly safe for diabetes beyond what is written on the packet.,10. I do not know what it is or what it is good for,n,y,Claude
+18,Customers worry family members used to old wheat flour may not like the taste of rotis made from this new mix.,4. I do not like the taste,1,,Claude
+19,Customers do not have enough time to regularly visit East Delhi shops to buy this.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+20,"Customers find it hard to regularly travel to East Delhi shops to buy this item due to work, fatigue, or busy schedules.","2. It is hard to find, because many shops do not sell it",2,,Claude
+21,"Customers feel paying ₹160 for a 1 kg pack is expensive compared to regular wheat atta, straining the monthly grocery budget.",3. It is expensive,3,,Claude
+22,Customers cannot spend cash or use UPI for this item without first discussing and getting agreement from their spouse.,"1. Nobody else at home eats it, so I cannot either",n,n,Claude
+23,Customers find having to pay in cash or manually enter a UPI ID every time they buy groceries is an extra hassle compared to monthly credit or subscription billing.,"1. Nobody else at home eats it, so I cannot either",n,y,Claude
+24,Customers find having to buy a full 1 kg pack upfront is risky when they are unsure if their household will actually like or tolerate the flour.,4. I do not like the taste,n,y,Claude
+25,Customers feel 160 rupees per kg is too expensive compared to normal flour.,3. It is expensive,3,,Claude
+26,Customers worry the mix of three millets might go rancid or attract pests faster than standard wheat flour if not consumed quickly in a humid Delhi climate.,"7. It does not keep, and turns bitter within about two weeks",7,,Claude
+27,"Customers cannot read the packaging to verify the exact quality, ingredients, or expiry date of the flour.",10. I do not know what it is or what it is good for,n,y,Claude
+28,Customers fear the mix will suddenly spike their blood sugar because their diabetes is hard to control.,"9. It upsets my stomach, with bloating, indigestion or constipation",n,y,Claude
+29,"Customers find these flours might not bind well with water, making it hard to roll smooth rotis without them breaking.","9. It upsets my stomach, with bloating, indigestion or constipation",6,,Claude
+30,Customers find going to the East Delhi shop to pay by cash or UPI will take extra time and hassle.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+31,"Customers doubt if switching to this flour will actually lower their blood sugar or blood pressure, or if it is just a marketing gimmick.",10. I do not know what it is or what it is good for,10,,Claude
+32,Customers fear the flour might contain hidden sweetness or high carbohydrates that could spike their sugar or pressure levels.,10. I do not know what it is or what it is good for,n,y,Claude
+33,"Customers fear the mixed millet flour will taste too different from regular wheat, and their family members will refuse to eat it.",4. I do not like the taste,1,,Claude
+34,"Customers find the grocery shop far away or not on their daily route, making frequent trips difficult due to time or health constraints.","2. It is hard to find, because many shops do not sell it",2,,Claude
+35,"Customers find family members accustomed to the soft, familiar taste of wheat rotis may reject the distinct earthy flavor of bajra, jowar, and ragi.",4. I do not like the taste,1,,Claude
+36,"Customers find the cost of ₹160 per kg is significantly more than regular wheat flour, making it difficult to afford within a tight monthly household budget.",3. It is expensive,3,,Claude
+37,Customers find there is no certainty that this will be regularly available at the East Delhi local shop.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+38,"Customers fear that because of diabetes, trying this new flour might suddenly spike blood sugar levels.",10. I do not know what it is or what it is good for,n,y,Claude
+39,Customers find the family is used to wheat rotis and might complain or refuse to eat if the millet taste and texture are unfamiliar.,4. I do not like the taste,1,,Claude
+40,Customers worry the flour might not lower their blood sugar or blood pressure enough to justify switching from their current diet.,10. I do not know what it is or what it is good for,10,,Claude
+41,"Customers find traveling to East Delhi shops to buy this flour is inconvenient, takes too much time, and does not fit into their busy or irregular schedule.","2. It is hard to find, because many shops do not sell it",2,,Claude
+42,Customers fear that switching to an unprescribed flour might interfere with their current diabetes or hypertension medication routines.,"9. It upsets my stomach, with bloating, indigestion or constipation",n,y,Claude
+43,"Customers find the product is not easily available in local East Delhi grocery shops, making regular purchases difficult.","2. It is hard to find, because many shops do not sell it",2,,Claude
+44,Customers find the glycemic index and carb levels of the millets confusing and risky for their sugar.,10. I do not know what it is or what it is good for,n,y,Claude
+45,"Customers fear mixing three different millets might make the rotis hard or taste bitter, ruining the daily meals their family expects.",4. I do not like the taste,4,,Claude
+46,Customers do not consume enough flour to finish a 1 kg pack before it goes bad or before they need to buy more because the large pack size does not fit usage.,"7. It does not keep, and turns bitter within about two weeks",7,,Claude
+47,Customers feel using the product is risky without medical advice because they have diabetes and fear the risk without medical advice.,"9. It upsets my stomach, with bloating, indigestion or constipation",n,y,Claude
+48,Customers find regularly buying this from an East Delhi shop difficult because it requires going out of the way and causes difficulty of regular purchase.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+49,"Customers find preparing soft rotis from this flour might require extra water, resting time, or rolling effort, making the daily morning routine more exhausting because daily cooking takes too long.",5. It takes too long to cook,5,,Claude
+50,"Customers cannot buy the item without asking their husband, wife, or elders because they share household financial decisions and family or elders must approve the purchase.","1. Nobody else at home eats it, so I cannot either",n,n,Claude
+51,"Customers worry consuming a mix of three millets daily might cause bloating, gas, or stomach discomfort over a month of regular use because it is too heavy or causes digestive issues.","9. It upsets my stomach, with bloating, indigestion or constipation",9,,Claude
+52,Customers are unsure if the specific 1 kg packs will be consistently in stock at East Delhi shops because of uncertain regular availability.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+53,"Customers find the ₹160 per kg price tag significantly more expensive than regular wheat flour, straining the buyer's limited budget because the price is too high.",3. It is expensive,3,,Claude
+54,Customers will struggle to find an alternative nearby to buy if the East Delhi shop runs out of this specific blend because it is hard to find replacement stock locally.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+55,Customers feel paying ₹160 for a kilo of flour is a waste when standard wheat atta costs much less and fills the stomach just as well because the price is too high compared to regular atta.,3. It is expensive,3,,Claude
+56,"Customers cannot determine the exact carbohydrate content of the three mixed millets, making it hard to manage their strict diabetic diet because of uncertainty about exact carb content.",10. I do not know what it is or what it is good for,n,y,Claude
+57,"Customers worry millets are known to be heavy, and eating them daily for a month might cause gas, acidity, or stomach pain because of digestive discomfort and bloating.","9. It upsets my stomach, with bloating, indigestion or constipation",9,,Claude
+58,Customers fear the family will not like the different taste and may stop eating the rotis because the taste is unfamiliar to family.,4. I do not like the taste,1,,Claude
+59,Customers worry the flour might attract moisture and spoil quickly in Delhi's humid weather because it contains ragi and other millets and has a short shelf life and spoilage.,"7. It does not keep, and turns bitter within about two weeks",7,,Claude
+60,Customers worry switching to this new flour will disrupt the established daily routine of making rotis and requires extra effort to manage because of difficulty managing new cooking routine.,5. It takes too long to cook,5,,Claude
+61,Customers worry the whole family deciding together risks wasting future stock if anyone dislikes the taste.,"1. Nobody else at home eats it, so I cannot either",1,,Claude
+62,Customers are unsure if local East Delhi grocery shops will consistently keep this special flour in stock.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+63,"Customers find the 160 rupees per kg rate far outside the budget when only 10,000 to 15,000 rupees are spent monthly.",3. It is expensive,3,,Claude
+64,"Customers fear millet flour spoils or goes rancid quickly in Delhi's heat, forcing them to throw away leftover flour within a month.","7. It does not keep, and turns bitter within about two weeks",7,,Claude
+65,Customers feel spending ₹160 on a single kilo of flour will severely strain their tight monthly household budget.,3. It is expensive,3,,Claude
+66,Customers with diabetes worry that eating this millet flour will unexpectedly raise their blood sugar levels.,10. I do not know what it is or what it is good for,n,y,Claude
+67,Customers find relying on specific East Delhi grocery shops makes restocking difficult if the store runs out of stock during the month.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+68,Customers are unsure if trying this new flour will upset their stomach or cause digestive problems since their bodies are used to regular wheat.,"9. It upsets my stomach, with bloating, indigestion or constipation",9,,Claude
+69,Customers worry that eating the millet mix might cause their blood sugar to suddenly rise because they already have high sugar or diabetes.,10. I do not know what it is or what it is good for,n,y,Claude
+70,Customers fear that eating this flour might suddenly spike their blood sugar due to hidden carbs or sugars.,10. I do not know what it is or what it is good for,n,y,Claude
+71,Customers doubt that simply switching flour will actually lower their blood sugar or blood pressure without strict medication and diet control.,10. I do not know what it is or what it is good for,10,,Claude
+72,Customers do not know how this new flour will affect their already fluctuating or high blood sugar levels.,10. I do not know what it is or what it is good for,n,y,Claude
+73,Customers worry that spouses or children will complain and waste the expensive flour since elders managing diabetes do not cook alone.,"1. Nobody else at home eats it, so I cannot either",1,,Claude
+74,Customers find spending ₹160 for a single kilogram makes it an expensive daily staple compared to regular wheat flour.,3. It is expensive,3,,Claude
+75,"Customers fear the new flour will taste different from normal wheat and might make the roti too hard, which their family may not like.",4. I do not like the taste,1,,Claude
+76,Customers worry they will struggle to get the right dough consistency and end up with broken or burnt rotis without clear instructions for rolling and cooking.,6. I do not know how to cook it,6,,Claude
+77,Customers are unsure if East Delhi shops will always have this specific item in stock when they go to buy it.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+78,"Customers are put off because their regular grocery shops do not stock this item, forcing them to search elsewhere.","2. It is hard to find, because many shops do not sell it",2,,Claude
+79,Customers find it difficult to buy the flour because the specific store in East Delhi is far from their home and not on their regular route.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+80,Customers are put off by having to go to the specific East Delhi shop just to pay via cash or UPI.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+81,Customers find daily roti preparation frustrating and time-consuming because the dough might be too stiff or dry to knead easily.,"1. Nobody else at home eats it, so I cannot either",5,,Claude
+82,Customers worry that replacing wheat with this millet blend will make their daily rotis stiff and difficult to roll or eat.,4. I do not like the taste,6,,Claude
+83,Customers are put off by conflicting advice from family doctors or elder relatives to stick to standard wheat flour.,"1. Nobody else at home eats it, so I cannot either",n,y,Claude
+84,Customers worry traveling to the East Delhi shop will cost extra time and transport money.,"2. It is hard to find, because many shops do not sell it",2,,Claude
+85,"Customers worry the buyer's wife might not like the taste and texture of the three-grain mix, causing daily arguments at home.","1. Nobody else at home eats it, so I cannot either",1,,Claude
+86,"Customers are worried because the glycemic index of the millet mix is unknown, making it risky for their diabetes.",6. I do not know how to cook it,n,y,Claude
+87,"Customers worry that if they travel or move, they won't be able to find this specific mix easily outside East Delhi.","2. It is hard to find, because many shops do not sell it",2,,Claude
+88,"Customers fear that eating this new flour could cause a sudden, unpredictable change in their blood sugar levels.",6. I do not know how to cook it,n,y,Claude
+89,"Customers are put off because the 1 kg pack might let in moisture or pests, ruining the flour before they can finish using it.","7. It does not keep, and turns bitter within about two weeks",7,,Claude
+90,Customers are put off by the hassle of having to pay via cash or UPI at the specific East Delhi store instead of their usual nearby shop.,"2. It is hard to find, because many shops do not sell it",2,,Claude
