@@ -456,3 +456,41 @@ The owner said "keep working on it dont ask me". Claude chose what to do next. T
 - **Why the web app:** it is the next step in the brief, and without it only people who use a terminal can try Baithak. Claude had advised to try the tool with two or three founders first. That advice stands, and this makes it easier.
 - **It runs on the owner's computer only.** It listens on 127.0.0.1, so other devices cannot open it. That is why it has no login. The brief asks for a login, a cost cap for each user and rate limits before it goes online, and for the owner's OK.
 - **Not covered by "dont ask me":** new spending beyond single normal runs, going online, and contact with anyone.
+
+### What it does
+
+A founder fills in the idea, checks how the AI will hear it, makes the report and notes what five real people said. These are the pages the brief lists for M2, and nothing more. The rehearsal is the same code as `baithak run`.
+
+- **Plain files, no database.** Each idea has a folder in `data/ideas/`, which git ignores. The replies that were paid for are in there too, because they contain the founder's text. So deleting the folder deletes everything.
+- **One piece of paid work at a time**, for at most ₹2. A report should cost less than ₹0.18. If something stops it, the page says why. The next try only pays for what is missing.
+- **Vague answers cost nothing.** The questions about a vague card now know their field, so the page shows them next to it.
+- **No dead end.** If the AI cannot put the idea in plain words, or there is no key, the founder's own words are used.
+- **An expired price list or a missing key is shown before anyone types.** The prices in `config/prices.yaml` end on 31 December 2026, so this will happen soon.
+- **An example report without a key.** It is the real run on the fictional tiffin of 28 December 2026.
+- **`today_they` is not in the form,** because a run never uses it.
+
+### Notes on real people
+
+- Saved only with a tick for consent, which the server checks and not only the page. The page gives a sentence to say first, in the language of the card.
+- The sentence says what the notes are for, that they have no name, and that people can have them deleted. It covers notes on that computer and nothing more. If M4 wants a model to read them, people must be asked for that.
+- Phone numbers, emails, UPI ids and the names the founder lists are taken out before saving. The list of names is not kept. Names that the founder forgets to list do stay in, so the page asks to leave them out.
+- Each note has its time, so that the founder can find it if that person wants it deleted.
+- Objections are saved one by one, in people's own words. M4 can compare them with the report later. The app does not do that yet.
+
+### Without a login
+
+Any website open in the same browser could try to send forms to a local server. So Baithak answers only to its own two names, 127.0.0.1 and localhost, refuses every form that did not come from its own pages, and cannot be put in a frame. Pages are not kept in the browser's cache, so deleted notes do not come back with the back button.
+
+### Small choices
+
+- **FastAPI, Jinja and htmx,** as the brief says. htmx 2.0.11 is only used for the progress, and everything else is plain forms. `httpx2` is only for the tests, because Starlette's test client now asks for it.
+- **The look:** a room washed with neel and a striped dhurrie, with a rule that means something. Dashed red is made up, solid green is real.
+- **The typeface** is Anek, for Latin letters. Hindi text uses the font of the device, which saves 254 KB. The rupee sign and the name of the app in Hindi come from a small file cut with `pyftsubset anek-devanagari-devanagari-standard-normal.woff2 --text="₹बैठक" --layout-features='*' --flavor=woff2`, from `@fontsource-variable/anek-devanagari` 6.0.0.
+
+### What was checked, and what was not
+
+- 44 tests for the web app. To see whether they notice, 24 safeguards were taken out one at a time. Each time a test failed.
+- Every page was looked at in Chrome at phone width (390 pixels), and some at desktop width and as a print.
+- The real command and the real Sarvam client ran against a pretend Sarvam server on the same computer.
+- The real tiffin report was made through the pages from saved replies. Building all this cost ₹0.
+- **Not checked:** a real phone, Safari and Firefox, a new idea with the real AI through the pages, and any founder. The gate of M2 is **not evaluated**.
