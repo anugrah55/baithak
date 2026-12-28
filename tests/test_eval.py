@@ -11,12 +11,13 @@ from baithak import cli, spending
 from baithak.card import load_card
 from baithak.errors import BaithakError
 from baithak.evals import evaluate
-from baithak.evals.business import business_folder, load_business, without_personal_details
+from baithak.evals.business import business_folder, load_business
 from baithak.evals.score import SYSTEMS
 from baithak.evals.sheet import read_sheet
 from baithak.llm.fake import FakeProvider, fake_reply
 from baithak.personas.people import Filters
 from baithak.prepare import Pitch, Prepared, fingerprint, load_prepared, save_prepared
+from baithak.privacy import without_personal_details
 from tests.conftest import TESTS
 from tests.crowd import crowd
 

@@ -4,8 +4,6 @@ The objections come from interviews or from public sources, such as a published 
 notes may lie in the same folder. Baithak never opens them.
 """
 
-import re
-from collections.abc import Sequence
 from pathlib import Path
 from typing import Annotated, Literal
 
@@ -15,14 +13,11 @@ from baithak import config
 from baithak.card import IdeaCard, load_card
 from baithak.config import Strict, Written, read_yaml_file
 from baithak.errors import BaithakError
+from baithak.privacy import without_personal_details
 
 CARD = "idea.yaml"
 OBJECTIONS = "real_objections.yaml"
 PUBLIC = "public_"  # git keeps folders in eval/ that start with this, and ignores all others
-
-CONTACT = re.compile(r"[\w.+-]*@[\w.-]+")  # emails, UPI ids and handles
-# Ten digits or more, unless a currency sign shows that it is a price range.
-PHONE = re.compile(r"((?:₹|\brs\.?|\binr)\s*)?\+?\d(?:[\s().-]{0,2}\d){9,14}(?!\d)", re.IGNORECASE)
 
 
 class RealObjections(Strict):
@@ -101,11 +96,3 @@ def load_business(path: Path) -> Business:
         ),
         public_sources=said.public_sources,
     )
-
-
-def without_personal_details(text: str, names: Sequence[str]) -> str:
-    text = CONTACT.sub("[contact]", text)
-    text = PHONE.sub(lambda found: found[0] if found[1] else "[phone]", text)
-    for name in sorted(names, key=len, reverse=True):
-        text = re.sub(rf"(?<!\w){re.escape(name)}(?!\w)", "[name]", text, flags=re.IGNORECASE)
-    return " ".join(text.split())
