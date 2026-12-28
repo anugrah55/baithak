@@ -19,7 +19,7 @@ uv run baithak run ideas/dabba.yaml     # estimated at under ₹0.21
 The last command shows its estimate first, and then writes `report.md` with:
 
 - the five riskiest assumptions, with a cheap test for each
-- everything the model named when it was asked three times for the ten likeliest objections, with repeats merged
+- everything the model named when it was asked three times for the ten likeliest objections, with similar ones grouped
 - five questions about what people really did last time, and whom to ask
 - what the report cannot tell you
 
@@ -63,7 +63,7 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
 
 Many separate answers repeat the same few reasons, such as the price. One question that asks for ten different reasons covers more. The simulated people also repeated what their description said, so our own assumptions came back as findings.
 
-So a run now asks the direct question three times and merges the lists. Together, the three lists held 9 of the 10 real objections to the flour, 10 of 13 to the cup and 7 of 14 to solar. That is 30 guesses and not ten, so it does not compare with the table. **Neither the merging nor the new report has been checked with real calls yet.**
+So a run now asks the direct question three times and groups what means the same. Together, the three lists held 9 of the 10 real objections to the flour, 10 of 13 to the cup and 7 of 14 to solar. That is 30 guesses and not ten, so it does not compare with the table. The grouping makes mistakes, so the report shows every line. In a check it put the fear of fraud under "hard to pay at once".
 
 Claude chose the studies and marked the matches. Nobody independent has checked them, and the model may have read the studies. The rules, the limits and what we changed are in [DECISIONS.md](DECISIONS.md).
 
@@ -117,7 +117,7 @@ uv run ruff format --check .
 
 - `config/` has the models, limits, prices and word lists. None of these are written in the code.
 - `src/baithak/llm/` has everything that talks to a model.
-- `src/baithak/objections.py` asks for likely objections and merges the lists. `rehearse.py` runs it all, and `report/` writes it up.
+- `src/baithak/objections.py` asks for likely objections and groups them. `rehearse.py` runs it all, and `report/` writes it up.
 - `src/baithak/evals/` has the baselines, the judge and the scoring.
 - `src/baithak/personas/` and `simulate/` have the simulated people, whom only an evaluation asks.
 - [DECISIONS.md](DECISIONS.md) says what was chosen and why. [CLAUDE.md](CLAUDE.md) has the rules every change must follow.

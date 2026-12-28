@@ -381,8 +381,9 @@ After the gate failed, the owner agreed to change Baithak: it finds objections b
 
 - **The same question as baseline A, three times.** It is in `objections.py`, and `baithak eval` uses it from there. So the question we tested is the one that ships. The three finished evaluations kept their setup ids, and reading them again gives the same scores.
 - **Why three lists.** On the marked lists, one held 7.3 of 10 real objections on millet, 5.7 of 13 on the cup and 5.3 of 14 on solar. Two together held 8.7, 8.0 and 6.3. Three held 9, 10 and 7. We counted this after the fact, and three lists are 30 guesses, so it does not compare with the ten guesses of the gate.
-- **The model only says which line repeats a line on an earlier list.** Code does the linking, counting and ordering, and `results.json` keeps all lines and links. When in doubt, the model is told to keep both. If this step fails, the report shows every line and says so.
-- **Every concern is shown.** Those on more lists come first, so a top ten would mostly be the first list again and hide what the other two add.
+- **The model only says which line repeats a line on an earlier list.** Code does the linking, counting and ordering. When in doubt, the model is told to keep both. If it gives no usable answer, the report shows the lines without groups and says so.
+- **No line is ever hidden.** The grouping failed its check (see the end of this file), so nothing may depend on it. The report shows every line in full under the concern it was grouped with, and both later prompts get every line too.
+- **There is no top ten.** Concerns on more lists come first, so a cut would mostly keep the first list and hide what the other two add.
 - **Being on three lists is not a sign that a reason is common.** On the cup, a reason that 56% gave in the study was on only one list. On solar, damage to the roof was on all three, and it is not among the reasons in the study. The report says what the number means.
 - **Lines about religion, caste or community are taken out in code,** unless the card itself uses the word, and the report says how many. None of the 90 lines so far had any.
 - **No download.** Only the filters needed the people file, and only an evaluation needs filters. If a card has a pitch but no filters, `baithak eval` adds them and leaves the pitch alone.
@@ -399,7 +400,7 @@ The old report is in the history, up to commit `f313313`.
 
 ### What is still open
 
-- **The merging has never run with real calls.** The rules for checking it are below.
+- **The grouping cannot be trusted alone.** It failed its check on solar, so a run shows every line.
 - **The new prompt for the five assumptions has not run with real calls either.**
 - **The M1 gate stays failed, and M2 stays closed** until the owner decides otherwise. A founder can put the same question to any chatbot, so this change makes a run cheaper, but it is no reason yet to build a web app.
 
@@ -412,3 +413,19 @@ Fixed before the first real call. `tests/try_the_merge.py` uses the direct lists
 3. **It has to merge.** On each offer the first list names one real objection twice, and no merging can take that out. At most two more repeats of real objections may be left. Without this rule, a merge that does nothing would pass.
 4. **Claude reads every concern with two or more lines.** 28 of the 90 lines match no real objection, so the numbers cannot show if one of those disappears into another concern.
 5. **The prompt may change on solar only.** Millet and the cup are then looked at once. If one of them fails, we say so and do not tune on it. The report then shows the other wordings under each concern, so that nothing is hidden.
+
+### What the check showed (28 December 2026)
+
+**Solar failed.** We tried four versions of the prompt, once each, and stopped there.
+
+| What the model was asked | Concerns left from 30 lines | Real objections hidden | Concerns that mix two real ones | Repeats left (at most 3) |
+|---|---|---|---|---|
+| 1. What would settle each new line, and which earlier line that also settles | 11 | 1 | 1 | 1 |
+| 2. The same, but first what would settle each line of the first list | 10 | 2 | 2 | 1 |
+| 3. Like the judge: the closest line, what would settle it, and same or not | 12 | 1 | 1 | 2 |
+| 4. First what would settle every listed line, then what that leaves open for the new one | 20 | 1 | 1 | 6 |
+
+- **The same mistake every time.** "Making a large bank transfer to an unknown company feels risky, and families fear losing their money to fraud" went under "Making a large bank transfer upfront is harder to manage than small monthly EMIs". So the study's "I do not know which solar company I can trust" was hidden.
+- **Why it happens.** The model goes by the topic. In version 3 it wrote a change that covers both, "secure payment methods or small monthly EMIs". In version 4 it fell into a rhythm: ten times "nothing is left open", and then ten times "they still worry".
+- **Why we stopped.** A fifth version would be fitted to this one pair. And this kind of question is not answered reliably enough: in the evaluation, the judge agreed with the marks on 204 of 270 lines, and it found a match for 23 of the 103 lines that have none.
+- **What we did instead.** Version 1 stays, because it is the simplest and no other did better. A wrong group no longer hides anything, as rule 5 had planned for the other two offers.
