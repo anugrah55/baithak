@@ -64,7 +64,7 @@ LANG = {"english": "en-IN", "hinglish": "hi-Latn", "hindi": "hi"}  # for screen 
 
 templates = Jinja2Templates(directory=HERE / "templates")
 templates.env.globals.update(words=words, forms=forms, LANG=LANG)
-templates.env.filters["day"] = lambda day: f"{day.day} {day:%B %Y}"
+templates.env.filters["when"] = lambda time: f"{time.day} {time:%B %Y, %H:%M}"
 router = APIRouter()
 
 

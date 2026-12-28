@@ -407,7 +407,7 @@ def saved_notes(project, idea):
 def test_notes_are_saved_without_names_and_contact_details(founder, with_report, project):
     page = founder.send(f"{with_report}/people", **NOTES)
     [saved] = saved_notes(project, with_report)
-    assert saved["consent"] is True and saved["written_on"] == str(date.today())
+    assert saved["consent"] is True and saved["written_at"].startswith(str(date.today()))
     assert saved["answers"] == [
         {"question": "FAKE question 1?", "said": "[name] cooks at night. Call [phone]"}
     ]

@@ -10,7 +10,7 @@ import secrets
 import shutil
 from collections.abc import Sequence
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import datetime
 from pathlib import Path
 from typing import Literal
 
@@ -38,7 +38,7 @@ class Interview(Strict):
     """What one real person said. Names and contact details are out before this is saved."""
 
     id: str
-    written_on: date
+    written_at: datetime  # helps to find the notes of somebody who wants them deleted
     consent: Literal[True]  # to notes on this computer, and to nothing more
     answers: tuple[Answer, ...] = ()
     put_off: tuple[Written, ...] = ()  # one line for each thing they had against the idea
@@ -117,7 +117,7 @@ class Idea:
         against = [without_personal_details(line, names) for line in put_off]
         interview = Interview(
             id=_new_name(),
-            written_on=date.today(),
+            written_at=datetime.now().replace(microsecond=0),
             consent=True,
             answers=tuple(Answer(question=question, said=said) for question, said in heard if said),
             put_off=tuple(line for line in against if line),

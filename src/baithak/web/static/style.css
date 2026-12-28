@@ -129,6 +129,7 @@ button, .button {
 button:hover, .button:hover { background: #1a3174; }
 button:disabled { background: var(--line); color: var(--ink); cursor: not-allowed; }
 button.quiet { background: none; color: var(--neel); box-shadow: inset 0 0 0 2px var(--neel); margin-bottom: 1.7rem; }
+button.quiet:disabled { color: var(--soft); box-shadow: inset 0 0 0 2px var(--line); }
 button.danger { background: var(--lal); }
 .act { margin-top: 2rem; }
 .act .hint { margin-top: .7rem; }

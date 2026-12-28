@@ -46,7 +46,7 @@
 {% endif %}
 {% for one in heard %}
 <article class="person for-real">
-  <h3>Real person, {{ one.written_on | day }}</h3>
+  <h3>Real person, {{ one.written_at | when }}</h3>
   {% if one.put_off %}<p><strong>What they have against it</strong></p>
   <ul>{% for line in one.put_off %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
   {% if one.answers %}<dl>{% for answer in one.answers %}<dt lang="{{ lang }}">{{ answer.question }}</dt><dd>{{ answer.said }}</dd>{% endfor %}</dl>{% endif %}
