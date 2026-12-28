@@ -401,6 +401,8 @@ The old report is in the history, up to commit `f313313`.
 ### What is still open
 
 - **The two later prompts have only run on the tiffin card.** Nothing tests yet whether the five assumptions are the right ones.
+- **A test can miss its assumption.** In the last tiffin report, the first assumption is about paying ₹2,600 upfront, but its test lets people pay after a week.
+- **An interview question can still assume too much.** The fifth one asks what was on their mind when the lunch reached them, as if it had been delivered. The prompt forbids that. We added no word check, because the one for "would" did more harm than good.
 - **The M1 gate stays failed, and M2 stays closed** until the owner decides otherwise. A founder can put the same question to any chatbot, so this change makes a run cheaper, but it is no reason yet to build a web app.
 
 ### How the merging was to be checked
@@ -441,7 +443,8 @@ Version 1 was the simplest, and no other did better. So we looked at the other t
 
 ### The tiffin report after that (28 December 2026)
 
-- **The price is now the first assumption.** All five are about different worries, and each one points to every line behind it.
+- **The price is now the first assumption,** and all five are about different worries.
+- **The links to the concerns are incomplete.** The assumption about paying upfront leaves out both lines on getting money back, and "No Sunday delivery" is linked to the one about the fixed menu. So they are a help for finding lines, and nothing else depends on them.
 - **The tests became concrete.** At first, four of five asked what people "would" do. The prompt now shows the difference with an example.
 - **A check that refused the word "would" is gone again.** It threw away a good list of five because of one sentence, "instead of asking what they would do". For the interview questions the brief asks for that rule, and there it stays, with standard questions to fall back on.
-- **Cost:** about ₹0.12 with GST for a whole run, by adding up the calls of the last report. All the real calls of 28 December, for the checks and four tiffin reports, cost ₹0.59 of the approved ₹1.
+- **Cost:** about ₹0.14 with GST for a whole run, counting every call of the last report as if nothing had been saved before. All the real calls of 28 December, for the checks and four tiffin reports, cost ₹0.59 of the approved ₹1.

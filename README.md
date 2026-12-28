@@ -13,7 +13,7 @@ git clone git@github.com:anugrah55/baithak.git
 cd baithak
 uv sync
 cp .env.example .env                    # then open .env and add your key
-uv run baithak run ideas/dabba.yaml     # about ₹0.12
+uv run baithak run ideas/dabba.yaml     # about ₹0.14
 ```
 
 The last command shows its estimate first, and then writes `report.md` with:
