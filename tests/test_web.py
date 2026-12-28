@@ -1,16 +1,19 @@
 import asyncio
 import json
 import re
+import socket
 import time
 from datetime import date
 from decimal import Decimal
 from html import unescape
 
 import pytest
+import uvicorn
 import yaml
 from fastapi.testclient import TestClient
+from typer.testing import CliRunner
 
-from baithak import spending
+from baithak import cli, spending
 from baithak.errors import ProviderError
 from baithak.llm.fake import FakeProvider, fake_reply
 from baithak.report import words
@@ -519,3 +522,37 @@ def test_only_real_ideas_can_be_opened(founder, name):
     answer = founder.browser.get(f"/ideas/{name}/idea")
     assert answer.status_code == 404
     assert "Traceback" not in answer.text
+
+
+# The command
+
+
+def test_only_this_computer_can_open_it(monkeypatch):
+    """There is no login, so nobody else may reach it."""
+    listening, opened = [], []
+    monkeypatch.setattr(
+        uvicorn.Server, "run", lambda server, sockets: listening.append(sockets[0].getsockname())
+    )
+    monkeypatch.setattr(cli.typer, "launch", opened.append)
+    result = CliRunner().invoke(cli.app, ["web", "--port", str(free_port())])
+    assert result.exit_code == 0, result.output
+    [(address, port)] = listening
+    assert address == "127.0.0.1"
+    assert opened == [f"http://127.0.0.1:{port}"]
+    assert opened[0] in result.output and "Your ideas and notes are saved." in result.output
+
+
+def test_a_port_that_is_in_use_is_explained():
+    with socket.socket() as other:
+        other.bind(("127.0.0.1", 0))
+        other.listen()
+        port = other.getsockname()[1]
+        result = CliRunner().invoke(cli.app, ["web", "--no-open", "--port", str(port)])
+    assert result.exit_code == 1
+    assert f"Port {port} is in use." in result.output and "--port" in result.output
+
+
+def free_port() -> int:
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        return probe.getsockname()[1]

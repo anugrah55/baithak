@@ -17,7 +17,8 @@
 {% if problems %}
 <div class="notice" role="alert"><p>These notes are not saved yet. Please look at the marked parts.</p></div>
 {% endif %}
-<form method="post" action="/ideas/{{ idea.id }}/people">
+{# Without autocomplete="off", the browser would remember the names. #}
+<form method="post" action="/ideas/{{ idea.id }}/people" autocomplete="off">
   <h2>Notes on one person</h2>
   <p class="hint">Keep out their name, phone number and workplace. Notes stay on this computer, and no AI reads them.</p>
   {% if problems.said %}<p class="problem" id="said-problem">{{ problems.said }}</p>{% endif %}
