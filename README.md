@@ -29,7 +29,7 @@ A report has:
 
 The last page is for talking to those people. It has the five questions, a sentence that asks for consent, and room for your notes. Print it to take it along.
 
-On every page, a dashed red edge means that the AI made it up, and a solid green edge is about real people.
+On every page, a dashed red edge marks what the AI imagines about customers. A solid green edge marks what to do with real people, and what they told you. The tests, the questions and the tip on whom to find come from the AI too.
 
 The pages run on your computer only. There is no login, so they are not made for the internet or for other devices in your network.
 

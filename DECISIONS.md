@@ -484,12 +484,12 @@ Any website open in the same browser could try to send forms to a local server. 
 ### Small choices
 
 - **FastAPI, Jinja and htmx,** as the brief says. htmx 2.0.11 is only used for the progress, and everything else is plain forms. `httpx2` is only for the tests, because Starlette's test client now asks for it.
-- **The look:** a room washed with neel and a striped dhurrie, with a rule that means something. Dashed red is made up, solid green is real.
+- **The look:** a room washed with neel and a striped dhurrie, with a rule that means something. Dashed red is what the AI imagines about customers. Solid green is what to do with real people, and what they said. The AI writes the tests and the questions too, so the report and the page for people both say so.
 - **The typeface** is Anek, for Latin letters. Hindi text uses the font of the device, which saves 254 KB. The rupee sign and the name of the app in Hindi come from a small file cut with `pyftsubset anek-devanagari-devanagari-standard-normal.woff2 --text="₹बैठक" --layout-features='*' --flavor=woff2`, from `@fontsource-variable/anek-devanagari` 6.0.0.
 
 ### What was checked, and what was not
 
-- 44 tests for the web app. To see whether they notice, 24 safeguards were taken out one at a time. Each time a test failed.
+- 45 tests for the web app. To see whether they notice, 27 safeguards were taken out one at a time. For 26 of them a test failed. Without the last one, which stops paid work when the app closes, the tests never ended.
 - Every page was looked at in Chrome at phone width (390 pixels), and some at desktop width and as a print.
 - The real command and the real Sarvam client ran against a pretend Sarvam server on the same computer.
 - The real tiffin report was made through the pages from saved replies. Building all this cost ₹0.

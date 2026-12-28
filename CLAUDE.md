@@ -38,7 +38,7 @@ The scoring details fixed before any results are in `DECISIONS.md`. Before an ev
 - It can spend money and delete notes, so it refuses other host names, forms from other websites and frames. Keep the tests for that.
 - Notes on real people are in `data/ideas/<idea>/interviews/`. Never open them yourself, and never send them to a model. People agreed to notes on that computer and to nothing more, so M4 needs a new question for consent.
 - Everything about an idea stays in its folder, paid replies included. Then deleting the folder deletes all of it.
-- A dashed red edge means made up by the AI. A solid green edge means real people. Every page keeps to that.
+- A dashed red edge marks what the AI imagines about customers. A solid green edge marks what to do with real people, and what they said. The AI writes some of that too (cheapest tests, whom to find, questions), so the page must say who wrote it. Green never means that something is true.
 - The report's label, headings and limits are in `report/words.py`, for the text file and the page alike. The page shows every line, as the file does.
 - Pages load nothing from other websites. They work without JavaScript, which only adds the live progress and small helps.
 - Its gate, "a founder can use it without my help", is **not evaluated**. No founder has tried it.
