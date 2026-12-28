@@ -25,7 +25,8 @@ The question: does asking many personas find real objections better than just as
 - **Tuning:** tune prompts on business 1 only. Do not touch the others until the final comparison. For the public sources, only the three changes listed in `DECISIONS.md` are allowed.
 - **Pass:** the swarm's mean recall@10 beats both baselines on every business not tuned on. This is a direction, not proof.
 - **Fail:** stop, say so plainly and suggest changes. Do not start M2, and do not change the scoring to make it pass.
-- **Result on 27 December 2026: failed.** The swarm lost to both baselines on both kept-back offers. M2 stays closed until the owner decides how to go on. The reasons and suggestions are in `DECISIONS.md`.
+- **Result on 27 December 2026: failed.** The swarm lost to both baselines on both kept-back offers. The reasons and suggestions are in `DECISIONS.md`.
+- **Why M2 exists although the gate failed:** on 28 December 2026 the owner said "keep working on it dont ask me". Claude then chose the web app as the next step. The gate is still failed. M2 runs on the owner's computer only. Putting it online needs a login, a cost cap for each user, rate limits and the owner's OK.
 - **What changed then, by the owner's decision:** `baithak run` asks the model directly, three times, and shows every line under its own heading. Never let a model merge, group or drop lines: when it did, it hid a real objection on all three offers, and "too expensive" on the tiffin. The simulated people are only in `baithak eval`. Give them no other job without a test on new studies.
 - **No notes yet:** use fixtures whose names start with `FAKE_` and report the gate as **not evaluated**.
 

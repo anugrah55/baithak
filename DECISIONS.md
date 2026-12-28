@@ -448,3 +448,11 @@ Version 1 was the simplest, and no other did better. So we looked at the other t
 - **The tests became concrete.** At first, four of five asked what people "would" do. The prompt now shows the difference with an example.
 - **A check that refused the word "would" is gone again.** It threw away a good list of five because of one sentence, "instead of asking what they would do". For the interview questions the brief asks for that rule, and there it stays, with standard questions to fall back on.
 - **Cost:** about ₹0.14 with GST for a whole run, counting every call of the last report as if nothing had been saved before. All the real calls of 28 December, for the checks and four tiffin reports, cost ₹0.59 of the approved ₹1.
+
+## M2: the web app (28 December 2026)
+
+The owner said "keep working on it dont ask me". Claude chose what to do next. The gate of M1 is still failed, and nobody has declared it passed.
+
+- **Why the web app:** it is the next step in the brief, and without it only people who use a terminal can try Baithak. Claude had advised to try the tool with two or three founders first. That advice stands, and this makes it easier.
+- **It runs on the owner's computer only.** It listens on 127.0.0.1, so other devices cannot open it. That is why it has no login. The brief asks for a login, a cost cap for each user and rate limits before it goes online, and for the owner's OK.
+- **Not covered by "dont ask me":** new spending beyond single normal runs, going online, and contact with anyone.
