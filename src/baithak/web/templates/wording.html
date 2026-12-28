@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% from "_parts.html" import blocked_notice, field %}
+{% set here = "wording" %}
+{% macro wrote(own, now) %}{% if own != now %}You wrote: {{ own }}{% endif %}{% endmacro %}
+{% block title %}Check the wording: {{ idea.card.name }} | Baithak{% endblock %}
+{% block content %}
+<h1>Is this what you offer?</h1>
+{{ blocked_notice(blocked) }}
+{% if went_wrong or stopped %}
+<div class="notice" role="alert">
+  {% if went_wrong %}<p>{{ went_wrong }}</p>{% endif %}
+  {% if stopped %}<p>The last report was not finished. What was paid for is saved, so starting again only asks for the rest.</p>{% endif %}
+</div>
+{% endif %}
+{% if own_words %}
+<p>These are still your own words. Take out praise such as “best” or “tasty”, or let the AI do it.</p>
+<form method="post" action="/ideas/{{ idea.id }}/reword"><button class="quiet"{% if blocked %} disabled{% endif %}>Let the AI put it in plain words</button></form>
+{% else %}
+<p>The AI looks for objections to exactly this. If something is wrong or missing, change it.</p>
+{% endif %}
+<form method="post">
+  {{ field("what_it_is", "What it is", typed, problems, wrote(idea.card.what_it_is, typed.what_it_is), rows=3, longest=forms.LONGEST.what_it_is) }}
+  {{ field("where", "Where", typed, problems, longest=2 * forms.LONGEST.city) }}
+  {{ field("channel", "How to get it", typed, problems, wrote(idea.card.channel, typed.channel), rows=2, longest=forms.LONGEST.channel) }}
+  {{ field("price", "Price", typed, problems, longest=forms.LONGEST.price) }}
+  <dl class="fixed">
+    <dt>Who it is for</dt>
+    <dd>{{ idea.card.target }} <a href="/ideas/{{ idea.id }}/idea#target">Change</a></dd>
+  </dl>
+  <div class="act">
+    <button{% if blocked %} disabled{% endif %}>Make the report</button>
+    <p class="hint">{{ calls }} questions to the AI, likely under {{ likely }} with tax. Answers you already paid for are free. It stops before {{ cap }}.</p>
+  </div>
+</form>
+{% endblock %}

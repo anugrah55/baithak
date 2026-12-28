@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_parts.html" import blocked_notice, choice, field %}
+{% set here = "idea" %}
+{% set longest = forms.LONGEST %}
+{% block title %}{{ idea.card.name if idea else "Your idea" }} | Baithak{% endblock %}
+{% block top %}{% if idea %}<a href="/new">New idea</a>{% elif not first %}<a href="/">Your ideas</a>{% endif %}{% endblock %}
+{% block content %}
+{% if first %}
+<h1>Rehearse your idea before you ask real people</h1>
+<p class="lead">Describe what you want to sell. An AI lists what may put people off, what has to be true for the idea to work, and five questions to ask real people.</p>
+<p>It only guesses. It cannot tell you whether people will buy.</p>
+<p><a href="/example">See an example report</a></p>
+{% endif %}
+{{ blocked_notice(blocked) }}
+{% if problems %}
+<div class="notice" role="alert"><p>{{ problems.busy or "Nothing is saved yet. Please look at the marked answers." }}</p></div>
+{% endif %}
+<form method="post" action="{{ "/ideas/" ~ idea.id ~ "/idea" if idea else "/new" }}">
+  {% if first %}<h2>Your idea</h2>{% else %}<h1>{{ "Change your idea" if idea else "Your idea" }}</h1>{% endif %}
+  {{ field("name", "What do you call it?", typed, problems, "For example: Ghar Dabba", longest=longest.name) }}
+  {{ field("what_it_is", "What does a customer get, and how often?", typed, problems, "For example: Home-cooked lunch tiffin delivered to the office, Monday to Saturday", rows=3, longest=longest.what_it_is) }}
+  {{ field("price", "What does it cost?", typed, problems, "For example: ₹2,600 per month", longest=longest.price) }}
+  {{ field("target", "Who needs it most?", typed, problems, "Their work, age or situation. For example: Office-goers living away from family", rows=2, longest=longest.target) }}
+  {{ field("city", "In which town or village?", typed, problems, longest=longest.city) }}
+  <div class="field{% if problems.state %} wrong{% endif %}">
+    <label for="state">In which state?</label>
+    {% if problems.state %}<p class="problem" id="state-problem">{{ problems.state }}</p>{% endif %}
+    <select id="state" name="state" required{% if problems.state %} aria-invalid="true" aria-describedby="state-problem"{% endif %}>
+      <option value="">Choose a state</option>
+      {% for state in forms.STATES %}
+      <option{% if typed.state == state %} selected{% endif %}>{{ state }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  {{ choice("zone", "What kind of place is it?", forms.CHOICES.zone, typed, problems) }}
+  {{ field("channel", "How do people order, and how do they pay?", typed, problems, "For example: Orders on WhatsApp, payment by UPI", rows=2, longest=longest.channel) }}
+  {{ choice("language", "Which language do you speak with customers?", forms.CHOICES.language, typed, problems, "The five questions to ask will be in this language.") }}
+  {{ field("want_to_learn", "What do you most want to find out?", typed, problems, "One thing on each line. For example: Is paying monthly a problem?", rows=3, longest=longest.want_to_learn, optional=true) }}
+  <div class="act">
+    <button>Next: check the wording</button>
+    <p class="hint">An AI puts your idea in plain words first. That costs {{ likely }}.</p>
+  </div>
+</form>
+{% if idea %}
+<p class="away"><a href="/ideas/{{ idea.id }}/delete">Delete this idea</a></p>
+{% endif %}
+{% endblock %}

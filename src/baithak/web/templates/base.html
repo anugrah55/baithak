@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Baithak{% endblock %}</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/page.js" defer></script>
+  {% block head %}{% endblock %}
+</head>
+<body>
+  <header class="top">
+    <a class="name" href="/"><span lang="hi">बैठक</span> Baithak</a>
+    {% block top %}<a href="/new">New idea</a>{% endblock %}
+  </header>
+  <div class="rug" aria-hidden="true"></div>
+  {% if idea %}
+  <nav class="tabs" aria-label="{{ idea.card.name }}">
+    {% for path, label, ready in [
+      ("idea", "Idea", true),
+      ("wording", "Wording", true),
+      ("report", "Report", idea.report_folder),
+      ("people", "People", idea.report_folder),
+    ] %}
+    {% if ready %}
+    <a href="/ideas/{{ idea.id }}/{{ path }}"{% if path == here %} aria-current="page"{% endif %}>{{ label }}</a>
+    {% else %}
+    <span>{{ label }}</span>
+    {% endif %}
+    {% endfor %}
+  </nav>
+  {% endif %}
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

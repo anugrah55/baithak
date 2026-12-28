@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% set here = "" %}
+{% set heard = idea.interviews | length %}
+{% block title %}Delete {{ idea.card.name }}? | Baithak{% endblock %}
+{% block content %}
+<h1>Delete {{ idea.card.name }}?</h1>
+<p>This deletes the idea, its reports and the answers you paid for{% if heard %}, and your notes on {{ heard }} {{ "person" if heard == 1 else "people" }}{% endif %}. It cannot be undone.</p>
+<p>Backups of this computer may still have a copy. Sarvam, the AI service, may keep what the AI was told about the idea, but it never got your notes.</p>
+<form method="post" class="act"><button class="danger">Delete for good</button> <a href="/ideas/{{ idea.id }}">Keep it</a></form>
+{% endblock %}

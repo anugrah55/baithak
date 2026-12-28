@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% from "_parts.html" import field %}
+{% set here = "people" %}
+{% set heard = idea.interviews %}
+{% block title %}Ask five real people: {{ idea.card.name }} | Baithak{% endblock %}
+{% block content %}
+<h1>Ask five real people</h1>
+<p class="count" aria-label="You talked to {{ heard | length }} of 5 people">
+  {%- for n in range([5, heard | length] | max) %}<i{% if n < heard | length %} class="met"{% endif %}></i>{% endfor %}
+  <span>You talked to {{ heard | length }} of 5</span>
+</p>
+<div class="for-real">
+  <p><strong>Whom to find</strong><br>{{ guide.whom_to_find }}</p>
+  <p><strong>How to ask</strong><br>{{ words.HOW_TO_ASK }}</p>
+  <p><strong>Say this before you start</strong><br><q lang="{{ lang }}">{{ may_i }}</q></p>
+</div>
+{% if problems %}
+<div class="notice" role="alert"><p>These notes are not saved yet. Please look at the marked parts.</p></div>
+{% endif %}
+<form method="post" action="/ideas/{{ idea.id }}/people">
+  <h2>Notes on one person</h2>
+  <p class="hint">Keep out their name, phone number and workplace. Notes stay on this computer, and no AI reads them.</p>
+  {% if problems.said %}<p class="problem" id="said-problem">{{ problems.said }}</p>{% endif %}
+  <ol class="questions">
+    {% for question in guide.questions %}
+    <li>
+      <label for="said-{{ loop.index }}" lang="{{ lang }}">{{ question }}</label>
+      <input type="hidden" name="question" value="{{ question }}">
+      <textarea id="said-{{ loop.index }}" name="said" rows="2" maxlength="{{ longest }}"{% if problems.said %} aria-describedby="said-problem"{% endif %}>
+{{ (typed.said or [])[loop.index0] or "" }}</textarea>
+    </li>
+    {% endfor %}
+  </ol>
+  {{ field("put_off", "Now tell them your idea. What do they have against it?", typed, problems, "In their words, one thing on each line.", rows=4, longest=longest, optional=true) }}
+  {{ field("names", "Did you write any names above?", typed, problems, "Put them here with commas between them. They are taken out before saving, and this list is not kept. Phone numbers and emails are taken out too.", longest=longest, optional=true) }}
+  <div class="field{% if problems.consent %} wrong{% endif %}">
+    {% if problems.consent %}<p class="problem" id="consent-problem">{{ problems.consent }}</p>{% endif %}
+    <label class="tick"><input type="checkbox" name="consent" value="yes" required{% if typed.consent %} checked{% endif %}{% if problems.consent %} aria-invalid="true" aria-describedby="consent-problem"{% endif %}><span>They agreed that I keep these notes on this computer.</span></label>
+  </div>
+  <div class="act"><button>Save these notes</button></div>
+</form>
+<section id="heard">
+<h2>What people told you</h2>
+{% if heard | length >= 5 %}
+<p>That is five people. Read <a href="/ideas/{{ idea.id }}/report#concerns">your report</a> again. What did they say that is not in it?</p>
+{% endif %}
+{% for one in heard %}
+<article class="person for-real">
+  <h3>Real person, {{ one.written_on | day }}</h3>
+  {% if one.put_off %}<p><strong>What they have against it</strong></p>
+  <ul>{% for line in one.put_off %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+  {% if one.answers %}<dl>{% for answer in one.answers %}<dt lang="{{ lang }}">{{ answer.question }}</dt><dd>{{ answer.said }}</dd>{% endfor %}</dl>{% endif %}
+  <details>
+    <summary>Delete these notes</summary>
+    <form method="post" action="/ideas/{{ idea.id }}/people/{{ one.id }}/delete"><p>This cannot be undone.</p><button class="danger">Delete for good</button></form>
+  </details>
+</article>
+{% else %}
+<p>Nobody yet. Your notes will be here.</p>
+{% endfor %}
+</section>
+{% endblock %}

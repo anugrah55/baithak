@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% from "_parts.html" import simulated %}
+{% set here = "report" %}
+{% set lang = LANG[results.card.language] %}
+{% block title %}Simulated report: {{ results.card.name }} | Baithak{% endblock %}
+{% block content %}
+{% if not idea %}
+<div class="notice"><p><strong>This is an example.</strong> {{ results.card.name }} is a made-up business. The report is from a real run of Baithak. <a href="/new">Write down your own idea</a></p></div>
+{% elif not idea.has_a_current_report %}
+<div class="notice"><p>You changed the idea after this report. <a href="/ideas/{{ idea.id }}/wording">Make a new one</a></p></div>
+{% endif %}
+<h1>{{ results.card.name }}: what to check with real people</h1>
+<div class="banner">
+  <p class="stamp">{{ words.SIMULATED }}</p>
+  <p>{{ words.USE }}</p>
+  <p class="hint">{{ words.who_wrote_it(results) }}</p>
+</div>
+<nav class="contents" aria-label="In this report">
+  <a href="#test">{{ words.ASSUMPTIONS }}</a>
+  <a href="#concerns">{{ words.CONCERNS }}</a>
+  <a href="#ask">{{ words.ASK }}</a>
+</nav>
+
+<h2 id="test">{{ words.ASSUMPTIONS }}</h2>
+{% if results.assumptions is none %}
+<p>{{ words.NO_ASSUMPTIONS }}{% if idea %} You can also <a href="/ideas/{{ idea.id }}/wording">make the report again</a>. Only the missing part costs money.{% endif %}</p>
+{% else %}
+<ol class="assumptions">
+  {% for one in results.assumptions %}
+  <li>
+    <h3>{{ one.must_be_true }}</h3>
+    <div class="made-up">
+      <p><strong>Why it is risky</strong> {{ simulated() }}<br>{{ one.why_it_is_risky }}</p>
+      <details>
+        <summary>Concerns behind it: {{ one.concerns | join(", ") }}</summary>
+        <ul>{% for letter in one.concerns %}<li><a href="#{{ letter }}">{{ letter }}. {{ names[letter] }}</a></li>{% endfor %}</ul>
+      </details>
+    </div>
+    <div class="for-real"><p><strong>Cheapest test</strong><br>{{ one.cheap_test }}</p></div>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+
+<h2 id="concerns">{{ words.CONCERNS }} {{ simulated() }}</h2>
+<p>{{ words.ABOUT_THE_LISTS }}</p>
+<ul class="concerns made-up">
+  {% for one in results.concerns %}
+  <li id="{{ one.letter }}"><b class="letter">{{ one.letter }}</b><div><h3>{{ one.name }}</h3><p>{{ one.concern }}</p></div></li>
+  {% endfor %}
+</ul>
+{% if words.left_out(results) %}<p>{{ words.left_out(results) }}</p>{% endif %}
+
+<h2 id="ask">{{ words.ASK }}</h2>
+<div class="for-real">
+  <p><strong>Whom to find</strong><br>{{ results.interview.whom_to_find }}</p>
+  <p>{{ words.HOW_TO_ASK }}</p>
+  <ol lang="{{ lang }}">{% for question in results.interview.questions %}<li>{{ question }}</li>{% endfor %}</ol>
+  {% if not results.interview.written_by_model %}<p>{{ words.STANDARD }}</p>{% endif %}
+</div>
+{% if idea %}<p class="act"><a class="button" href="/ideas/{{ idea.id }}/people">Next: ask five people</a></p>{% endif %}
+
+<h2>{{ words.LIMITS_TITLE }}</h2>
+<ul class="plain">{% for limit in words.LIMITS %}<li>{{ limit }}</li>{% endfor %}</ul>
+
+<h2>{{ words.TOLD }}</h2>
+<ul class="plain">{% for line in words.told(results) %}<li>{{ line }}</li>{% endfor %}</ul>
+
+{% if idea %}<p class="away"><a href="/ideas/{{ idea.id }}/report.md">Download this report as a text file</a></p>{% endif %}
+{% endblock %}

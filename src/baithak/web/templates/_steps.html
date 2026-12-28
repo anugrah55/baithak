@@ -1,0 +1,7 @@
+<ol class="done-so-far">
+  {% for line in said %}
+  <li{% if loop.last %} class="now"{% endif %}>{{ line }}</li>
+  {% else %}
+  <li class="now">Getting ready.</li>
+  {% endfor %}
+</ol>

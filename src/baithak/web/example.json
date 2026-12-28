@@ -1,0 +1,319 @@
+{
+  "simulated": true,
+  "warning": "Simulated. A language model wrote everything here, and nobody real was asked. This is not market research, and none of it may be used as a testimonial or review.",
+  "card": {
+    "name": "Ghar Dabba",
+    "what_it_is": "Home-cooked lunch tiffin delivered to the office, Monday to Saturday",
+    "price": "₹2,600 per month",
+    "target": "Office-goers living away from family",
+    "location": {
+      "city": "Indore",
+      "state": "Madhya Pradesh",
+      "zone": "urban",
+      "district": null
+    },
+    "channel": "Orders on WhatsApp, payment by UPI",
+    "language": "hinglish",
+    "today_they": "Canteen, a dhaba outside, or food from home",
+    "want_to_learn": [
+      "Why would someone say no?",
+      "Is paying monthly a problem?"
+    ]
+  },
+  "pitch": {
+    "what_it_is": "Home-cooked lunch tiffin delivered to the office, Monday to Saturday",
+    "price": "₹2,600 per month",
+    "where": "Indore, Madhya Pradesh",
+    "channel": "Orders are placed on WhatsApp. Payment is made by UPI"
+  },
+  "run_no": 1,
+  "made_on": "2026-12-28",
+  "written_by": "sarvam-105b",
+  "left_out": 0,
+  "concerns": [
+    {
+      "name": "Trust in daily food hygiene",
+      "concern": "Living away from family makes them highly anxious about whether the daily cooked food will be clean and safe to eat every day for a month.",
+      "letter": "A",
+      "list_no": 1,
+      "rank": 1
+    },
+    {
+      "name": "Food safety and hygiene doubts",
+      "concern": "Living away from family makes them highly cautious about the cleanliness of the kitchen, storage, and delivery person handling their food.",
+      "letter": "B",
+      "list_no": 2,
+      "rank": 5
+    },
+    {
+      "name": "Price is too high for daily lunch",
+      "concern": "Paying ₹2,600 a month feels expensive compared to local dabba services or eating at nearby messes, straining a tight bachelor budget.",
+      "letter": "C",
+      "list_no": 2,
+      "rank": 1
+    },
+    {
+      "name": "Price is too high for daily food",
+      "concern": "Paying ₹2,600 a month feels like a waste when they could cook a basic dal-roti at home for much less.",
+      "letter": "D",
+      "list_no": 3,
+      "rank": 1
+    },
+    {
+      "name": "WhatsApp ordering is inconvenient",
+      "concern": "They worry that relying on WhatsApp to place daily or weekly orders is unreliable and might lead to missed meals or miscommunication.",
+      "letter": "E",
+      "list_no": 1,
+      "rank": 2
+    },
+    {
+      "name": "WhatsApp ordering is too complicated",
+      "concern": "Managing daily meal selections, cancellations, and dietary changes through WhatsApp chats is annoying and prone to miscommunication.",
+      "letter": "F",
+      "list_no": 2,
+      "rank": 2
+    },
+    {
+      "name": "Daily WhatsApp ordering is a hassle",
+      "concern": "Having to message the vendor every morning to confirm the lunch order feels like an unnecessary daily chore.",
+      "letter": "G",
+      "list_no": 3,
+      "rank": 4
+    },
+    {
+      "name": "No Sunday delivery coverage",
+      "concern": "Missing Sunday lunch breaks their routine of eating with flatmates or calling home over a meal.",
+      "letter": "H",
+      "list_no": 3,
+      "rank": 2
+    },
+    {
+      "name": "Monthly payment blocks cash flow",
+      "concern": "Paying ₹2,600 upfront via UPI ties up their money and makes it hard to stop the service if the food quality drops halfway through the month.",
+      "letter": "I",
+      "list_no": 1,
+      "rank": 3
+    },
+    {
+      "name": "Inconvenient payment via monthly UPI",
+      "concern": "Committing to a single large monthly UPI payment upfront is risky if they go on leave, travel, or want to stop the service suddenly.",
+      "letter": "J",
+      "list_no": 2,
+      "rank": 8
+    },
+    {
+      "name": "Delivery timing misses lunch window",
+      "concern": "They worry the tiffin will arrive too early or too late, forcing them to eat cold food or miss their office lunch break entirely.",
+      "letter": "K",
+      "list_no": 1,
+      "rank": 5
+    },
+    {
+      "name": "Delivery timing does not match office hours",
+      "concern": "If the tiffin arrives late or too early, it disrupts the usual lunch break or forces them to eat cold food at their desk.",
+      "letter": "L",
+      "list_no": 2,
+      "rank": 3
+    },
+    {
+      "name": "Taste does not match home cooking",
+      "concern": "Living away from family, they worry the food will lack the specific spices and love of their mother's kitchen.",
+      "letter": "M",
+      "list_no": 3,
+      "rank": 3
+    },
+    {
+      "name": "Fear of repetitive, oily food",
+      "concern": "Since they are used to diverse home-cooked meals, they fear getting bored of the same limited menu or eating overly oily food for thirty days straight.",
+      "letter": "N",
+      "list_no": 1,
+      "rank": 4
+    },
+    {
+      "name": "Menu lacks variety and becomes repetitive",
+      "concern": "Eating the same home-style dishes six days a week quickly leads to boredom and a craving for different regional or restaurant food.",
+      "letter": "O",
+      "list_no": 2,
+      "rank": 4
+    },
+    {
+      "name": "Uncertainty about hygiene and safety",
+      "concern": "Since the kitchen is unseen and they eat alone, they fear the food might be unhygienic or cause an upset stomach.",
+      "letter": "P",
+      "list_no": 3,
+      "rank": 5
+    },
+    {
+      "name": "No customization for dietary needs",
+      "concern": "Living away from family means they might have specific dietary preferences or restrictions that a standard tiffin service will not accommodate.",
+      "letter": "Q",
+      "list_no": 1,
+      "rank": 6
+    },
+    {
+      "name": "Cannot customize for dietary restrictions",
+      "concern": "Living away from family usually means managing specific dietary needs like less oil, no onion-garlic, or allergies that a standard menu might ignore.",
+      "letter": "R",
+      "list_no": 2,
+      "rank": 9
+    },
+    {
+      "name": "Dietary restrictions are ignored",
+      "concern": "They might need less oil, no onion-garlic, or specific regional dishes, but a fixed menu will not accommodate this.",
+      "letter": "S",
+      "list_no": 3,
+      "rank": 8
+    },
+    {
+      "name": "Flatmates or colleagues have different tastes",
+      "concern": "Sharing a flat or office space means others might need different spice levels or dietary options, which a single tiffin service cannot accommodate.",
+      "letter": "T",
+      "list_no": 2,
+      "rank": 6
+    },
+    {
+      "name": "Inability to customize spice levels",
+      "concern": "They cannot easily tell the cook to make the food less or more spicy, which risks a meal that is too hot for their palate.",
+      "letter": "U",
+      "list_no": 3,
+      "rank": 6
+    },
+    {
+      "name": "Roommates or flatmates disagree",
+      "concern": "Because they share PG rooms or flats, getting everyone to agree on and pay for the same tiffin menu for a whole month might cause conflict.",
+      "letter": "V",
+      "list_no": 1,
+      "rank": 7
+    },
+    {
+      "name": "No control over portion sizes",
+      "concern": "Fixed portion sizes might be too much or too little depending on their daily hunger, leading to wasted food or an unsatisfied stomach.",
+      "letter": "W",
+      "list_no": 2,
+      "rank": 7
+    },
+    {
+      "name": "No option to pause or skip days",
+      "concern": "If they have late nights, travel, or guests, they are stuck paying for a meal they did not eat.",
+      "letter": "X",
+      "list_no": 3,
+      "rank": 7
+    },
+    {
+      "name": "Taste varies day to day",
+      "concern": "They expect consistent, home-like taste daily, and fear that a different cook or ingredient batch will ruin the flavor on random days.",
+      "letter": "Y",
+      "list_no": 1,
+      "rank": 8
+    },
+    {
+      "name": "UPI payment lacks refund safety",
+      "concern": "They are hesitant to send money via UPI without a formal receipt or refund policy in case they need to cancel after paying for the month.",
+      "letter": "Z",
+      "list_no": 1,
+      "rank": 9
+    },
+    {
+      "name": "Reliance on UPI payment risks",
+      "concern": "If the UPI transaction fails or the vendor is unresponsive, recovering the money or getting a refund will be difficult.",
+      "letter": "AA",
+      "list_no": 3,
+      "rank": 9
+    },
+    {
+      "name": "Food quantity might be too little",
+      "concern": "Living away from home, they are used to hearty meals, and they worry the standard tiffin portion might leave them hungry by mid-afternoon.",
+      "letter": "AB",
+      "list_no": 1,
+      "rank": 10
+    },
+    {
+      "name": "Tiffin boxes are hard to clean daily",
+      "concern": "Receiving delivered food means dealing with multiple containers that need thorough washing every day, which is a hassle in a small rented room.",
+      "letter": "AC",
+      "list_no": 2,
+      "rank": 10
+    },
+    {
+      "name": "Packaging creates daily mess",
+      "concern": "Receiving food in disposable containers every day adds to their household garbage and requires them to wash or dispose of it.",
+      "letter": "AD",
+      "list_no": 3,
+      "rank": 10
+    }
+  ],
+  "assumptions": [
+    {
+      "must_be_true": "Office-goers living away from family are willing to pay ₹2,600 per month upfront via UPI for a home-cooked lunch tiffin.",
+      "why_it_is_risky": "The concerns say the price feels too high compared to local dabba or basic home cooking, and monthly upfront payment blocks cash flow with no easy way to pause or stop.",
+      "concerns": [
+        "C",
+        "D",
+        "I",
+        "J",
+        "X"
+      ],
+      "cheap_test": "Offer the tiffin to a few office-goers today for one week with payment only at the end of the week and see who pays."
+    },
+    {
+      "must_be_true": "Daily WhatsApp ordering and fixed delivery times are acceptable to office-goers with tight schedules.",
+      "why_it_is_risky": "The concerns say daily WhatsApp messaging is a hassle and prone to miscommunication, and delivery might arrive too early or too late.",
+      "concerns": [
+        "E",
+        "F",
+        "G",
+        "K",
+        "L"
+      ],
+      "cheap_test": "Ask a few people to place one order via WhatsApp today and note if they find it confusing or if the timing works for their lunch break."
+    },
+    {
+      "must_be_true": "The cook can maintain daily hygiene and food safety standards that office-goers trust enough to eat for thirty days.",
+      "why_it_is_risky": "The concerns show high anxiety about unseen kitchens, storage, delivery handling, and fear of unhygienic food or upset stomachs.",
+      "concerns": [
+        "A",
+        "B",
+        "P"
+      ],
+      "cheap_test": "Invite a few office-goers to visit the kitchen this week to see the hygiene setup and storage before they order."
+    },
+    {
+      "must_be_true": "The menu offers enough variety and home-like taste to prevent boredom and match the expectations of people used to diverse home-cooked meals.",
+      "why_it_is_risky": "The concerns say people fear repetitive, oily food, a limited menu for thirty days, and taste that lacks home spices and love.",
+      "concerns": [
+        "M",
+        "N",
+        "O"
+      ],
+      "cheap_test": "Serve sample meals from two different days this week to a few people and ask if the taste and variety feel like home food."
+    },
+    {
+      "must_be_true": "A standard fixed menu can work for office-goers who share flats or have specific dietary needs like less oil or no onion-garlic.",
+      "why_it_is_risky": "The concerns say a fixed menu ignores dietary restrictions, flatmates have different tastes, and there is no control over spice levels or portion sizes.",
+      "concerns": [
+        "Q",
+        "R",
+        "S",
+        "T",
+        "U",
+        "V",
+        "W",
+        "H"
+      ],
+      "cheap_test": "Show the standard menu to a few flatmates this week and ask if any of them need changes in spice, oil, or portion before they commit."
+    }
+  ],
+  "interview": {
+    "whom_to_find": "Look for young working professionals staying alone in rented flats or paying guest accommodations near Vijay Nagar or Palasia in Indore. Also consider a college student living in a hostel who orders food from outside but does not stay away from family permanently.",
+    "questions": [
+      "Last time jab office ke liye lunch ki zaroorat padi, toh aapne kya kiya tha?",
+      "Us time is kaam mein aapka kitna kharcha aaya tha?",
+      "Us process mein aapko sabse zyada kis baat ne pareshan kiya tha?",
+      "Us waqt aapke saath aur kaun log involved the?",
+      "Jab woh lunch aap tak pahuncha, toh us time aapke mind mein kya chal raha tha?"
+    ],
+    "written_by_model": true
+  },
+  "rupees_with_gst": 0.03274382,
+  "reused_rupees_with_gst": 0.0835027
+}

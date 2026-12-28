@@ -1,0 +1,218 @@
+/* The room: walls washed with neel, a striped dhurrie on the floor.
+   One rule runs through every page. A dashed red edge means that the AI made it up. A solid green
+   edge means something to do with real people. */
+
+@font-face {
+  font-family: Anek;
+  src: url(fonts/anek-latin.woff2) format("woff2");
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+}
+
+/* The same typeface, cut down to the rupee sign and the name of the app in Devanagari. */
+@font-face {
+  font-family: Anek;
+  src: url(fonts/anek-rupee.woff2) format("woff2");
+  font-weight: 100 800;
+  font-stretch: 75% 125%;
+  font-display: swap;
+  unicode-range: U+20B9, U+0915, U+0920, U+092C, U+0948;
+}
+
+:root {
+  --wall: #dfe8f1;
+  --sheet: #fbfdff;
+  --ink: #15203a;
+  --soft: #4a5872;
+  --line: #a9b9cc;
+  --neel: #24408e;
+  --lal: #b3261e;
+  --haldi: #f0b323;
+  --hara: #17684a;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--wall);
+  color: var(--ink);
+  font: 430 1.125rem/1.5 Anek, "Kohinoor Devanagari", "Noto Sans Devanagari", system-ui, sans-serif;
+}
+
+main, .tabs, .top { width: min(100% - 2.25rem, 42rem); margin-inline: auto; }
+main { padding-block: 1.5rem 5rem; }
+
+/* Header */
+
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: 1rem .5rem; }
+.top a { color: var(--ink); }
+.name { font-stretch: 112%; font-weight: 780; font-size: 1.3rem; text-decoration: none; letter-spacing: -.01em; }
+.name span { color: var(--neel); font-size: 1.55rem; margin-right: .15em; }
+
+.rug {
+  height: 22px;
+  background:
+    repeating-linear-gradient(90deg, var(--ink) 0 1px, transparent 1px 5px) 0 100% / 100% 6px no-repeat,
+    linear-gradient(var(--neel) 0 4px, var(--sheet) 4px 5px, var(--lal) 5px 8px, var(--haldi) 8px 9px, var(--lal) 9px 12px, var(--sheet) 12px 13px, var(--neel) 13px 16px, transparent 16px);
+}
+
+.tabs { display: flex; gap: .25rem; padding-top: .9rem; font-stretch: 90%; font-weight: 600; }
+.tabs > * { flex: 1; padding: .55rem 0; text-align: center; border-bottom: 3px solid var(--line); color: var(--soft); text-decoration: none; }
+.tabs > span { opacity: .55; }
+.tabs [aria-current] { color: var(--ink); border-color: var(--haldi); }
+
+/* Words */
+
+h1, h2, h3 { line-height: 1.12; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(2.05rem, 8.4vw, 3rem); font-weight: 790; font-stretch: 88%; letter-spacing: -.015em; line-height: 1.02; margin-bottom: 1rem; }
+h2 { font-size: 1.65rem; font-weight: 740; font-stretch: 92%; margin: 2.75rem 0 .75rem; scroll-margin-top: 1rem; }
+h3 { font-size: 1.2rem; font-weight: 680; }
+p { margin: 0 0 1rem; }
+.lead { font-size: 1.3rem; line-height: 1.4; }
+.hint { color: var(--soft); font-size: 1rem; line-height: 1.4; }
+a { color: var(--neel); text-underline-offset: .18em; }
+ul, ol { padding-left: 1.3rem; margin: 0 0 1rem; }
+li { margin-bottom: .45rem; }
+
+/* Forms */
+
+form { margin: 0; }
+.field { margin: 0 0 1.7rem; padding: 0; border: 0; min-width: 0; }
+.field > label:first-child, legend { display: block; padding: 0; font-weight: 650; font-size: 1.2rem; line-height: 1.25; margin-bottom: .3rem; }
+.field .hint { margin-bottom: .45rem; }
+.optional { font-weight: 430; color: var(--soft); }
+
+input[type=text], textarea, select {
+  width: 100%;
+  min-height: 3rem;
+  padding: .6rem .75rem;
+  font: inherit;
+  color: inherit;
+  background: var(--sheet);
+  border: 1.5px solid var(--soft);
+  border-radius: 3px;
+}
+textarea { display: block; resize: vertical; line-height: 1.4; }
+select { appearance: none; background: var(--sheet) url(down.svg) right 1rem center / 14px 9px no-repeat; }
+
+.options { display: flex; flex-wrap: wrap; gap: .5rem; }
+.options label { position: relative; flex: 1 1 auto; }
+.options input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.options span { display: block; padding: .72rem .9rem .58rem; text-align: center; background: var(--sheet); border: 1.5px solid var(--soft); border-radius: 3px; }
+.options input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--sheet); font-weight: 600; }
+
+.field > label.tick { display: flex; gap: .75rem; align-items: center; font-weight: 600; cursor: pointer; }
+.tick input { flex: none; width: 1.6rem; height: 1.6rem; margin: 0; accent-color: var(--hara); }
+
+.wrong { padding-left: .9rem; border-left: 4px solid var(--lal); }
+.problem { color: var(--lal); font-weight: 620; margin-bottom: .45rem; line-height: 1.35; }
+
+button, .button {
+  display: inline-block;
+  min-height: 3.1rem;
+  padding: .85rem 1.4rem .65rem; /* the typeface sits high in its line */
+  font: inherit;
+  font-weight: 680;
+  line-height: 1.3;
+  text-decoration: none;
+  color: var(--sheet);
+  background: var(--neel);
+  border: 0;
+  border-radius: 3px;
+  cursor: pointer;
+}
+button:hover, .button:hover { background: #1a3174; }
+button:disabled { background: var(--line); color: var(--ink); cursor: not-allowed; }
+button.quiet { background: none; color: var(--neel); box-shadow: inset 0 0 0 2px var(--neel); margin-bottom: 1.7rem; }
+button.danger { background: var(--lal); }
+.act { margin-top: 2rem; }
+.act .hint { margin-top: .7rem; }
+.away { margin-top: 3rem; }
+
+:focus-visible, .options input:focus-visible + span { outline: 3px solid var(--haldi); outline-offset: 2px; box-shadow: 0 0 0 2px var(--ink); }
+
+.notice { background: var(--haldi); padding: .9rem 1.1rem; margin-bottom: 1.5rem; border-radius: 3px; }
+.notice p { margin: 0; }
+.notice p + p { margin-top: .5rem; }
+.notice a { color: var(--ink); font-weight: 650; }
+
+.contents { display: grid; margin: 1.5rem 0 0; }
+.contents a { padding: .6rem 0 .45rem; border-bottom: 1px solid var(--line); font-weight: 620; }
+
+/* Made up, and for real */
+
+.simulated { color: var(--lal); font-size: .95rem; font-weight: 600; font-stretch: 85%; white-space: nowrap; letter-spacing: 0; }
+.made-up { border-left: 3px dashed var(--lal); padding-left: 1rem; }
+.for-real { border-left: 3px solid var(--hara); padding-left: 1rem; }
+.made-up > :last-child, .for-real > :last-child { margin-bottom: 0; }
+
+.banner { border: 3px dashed var(--lal); padding: 1rem 1.1rem; }
+.banner > :last-child { margin: 0; }
+.stamp { color: var(--lal); font-weight: 780; font-stretch: 80%; font-size: 1.35rem; line-height: 1.15; letter-spacing: .01em; margin-bottom: .5rem; }
+
+.assumptions { list-style: none; padding: 0; counter-reset: n; }
+.assumptions > li { counter-increment: n; position: relative; padding: 1.4rem 0 1.4rem 2.9rem; margin: 0; border-top: 1.5px solid var(--line); }
+.assumptions > li::before { content: counter(n); position: absolute; left: 0; top: 1.05rem; font-size: 3.1rem; line-height: 1; font-weight: 800; font-stretch: 75%; color: var(--neel); }
+.assumptions h3 { margin-bottom: .9rem; }
+.assumptions .for-real { margin-top: 1rem; }
+summary { cursor: pointer; color: var(--soft); padding-block: .35rem; }
+details ul { margin: .3rem 0 0; }
+
+.concerns { list-style: none; padding-left: 1rem; }
+.concerns li { display: grid; grid-template-columns: 2.1rem 1fr; padding: .8rem 0; margin: 0; border-bottom: 1px solid var(--line); scroll-margin-top: 1rem; }
+.concerns li:last-child { border: 0; }
+.concerns li:target { background: var(--haldi); box-shadow: 0 0 0 .5rem var(--haldi); }
+.concerns p { margin: .2rem 0 0; }
+.letter { font-stretch: 80%; font-weight: 750; color: var(--lal); font-size: 1.15rem; line-height: 1.3; }
+
+/* Other pages */
+
+.ideas { list-style: none; padding: 0; }
+.ideas li { padding: 1.1rem 0; margin: 0; border-top: 1.5px solid var(--line); }
+.ideas a { font-size: 1.45rem; font-weight: 720; font-stretch: 92%; }
+.ideas p { margin: .2rem 0 0; }
+.state { color: var(--soft); }
+
+.fixed { margin: 0 0 1.7rem; }
+.fixed dt { font-weight: 650; font-size: 1.2rem; }
+.fixed dd { margin: 0; }
+
+.weaving { height: 16px; margin: 1.5rem 0; background: linear-gradient(90deg, var(--neel) 0 34%, var(--sheet) 34% 38%, var(--lal) 38% 56%, var(--haldi) 56% 62%, var(--lal) 62% 80%, var(--sheet) 80% 84%, var(--neel) 84%) 0 0 / 56px 100%; animation: weave 3.2s ease-in-out infinite; }
+@keyframes weave { from { clip-path: inset(0 100% 0 0); } 85%, to { clip-path: inset(0); } }
+.done-so-far { list-style: none; padding: 0; font-size: 1.2rem; }
+.done-so-far li { color: var(--soft); }
+.done-so-far .now { color: var(--ink); font-weight: 650; }
+
+.count { display: flex; align-items: center; gap: .4rem; }
+.count i { width: 1.5rem; height: 1.5rem; border: 2px solid var(--hara); border-radius: 50%; }
+.count .met { background: var(--hara); }
+.count span { margin-left: .4rem; font-weight: 600; }
+
+.questions { list-style: none; padding: 0; counter-reset: n; }
+.questions li { counter-increment: n; margin-bottom: 1.5rem; }
+.questions label { display: block; font-weight: 640; font-size: 1.2rem; line-height: 1.3; margin-bottom: .5rem; }
+.questions label::before { content: counter(n) ". "; }
+
+.person { margin-bottom: 2rem; }
+.person h3 { margin-bottom: .6rem; color: var(--hara); }
+.person dl { margin: 0 0 .6rem; }
+.person dt { color: var(--soft); }
+.person dd { margin: 0 0 .7rem; white-space: pre-line; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .weaving { animation: none; }
+}
+
+/* On paper, the page for people becomes a sheet with room to write. What others said stays off it. */
+@media print {
+  body { background: none; font-size: 11pt; }
+  .top a:last-child, .tabs, .act, .away, .notice, details, button, .count, #heard, .field:has(#names) { display: none; }
+  textarea { border: 0; border-bottom: 1px solid var(--soft); min-height: 5.5rem; resize: none; }
+  li, .field { break-inside: avoid; }
+}

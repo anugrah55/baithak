@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Working on {{ idea.card.name }} | Baithak{% endblock %}
+{% block head %}
+  <meta name="htmx-config" content='{"includeIndicatorStyles": false, "allowEval": false}'>
+  <script src="/static/htmx.min.js" defer></script>
+  <noscript><meta http-equiv="refresh" content="3"></noscript>
+{% endblock %}
+{% block content %}
+<h1>Working on {{ idea.card.name }}</h1>
+<div class="weaving" aria-hidden="true"></div>
+<div role="status" hx-get="/ideas/{{ idea.id }}/progress" hx-trigger="every 1s">
+  {% include "_steps.html" %}
+</div>
+<p class="hint">This usually takes less than a minute. You can leave this page and come back.</p>
+<div class="notice" id="gone" role="alert" hidden>
+  <p>Baithak does not answer. Is it still running on this computer? What was paid for is saved.</p>
+</div>
+{% endblock %}

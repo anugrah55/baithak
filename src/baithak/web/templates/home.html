@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% from "_parts.html" import blocked_notice %}
+{% block title %}Your ideas | Baithak{% endblock %}
+{% block content %}
+<h1>Your ideas</h1>
+{{ blocked_notice(blocked) }}
+<ul class="ideas">
+  {% for idea in ideas %}
+  {% set heard = idea.interviews | length %}
+  <li>
+    <a href="/ideas/{{ idea.id }}">{{ idea.card.name }}</a>
+    <p>{{ idea.card.what_it_is }}</p>
+    <p class="state">{{ idea.card.location.city }}.
+      {% if desk.running(idea) %}Working on it now.
+      {%- elif not idea.report_folder %}No report yet.
+      {%- elif heard %}Report ready. You talked to {{ heard }} {{ "person" if heard == 1 else "people" }}.
+      {%- else %}Report ready. Now ask five real people.
+      {%- endif -%}
+    </p>
+  </li>
+  {% endfor %}
+</ul>
+<p class="act"><a class="button" href="/new">Write down a new idea</a></p>
+<p><a href="/example">See an example report</a></p>
+{% endblock %}

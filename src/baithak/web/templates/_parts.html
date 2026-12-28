@@ -1,0 +1,49 @@
+{# Small pieces that several pages use. #}
+
+{% macro simulated() %}<span class="simulated">[simulated]</span>{% endmacro %}
+
+{% macro blocked_notice(reason) %}
+{% if reason %}
+<div class="notice" role="alert">
+  <p><strong>Baithak cannot make a report right now.</strong> {{ reason }} You can still write and save your idea.</p>
+</div>
+{% endif %}
+{% endmacro %}
+
+{# One question with its hint, and what is wrong with the answer so far. #}
+{% macro field(name, label, typed, problems, hint="", rows=0, longest=none, optional=false) %}
+{% set problem = problems.get(name) %}
+{% set about = ([name ~ "-hint"] if hint else []) + ([name ~ "-problem"] if problem else []) %}
+{% set attributes -%}
+  id="{{ name }}" name="{{ name }}"
+  {%- if longest %} maxlength="{{ longest }}"{% endif %}
+  {%- if not optional %} required{% endif %}
+  {%- if about %} aria-describedby="{{ about | join(" ") }}"{% endif %}
+  {%- if problem %} aria-invalid="true"{% endif %}
+{%- endset %}
+<div class="field{% if problem %} wrong{% endif %}">
+  <label for="{{ name }}">{{ label }}{% if optional %} <span class="optional">(optional)</span>{% endif %}</label>
+  {% if hint %}<p class="hint" id="{{ name }}-hint">{{ hint }}</p>{% endif %}
+  {% if problem %}<p class="problem" id="{{ name }}-problem">{{ problem }}</p>{% endif %}
+  {% if rows %}
+  <textarea {{ attributes }} rows="{{ rows }}">
+{{ typed.get(name, "") }}</textarea>
+  {% else %}
+  <input type="text" {{ attributes }} value="{{ typed.get(name, "") }}">
+  {% endif %}
+</div>
+{% endmacro %}
+
+{% macro choice(name, label, options, typed, problems, hint="") %}
+{% set problem = problems.get(name) %}
+<fieldset class="field choice{% if problem %} wrong{% endif %}">
+  <legend>{{ label }}</legend>
+  {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+  {% if problem %}<p class="problem">{{ problem }}</p>{% endif %}
+  <div class="options">
+    {% for value, text in options.items() %}
+    <label><input type="radio" name="{{ name }}" value="{{ value }}" required{% if typed.get(name) == value %} checked{% endif %}><span>{{ text }}</span></label>
+    {% endfor %}
+  </div>
+</fieldset>
+{% endmacro %}
