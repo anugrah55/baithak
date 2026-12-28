@@ -32,6 +32,17 @@ The question: does asking many personas find real objections better than just as
 
 The scoring details fixed before any results are in `DECISIONS.md`. Before an evaluation, or any other batch of runs, show the total estimate and wait for the owner's OK.
 
+## The web app (M2)
+
+- It listens on 127.0.0.1 only and has no login. Never open it to a network, and never deploy it, without a login, a cost cap for each user, rate limits and the owner's OK.
+- It can spend money and delete notes, so it refuses other host names, forms from other websites and frames. Keep the tests for that.
+- Notes on real people are in `data/ideas/<idea>/interviews/`. Never open them yourself, and never send them to a model. People agreed to notes on that computer and to nothing more, so M4 needs a new question for consent.
+- Everything about an idea stays in its folder, paid replies included. Then deleting the folder deletes all of it.
+- A dashed red edge means made up by the AI. A solid green edge means real people. Every page keeps to that.
+- The report's label, headings and limits are in `report/words.py`, for the text file and the page alike. The page shows every line, as the file does.
+- Pages load nothing from other websites. They work without JavaScript, which only adds the live progress and small helps.
+- Its gate, "a founder can use it without my help", is **not evaluated**. No founder has tried it.
+
 ## Hard rules
 
 - Simulated quotes are always labelled as simulated, exports included. Build nothing that produces testimonials or reviews, or that removes the label.
@@ -56,5 +67,6 @@ uv run ruff check . && uv run ruff format --check .
 uv run baithak check --dry-run   # what the real check would cost, no key needed
 uv run baithak check             # a few small real calls
 uv run baithak run ideas/dabba.yaml --dry-run
+uv run baithak web               # the web app, on this computer only
 uv run python tests/try_the_judge.py   # paid, about ₹0.50, so ask first; for changes to the judge
 ```
