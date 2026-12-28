@@ -13,8 +13,8 @@ These parts belong to others and keep their own terms:
 - htmx, in src/baithak/web/static/htmx.min.js: Zero-Clause BSD
 - the typeface Anek by Ek Type, in src/baithak/web/static/fonts/:
   SIL Open Font License 1.1, see OFL.txt in that folder
-- anything based on Nemotron-Personas-India by NVIDIA, in config/ and eval/:
-  Creative Commons Attribution 4.0 International (CC BY 4.0)
+- material taken from Nemotron-Personas-India by NVIDIA, where it appears in
+  config/ and eval/: Creative Commons Attribution 4.0 International (CC BY 4.0)
 - the figures in config/spending_official.yaml: Household Consumption
   Expenditure Survey 2023-24, MOSPI, Government of India
 - the findings of the studies named in eval/public_*: their authors

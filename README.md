@@ -65,7 +65,7 @@ Read the whole [example report](docs/example-report.md).
 
 1. **You write down the idea.** If something is vague, such as a price without a unit, Baithak asks about it before it spends anything.
 2. **The AI puts it in plain words.** Praise such as "best" or "tasty" goes out. You check the wording and can change all of it.
-3. **It asks for objections, three times.** Each time it wants the ten likeliest, without seeing its earlier lists. Every line stays, because the model hid real objections when it was allowed to merge them.
+3. **It asks for objections, three times.** Each time it wants the ten likeliest, without seeing its earlier lists. Baithak does not merge the lists, because the model hid real objections when it was allowed to. It leaves out only lines about religion, caste or community, and says how many.
 4. **It picks what to test first.** Five things that have to be true, why each is risky, and a cheap test for this week.
 5. **You ask five real people.** You get a tip on whom to find, a sentence that asks for consent, and five questions about what they really did last time. Your notes stay on your computer, and no AI reads them.
 
@@ -109,7 +109,7 @@ So a run now asks the direct question three times. Together, the three lists hel
 
 - Claude chose the studies and marked the matches. Nobody independent has checked them, and the model may have read the studies.
 - No founder has tried the app yet.
-- Reports repeat themselves, on purpose. The three lists overlap, and every line stays.
+- Reports repeat themselves, on purpose. The three lists overlap, and Baithak does not merge them.
 
 The rules, the limits and what we changed are in [DECISIONS.md](DECISIONS.md). You can also [test it on your own business](docs/evaluation.md).
 

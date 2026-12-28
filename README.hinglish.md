@@ -38,7 +38,7 @@ Baithak naye founders ke liye rehearsal ki jagah hai. Apna idea aur price likhiy
 
 1. **Aap idea likhte hain.** Kuch saaf na ho, jaise price ke saath "per month" na likha ho, to Baithak paisa kharch karne se pehle poochh leta hai.
 2. **AI use seedhe shabdon mein likhta hai.** "Best" aur "tasty" jaisi tareef hat jaati hai. Aap wording dekhte hain aur kuch bhi badal sakte hain.
-3. **AI se teen baar poochha jaata hai ki log mana kyun karenge.** Har baar woh das kaaran, jo sabse zyada mumkin lagte hain. Har line report mein rehti hai.
+3. **AI se teen baar poochha jaata hai ki log mana kyun karenge.** Har baar woh das kaaran, jo sabse zyada mumkin lagte hain. Sirf dharm, jaati ya community waali lines hata di jaati hain, aur report batati hai ki kitni. Isliye khaane-peene ke niyam jaisi baatein aap khud poochhiye.
 4. **Phir paanch risky baatein chuni jaati hain,** aur har ek ka sasta test, jo aap isi hafte kar sakte hain.
 5. **Aap paanch asli logon se poochhte hain.** Kisse milna hai, kaise poochhna hai, aur paanch sawaal, sab likha milta hai. Notes aapke computer par hi rehte hain, aur koi AI unhe nahi padhta.
 
