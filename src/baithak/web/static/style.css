@@ -132,6 +132,7 @@ button.quiet { background: none; color: var(--neel); box-shadow: inset 0 0 0 2px
 button.quiet:disabled { color: var(--soft); box-shadow: inset 0 0 0 2px var(--line); }
 button.danger { background: var(--lal); }
 .act { margin-top: 2rem; }
+.act button + a { display: inline-block; margin-left: .8rem; padding: .7rem .4rem; }
 .act .hint { margin-top: .7rem; }
 .away { margin-top: 3rem; }
 

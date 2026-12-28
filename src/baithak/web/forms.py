@@ -16,7 +16,6 @@ LONGEST = {
     "channel": 300,
     "want_to_learn": 1000,
 }
-OPTIONAL = {"want_to_learn"}
 
 # States and union territories.
 STATES = (
