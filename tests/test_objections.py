@@ -61,11 +61,9 @@ def test_merging_loses_no_concern_and_links_every_line_once(settings):
     said = {line.name for lines in lists for line in lines}
     assert len(said) == TOP + 2
     assert sorted(names(concerns)) == sorted(name.removeprefix("FAKE ") for name in said)
-    linked = [place for concern in concerns for place in concern.lines]
-    assert sorted(linked, key=lambda p: (p.list_no, p.rank)) == in_order(lists)[0]
-    for concern in concerns:
-        for place in concern.lines:
-            assert lists[place.list_no - 1][place.rank - 1].name == concern.name
+    linked = [line for concern in concerns for line in concern.lines]
+    assert sorted(linked, key=lambda line: (line.list_no, line.rank)) == in_order(lists)
+    assert all(line.name == concern.name for concern in concerns for line in concern.lines)
 
 
 def test_a_line_is_only_compared_with_earlier_lists(settings):

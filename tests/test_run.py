@@ -76,23 +76,48 @@ def test_a_run_asks_no_simulated_people(run, project):
 def test_what_the_second_and_third_list_add_is_used_everywhere(run, project):
     result, fake = run()
     _, report, results = written(project)
-    first = {line["name"] for line in results["lists"][0]}
-    added = [one["name"] for one in results["concerns"] if one["name"] not in first]
+    added = [
+        one["lines"][0]["name"]
+        for one in results["concerns"]
+        if all(line["list_no"] > 1 for line in one["lines"])
+    ]
     assert len(added) == 2
     questions = fake.requests[-1].messages[1].content
     for name in added:
         assert name in report and name in result.output and name in questions
 
 
-def test_every_concern_can_be_traced_back_to_the_lists(run, project):
+def test_the_results_keep_every_line_and_its_place(run, project):
     run()
     _, _, results = written(project)
-    lines = [place for concern in results["concerns"] for place in concern["lines"]]
-    assert len(lines) == 30
-    for concern in results["concerns"]:
-        for place in concern["lines"]:
-            line = results["lists"][place["list_no"] - 1][place["rank"] - 1]
-            assert line["name"] == concern["name"]
+    lines = [line for concern in results["concerns"] for line in concern["lines"]]
+    places = [(line["list_no"], line["rank"]) for line in lines]
+    assert sorted(places) == [(list_no, rank) for list_no in (1, 2, 3) for rank in range(1, 11)]
+
+
+def test_a_wrong_merge_hides_nothing(run, project):
+    """In a real call, the model put the fear of fraud under "hard to pay at once"."""
+
+    def everything_is_the_same(request):
+        reply = crowd(request)
+        if request.reply_name == "JustAsk":
+            list_name = ("first", "second", "third")[request.call_no]
+            return fake_reply(reply.text.replace("FAKE people", f"FAKE people on the {list_name}"))
+        if request.reply_name == "Merged":
+            looks = request.reply_schema["properties"]
+            return fake_reply(
+                json.dumps({letter: {"settled_by": "FAKE", "repeats": "A"} for letter in looks})
+            )
+        return reply
+
+    _, fake = run(script=everything_is_the_same)
+    _, report, results = written(project)
+    assert len(results["concerns"]) == 10 and len(results["concerns"][0]["lines"]) == 21
+    said = {line["concern"] for concern in results["concerns"] for line in concern["lines"]}
+    assert len(said) == 30
+    assumptions, questions = (request.messages[1].content for request in fake.requests[-2:])
+    for text in said:
+        assert text in report and text in assumptions and text in questions
 
 
 def test_running_again_is_free_and_a_new_run_number_gives_new_lists(run):
@@ -161,7 +186,7 @@ def test_lists_that_cannot_be_merged_still_make_a_report(run, project):
     assert result.exit_code == 0, result.output
     _, report, results = written(project)
     assert results["merged"] is False and len(results["concerns"]) == 30
-    assert "could not be merged this time" in report
+    assert "could not be grouped this time" in report
     assert "of 3 lists)" not in report
 
 

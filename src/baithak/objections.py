@@ -103,24 +103,29 @@ async def just_ask(
     return [Line(name=line.name, concern=line.concern) for line in said.objections]
 
 
-class Place(Strict):
-    """Where a line stands: on which list, and how high. Both count from 1."""
+class PlacedLine(Line):
+    """A line, and where it stands: on which list, and how high. Both count from 1."""
 
     list_no: int
     rank: int
 
 
 class Concern(Strict):
-    """One objection, with a link to every line that says it. The first of them gave the words."""
+    """Lines that say the same, as far as the model can tell. The first one goes on top.
+
+    It sometimes puts two concerns together, so whoever shows or uses a concern needs every line.
+    """
 
     letter: str
-    name: str
-    concern: str
-    lines: tuple[Place, ...]
+    lines: tuple[PlacedLine, ...]
+
+    @property
+    def name(self) -> str:
+        return self.lines[0].name
 
     @property
     def lists(self) -> int:
-        return len({place.list_no for place in self.lines})
+        return len({line.list_no for line in self.lines})
 
 
 async def ask_for_lists(
@@ -144,8 +149,8 @@ def leave_out_religion(
 async def merge(
     client: LLMClient, lists: Sequence[Sequence[Line]], *, run_no: int = 1
 ) -> list[Concern] | None:
-    """One list without repeats. None means that the model gave no usable answer."""
-    places, lines = in_order(lists)
+    """One list with repeats put together. None means that the model gave no usable answer."""
+    lines = in_order(lists)
     letters = [label(number) for number in range(len(lines))]
     if not lines:
         return []
@@ -158,18 +163,18 @@ async def merge(
                 f"Look{letter}",
                 __base__=Strict,
                 settled_by=(Written, ...),
-                repeats=(Literal[(*_before(place, places, letters), "none")], ...),
+                repeats=(Literal[(*_before(line, lines, letters), "none")], ...),
             ),
             ...,
         )
-        for letter, place in zip(letters, places, strict=True)
-        if place.list_no > places[0].list_no
+        for letter, line in zip(letters, lines, strict=True)
+        if line.list_no > lines[0].list_no
     }
     if not looks:
         return link(lists, {})
     messages = (
         Message(role="system", content=MERGE),
-        Message(role="user", content=_with_letters(places, lines, letters)),
+        Message(role="user", content=_with_letters(lines, letters)),
     )
     shape = create_model("Merged", __base__=Strict, **looks)
     reply = await client.ask("synthesis", messages, shape, run_no=run_no)
@@ -189,52 +194,44 @@ async def merge(
 def link(lists: Sequence[Sequence[Line]], repeats: dict[int, int]) -> list[Concern]:
     """Puts repeats together. Each number is a line, counted through all lists from 0, and each
     repeat points to an earlier line."""
-    places, lines = in_order(lists)
-    found: dict[int, list[Place]] = {}
-    for number, place in enumerate(places):
+    found: dict[int, list[PlacedLine]] = {}
+    for number, line in enumerate(in_order(lists)):
         first = number
         while first in repeats:
             first = repeats[first]
-        found.setdefault(first, []).append(place)
+        found.setdefault(first, []).append(line)
 
-    def order(first: int) -> tuple[int, int, int]:
+    def order(lines: list[PlacedLine]) -> tuple[int, int]:
         """What the model comes back to goes first, then what it puts high on a list."""
-        behind = found[first]
-        return -len({p.list_no for p in behind}), min(p.rank for p in behind), first
+        return -len({line.list_no for line in lines}), min(line.rank for line in lines)
 
     return [
-        Concern(
-            letter=label(number),
-            name=lines[first].name,
-            concern=lines[first].concern,
-            lines=tuple(found[first]),
-        )
-        for number, first in enumerate(sorted(found, key=order))
+        Concern(letter=label(number), lines=tuple(lines))
+        for number, lines in enumerate(sorted(found.values(), key=order))
     ]
 
 
-def in_order(lists: Sequence[Sequence[Line]]) -> tuple[list[Place], list[Line]]:
+def in_order(lists: Sequence[Sequence[Line]]) -> list[PlacedLine]:
     """Every line of every list, one list after the other."""
-    both = [
-        (Place(list_no=list_no, rank=rank), line)
+    return [
+        PlacedLine(name=line.name, concern=line.concern, list_no=list_no, rank=rank)
         for list_no, lines in enumerate(lists, 1)
         for rank, line in enumerate(lines, 1)
     ]
-    return [place for place, _ in both], [line for _, line in both]
 
 
-def _before(place: Place, places: Sequence[Place], letters: Sequence[str]) -> list[str]:
+def _before(line: PlacedLine, lines: Sequence[PlacedLine], letters: Sequence[str]) -> list[str]:
     return [
         letter
-        for letter, other in zip(letters, places, strict=True)
-        if other.list_no < place.list_no
+        for letter, earlier in zip(letters, lines, strict=True)
+        if earlier.list_no < line.list_no
     ]
 
 
-def _with_letters(places: Sequence[Place], lines: Sequence[Line], letters: Sequence[str]) -> str:
+def _with_letters(lines: Sequence[PlacedLine], letters: Sequence[str]) -> str:
     text = []
-    for place, line, letter in zip(places, lines, letters, strict=True):
-        if place.rank == 1:
-            text.append(f"\nList {place.list_no}")
+    for line, letter in zip(lines, letters, strict=True):
+        if line.rank == 1:
+            text.append(f"\nList {line.list_no}")
         text.append(f"{letter}. {line.text}")
     return "\n".join(text).strip()

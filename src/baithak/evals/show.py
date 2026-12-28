@@ -191,7 +191,7 @@ def write_baselines(
                 f"# {name}: the two baselines",
                 f"> {WARNING}",
                 "An evaluation compares the simulated people with these two lists. `baithak run` "
-                "asks the first question three times and merges what it gets.",
+                "asks the first question three times and groups what it gets.",
                 "## Baseline A: just ask the model once",
                 listed(just_ask),
                 f"## Baseline B: {total} answers without a persona",

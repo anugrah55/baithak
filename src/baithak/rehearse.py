@@ -40,7 +40,7 @@ async def rehearse(
     say(f"Asking for the {TOP} likeliest objections, {LISTS} times.")
     asked = await ask_for_lists(client, card, pitch, run_no=run_no)
     lists, left_out = leave_out_religion(asked, card)
-    say("Merging the lists.")
+    say("Grouping lines that mean the same.")
     merged = await merge(client, lists, run_no=run_no)
     concerns = link(lists, {}) if merged is None else merged
     say("Writing the report.")
@@ -52,7 +52,6 @@ async def rehearse(
         run_no=run_no,
         made_on=today or date.today(),
         written_by=client.models.jobs["synthesis"].model,
-        lists=lists,
         left_out=left_out,
         merged=merged is not None,
         concerns=concerns,
@@ -68,7 +67,7 @@ async def rehearse(
 
 
 def planned_calls(settings: Config, pitch: Pitch | None) -> list[PlannedCalls]:
-    """What a run will send. It assumes that merging finds no repeats, so it is on the high side."""
+    """What a run will send. Every step after the lists gets all of their lines."""
     lines = LISTS * TOP * LINE_CHARS
     calls = [
         a_call(settings, "synthesis", len(JUST_ASK) + 400, 700, LISTS),

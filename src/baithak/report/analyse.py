@@ -30,6 +30,8 @@ The only numbers you may use are those in the offer.
 - Describe people by their work, situation, money and what they do today. Never mention gender, \
 religion, caste, language or region.
 - Write short, plain English sentences for someone who is not a native speaker.
+- Each concern has a letter. The lines under it were put there because they seem to mean the same, \
+but now and then one is a different worry. So read every line.
 
 Fill in
 - assumptions: exactly five things that must be true for this idea to work, riskiest first. One is \
@@ -53,7 +55,7 @@ is being sold.
 was on your mind?"
 - Ask one thing at a time. Do not join two questions with "and".
 - Together, the questions should make room for the concerns and for what the founder wants to \
-learn, without mentioning them.
+learn, without mentioning them. The lines under a concern may be worries of their own.
 
 Fill in
 - questions: exactly five, in {language}, the way you would politely ask someone you just met
@@ -244,4 +246,9 @@ def _about_the_past(question: str) -> str:
 
 
 def listed(concerns: Sequence[Concern]) -> str:
-    return "\n".join(f"{one.letter}. {one.name}: {one.concern}" for one in concerns)
+    """Every line, because the model sometimes puts two concerns under one letter."""
+    text = []
+    for concern in concerns:
+        first, *others = concern.lines
+        text += [f"{concern.letter}. {first.text}", *(f"   - {line.text}" for line in others)]
+    return "\n".join(text)

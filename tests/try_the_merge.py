@@ -65,13 +65,12 @@ def show(name: str, lists: list[list[Line]], real: list[list[int]], merged: list
     shown: Counter[int] = Counter()
     mixed = []
     for concern in merged:
-        numbers = [real[place.list_no - 1][place.rank - 1] for place in concern.lines]
+        numbers = [real[line.list_no - 1][line.rank - 1] for line in concern.lines]
         shown[numbers[0]] += 1
         if len(set(numbers) - {0}) > 1:
             mixed.append(concern.letter)
         print(f"\n{concern.letter}. on {concern.lists} of {RUNS} lists")
-        for place, number in zip(concern.lines, numbers, strict=True):
-            line = lists[place.list_no - 1][place.rank - 1]
+        for line, number in zip(concern.lines, numbers, strict=True):
             print(f"   [{number or '-':>2}] {line.text}")
     lost = sorted(before - set(shown))
     extra = sum(times - 1 for number, times in shown.items() if number)

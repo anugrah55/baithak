@@ -24,8 +24,8 @@ CARD = load_card(EXAMPLE)
 PITCH = Pitch(what_it_is="Tiffin", price="₹2,600 per month", where="Indore", channel="WhatsApp")
 DAAM = Line(name="FAKE daam", concern="FAKE costs a lot")
 SWAAD = Line(name="FAKE swaad", concern="FAKE dull food")
-LISTS = ((DAAM, SWAAD), (DAAM,), (DAAM,))
-CONCERNS = link(LISTS, {2: 0, 3: 0})
+UDHAAR = Line(name="FAKE udhaar", concern="FAKE no monthly instalments")
+CONCERNS = link(((DAAM, SWAAD), (UDHAAR,), (DAAM,)), {2: 0, 3: 0})
 
 
 @pytest.fixture(autouse=True)
@@ -44,7 +44,6 @@ def results_with(**changes):
         "run_no": 1,
         "made_on": date(2026, 12, 27),
         "written_by": "fake-model",
-        "lists": LISTS,
         "left_out": 0,
         "merged": True,
         "concerns": CONCERNS,
@@ -82,9 +81,19 @@ def test_what_the_model_says_about_customers_is_labelled():
 
 def test_each_concern_says_on_how_many_lists_it_was():
     report = write_report(results_with())
-    assert "- **A. FAKE daam.** FAKE costs a lot (3 of 3 lists)" in report
-    assert "- **B. FAKE swaad.** FAKE dull food (1 of 3 lists)" in report
+    assert "- **A. FAKE daam.** FAKE costs a lot (3 of 3 lists)\n" in report
+    assert "- **B. FAKE swaad.** FAKE dull food (1 of 3 lists)\n" in report
     assert "not how common or serious it is" in report
+
+
+def test_every_line_stands_under_its_concern():
+    report = write_report(results_with())
+    under_a = report.partition("**A. ")[2].partition("**B. ")[0].splitlines()
+    assert under_a[1:3] == [
+        "  - FAKE udhaar: FAKE no monthly instalments",
+        "  - FAKE daam: FAKE costs a lot",
+    ]
+    assert "sometimes it puts two different concerns together" in report
 
 
 def test_there_is_no_forecast_of_any_kind():

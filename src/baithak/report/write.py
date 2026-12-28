@@ -62,19 +62,22 @@ def _concerns(results: Results) -> str:
     )
     if results.merged:
         intro = (
-            f"{asked} Here is everything it named, with repeats merged. How many lists a concern "
-            f"is on only shows how often the model came back to it, not how common or serious it "
-            f"is."
+            f"{asked} Here is every line it wrote, grouped by what means the same. The model did "
+            f"the grouping too, and sometimes it puts two different concerns together, so read the "
+            f"lines under a concern as well. How many lists a concern is on only shows how often "
+            f"the model came back to it, not how common or serious it is."
         )
     else:
         intro = (
-            f"{asked} The lists could not be merged this time, so a concern may be here more than "
+            f"{asked} Its lines could not be grouped this time, so a concern may be here more than "
             f"once. Running this again is almost free and may fix it."
         )
     lines = []
     for concern in results.concerns:
+        first, *others = concern.lines
         on = f" ({concern.lists} of {LISTS} lists)" if results.merged else ""
-        lines.append(f"- **{concern.letter}. {concern.name}.** {_plain(concern.concern)}{on}")
+        lines.append(f"- **{concern.letter}. {first.name}.** {_plain(first.concern)}{on}")
+        lines += [f"  - {_plain(line.text)}" for line in others]
     if results.left_out:
         lines.append(
             f"\nLeft out because they bring up religion, caste or community: {results.left_out} "
