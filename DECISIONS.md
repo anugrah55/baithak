@@ -381,10 +381,10 @@ After the gate failed, the owner agreed to change Baithak: it finds objections b
 
 - **The same question as baseline A, three times.** It is in `objections.py`, and `baithak eval` uses it from there. So the question we tested is the one that ships. The three finished evaluations kept their setup ids, and reading them again gives the same scores.
 - **Why three lists.** On the marked lists, one held 7.3 of 10 real objections on millet, 5.7 of 13 on the cup and 5.3 of 14 on solar. Two together held 8.7, 8.0 and 6.3. Three held 9, 10 and 7. We counted this after the fact, and three lists are 30 guesses, so it does not compare with the ten guesses of the gate.
-- **The model only says which line repeats a line on an earlier list.** Code does the linking, counting and ordering. When in doubt, the model is told to keep both. If it gives no usable answer, the report shows the lines without groups and says so.
-- **No line is ever hidden.** The grouping failed its check (see the end of this file), so nothing may depend on it. The report shows every line in full under the concern it was grouped with, and both later prompts get every line too.
-- **There is no top ten.** Concerns on more lists come first, so a cut would mostly keep the first list and hide what the other two add.
-- **Being on three lists is not a sign that a reason is common.** On the cup, a reason that 56% gave in the study was on only one list. On solar, damage to the roof was on all three, and it is not among the reasons in the study. The report says what the number means.
+- **Every line stays, with its own heading.** The lists repeat each other, and we found no safe way to merge them (see the end of this file). So the report, the terminal and both later prompts get all 30 lines.
+- **Code only sets the order.** What is high on any list comes first, because the question asks for the likeliest first. Lines that share words stand next to each other. The fewer lines have a word, the more it counts, so the words of the offer itself hardly matter. The limit of 0.25 was the lowest of seven that kept different real objections on solar apart.
+- **Being repeated is not a sign that a reason is common.** On the cup, a reason that 56% gave in the study was on only one list. On solar, damage to the roof was on all three, and it is not among the reasons in the study. So the report does not count lists.
+- **The assumptions come from the whole list.** The prompt says that many lines repeat each other, and the model first notes which separate worries are behind them. It sees names without letters, because with letters it wrote "Concerns A show that" into the report.
 - **Lines about religion, caste or community are taken out in code,** unless the card itself uses the word, and the report says how many. None of the 90 lines so far had any.
 - **No download.** Only the filters needed the people file, and only an evaluation needs filters. If a card has a pitch but no filters, `baithak eval` adds them and leaves the pitch alone.
 
@@ -400,13 +400,12 @@ The old report is in the history, up to commit `f313313`.
 
 ### What is still open
 
-- **The grouping cannot be trusted alone.** It failed its check on solar, so a run shows every line.
-- **The new prompt for the five assumptions has not run with real calls either.**
+- **The two later prompts have only run on the tiffin card.** Nothing tests yet whether the five assumptions are the right ones.
 - **The M1 gate stays failed, and M2 stays closed** until the owner decides otherwise. A founder can put the same question to any chatbot, so this change makes a run cheaper, but it is no reason yet to build a web app.
 
-### How the merging will be checked
+### How the merging was to be checked
 
-Fixed before the first real call. `tests/try_the_merge.py` uses the direct lists of the three offers, which were marked before merging existed.
+Fixed before the first real call. `tests/try_the_merge.py`, in the history at `b443c82`, used the direct lists of the three offers, which were marked before merging existed.
 
 1. **Nothing real gets lost.** The merged list still shows 7 real objections on solar, 9 on millet and 10 on the cup.
 2. **Nothing gets mixed up.** No concern holds two different real objections.
@@ -416,7 +415,7 @@ Fixed before the first real call. `tests/try_the_merge.py` uses the direct lists
 
 ### What the check showed (28 December 2026)
 
-**Solar failed.** We tried four versions of the prompt, once each, and stopped there.
+**It failed on all three offers and then on a real report, so the merging is gone.** On solar we tried four versions of the prompt, once each:
 
 | What the model was asked | Concerns left from 30 lines | Real objections hidden | Concerns that mix two real ones | Repeats left (at most 3) |
 |---|---|---|---|---|
@@ -425,7 +424,24 @@ Fixed before the first real call. `tests/try_the_merge.py` uses the direct lists
 | 3. Like the judge: the closest line, what would settle it, and same or not | 12 | 1 | 1 | 2 |
 | 4. First what would settle every listed line, then what that leaves open for the new one | 20 | 1 | 1 | 6 |
 
-- **The same mistake every time.** "Making a large bank transfer to an unknown company feels risky, and families fear losing their money to fraud" went under "Making a large bank transfer upfront is harder to manage than small monthly EMIs". So the study's "I do not know which solar company I can trust" was hidden.
+- **The same mistake every time on solar.** "Making a large bank transfer to an unknown company feels risky, and families fear losing their money to fraud" went under "Making a large bank transfer upfront is harder to manage than small monthly EMIs". So the study's "I do not know which solar company I can trust" was hidden.
 - **Why it happens.** The model goes by the topic. In version 3 it wrote a change that covers both, "secure payment methods or small monthly EMIs". In version 4 it fell into a rhythm: ten times "nothing is left open", and then ten times "they still worry".
 - **Why we stopped.** A fifth version would be fitted to this one pair. And this kind of question is not answered reliably enough: in the evaluation, the judge agreed with the marks on 204 of 270 lines, and it found a match for 23 of the 103 lines that have none.
-- **What we did instead.** Version 1 stays, because it is the simplest and no other did better. A wrong group no longer hides anything, as rule 5 had planned for the other two offers.
+
+Version 1 was the simplest, and no other did better. So we looked at the other two offers once, with version 1:
+
+| Offer | Concerns left from 30 lines | Real objections hidden | Concerns that mix two real ones | Repeats left (at most 3) |
+|---|---|---|---|---|
+| Millet | 13 | 1 of 9: "I do not like the taste" | 2 | 1 |
+| Cup | 17 | 1 of 10: "It could give me an infection" | 1 | 1 |
+
+- **Showing every line under its group was not enough.** That is what rule 5 had planned, and we built it first. Then the first real tiffin report put both "Price is too high" lines under "Trust in daily food hygiene", although the model had just written "Lower price" as what would settle them. So the price had no heading, was missing in the terminal, and none of the five assumptions was about it. A line under the wrong heading is as good as lost.
+- **Shared words cannot merge the lines either.** With a limit that kept different worries on solar apart, 7 repeats of real objections were left there, and the tiffin lines still made 22 headings. So code uses them for the order only.
+- **We did not try a new question,** such as "what else?" with the first list in view. The question we have is the only part that was tested on kept-back offers, and none of those are left.
+
+### The tiffin report after that (28 December 2026)
+
+- **The price is now the first assumption.** All five are about different worries, and each one points to every line behind it.
+- **The tests became concrete.** At first, four of five asked what people "would" do. The prompt now shows the difference with an example.
+- **A check that refused the word "would" is gone again.** It threw away a good list of five because of one sentence, "instead of asking what they would do". For the interview questions the brief asks for that rule, and there it stays, with standard questions to fall back on.
+- **Cost:** about ₹0.12 with GST for a whole run, by adding up the calls of the last report. All the real calls of 28 December, for the checks and four tiffin reports, cost ₹0.59 of the approved ₹1.

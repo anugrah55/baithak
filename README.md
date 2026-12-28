@@ -13,17 +13,36 @@ git clone git@github.com:anugrah55/baithak.git
 cd baithak
 uv sync
 cp .env.example .env                    # then open .env and add your key
-uv run baithak run ideas/dabba.yaml     # estimated at under ₹0.21
+uv run baithak run ideas/dabba.yaml     # about ₹0.12
 ```
 
 The last command shows its estimate first, and then writes `report.md` with:
 
 - the five riskiest assumptions, with a cheap test for each
-- everything the model named when it was asked three times for the ten likeliest objections, with similar ones grouped
+- everything the model named when it was asked three times for the ten likeliest objections
 - five questions about what people really did last time, and whom to ask
 - what the report cannot tell you
 
 To look around first, add `--dry-run`. That needs no key and makes no calls.
+
+This is from a real run on 28 December 2026, shortened:
+
+> **SIMULATED. This is not market research.**
+>
+> **Five risky assumptions to test first**
+>
+> 1. **Office-goers living away from family are willing to pay ₹2,600 per month upfront via UPI for a home-cooked lunch tiffin.**
+>    - Why it is risky [simulated]: The concerns say the price feels too high compared to local dabba or basic home cooking, and monthly upfront payment blocks cash flow with no easy way to pause or stop.
+>    - Cheapest test: Offer the tiffin to a few office-goers today for one week with payment only at the end of the week and see who pays.
+>
+> **What may put people off [simulated]**
+>
+> - **C. Price is too high for daily lunch.** Paying ₹2,600 a month feels expensive compared to local dabba services or eating at nearby messes, straining a tight bachelor budget.
+> - **D. Price is too high for daily food.** Paying ₹2,600 a month feels like a waste when they could cook a basic dal-roti at home for much less.
+>
+> **Ask 5 real people**
+>
+> 1. Last time jab office ke liye lunch ki zaroorat padi, toh aapne kya kiya tha?
 
 ## Your own idea
 
@@ -63,7 +82,9 @@ Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-
 
 Many separate answers repeat the same few reasons, such as the price. One question that asks for ten different reasons covers more. The simulated people also repeated what their description said, so our own assumptions came back as findings.
 
-So a run now asks the direct question three times and groups what means the same. Together, the three lists held 9 of the 10 real objections to the flour, 10 of 13 to the cup and 7 of 14 to solar. That is 30 guesses and not ten, so it does not compare with the table. The grouping makes mistakes, so the report shows every line. In a check it put the fear of fraud under "hard to pay at once".
+So a run now asks the direct question three times. Together, the three lists held 9 of the 10 real objections to the flour, 10 of 13 to the cup and 7 of 14 to solar. That is 30 guesses and not ten, so it does not compare with the table.
+
+**The report repeats itself, on purpose.** The three lists overlap, so we let the model group the lines that mean the same. That failed on all three offers and on the tiffin, where it put "Price is too high" under hygiene. So every line stays, and similar ones only stand next to each other.
 
 Claude chose the studies and marked the matches. Nobody independent has checked them, and the model may have read the studies. The rules, the limits and what we changed are in [DECISIONS.md](DECISIONS.md).
 
@@ -117,7 +138,7 @@ uv run ruff format --check .
 
 - `config/` has the models, limits, prices and word lists. None of these are written in the code.
 - `src/baithak/llm/` has everything that talks to a model.
-- `src/baithak/objections.py` asks for likely objections and groups them. `rehearse.py` runs it all, and `report/` writes it up.
+- `src/baithak/objections.py` asks for likely objections and puts them in order. `rehearse.py` runs it all, and `report/` writes it up.
 - `src/baithak/evals/` has the baselines, the judge and the scoring.
 - `src/baithak/personas/` and `simulate/` have the simulated people, whom only an evaluation asks.
 - [DECISIONS.md](DECISIONS.md) says what was chosen and why. [CLAUDE.md](CLAUDE.md) has the rules every change must follow.
