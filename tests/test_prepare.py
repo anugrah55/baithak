@@ -76,7 +76,7 @@ def test_a_made_up_number_in_the_pitch_is_refused(settings, card):
     client = a_client(
         settings, answering({"what_it_is": "Lunch tiffin with 4 rotis", "channel": "WhatsApp"})
     )
-    with pytest.raises(BaithakError, match="could not rewrite the pitch"):
+    with pytest.raises(BaithakError, match="could not put the offer in plain words"):
         asyncio.run(write_pitch(client, card))
     assert len(client.provider.requests) == 2
 

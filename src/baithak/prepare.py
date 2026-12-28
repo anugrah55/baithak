@@ -147,8 +147,8 @@ async def write_pitch(client: LLMClient, card: IdeaCard) -> Pitch:
     reply = await client.ask("synthesis", messages, shape)
     if reply.value is None:
         raise BaithakError(
-            f"The model could not rewrite the pitch ({reply.problem}). Run this again, or write it "
-            f"yourself in the .prepared.yaml file next to the card."
+            f"The model could not put the offer in plain words ({reply.problem}). Try again, or "
+            f"write the wording yourself."
         )
     return Pitch(
         what_it_is=_one_line(reply.value.what_it_is),
