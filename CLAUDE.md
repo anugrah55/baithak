@@ -59,7 +59,9 @@ Two more from the rest of the brief: never use religion or caste to select, desc
 - Unit tests cover sampling, the money layer, cost maths, parsing, counting and scoring. Tests use the fake model client and never touch the network.
 - With no API key, build against the fake client and say what is needed.
 - Small commits with clear messages. Record choices in `DECISIONS.md`.
-- The README takes a new person from clone to first report in five minutes.
+- The README takes a new person from clone to first report in five minutes. `README.hinglish.md` is the short version, so change both when the start, the price or a limit changes.
+- Any picture that shows what the AI wrote about customers has the word "simulated" inside the picture. Take pictures only of the made-up tiffin, never of an idea or a note in `data/`.
+- GitHub runs the tests on every push (`.github/workflows/test.yml`), without a key.
 
 ```
 uv run pytest                    # offline tests

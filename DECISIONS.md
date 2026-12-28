@@ -494,3 +494,16 @@ Any website open in the same browser could try to send forms to a local server. 
 - The real command and the real Sarvam client ran against a pretend Sarvam server on the same computer.
 - The real tiffin report was made through the pages from saved replies. Building all this cost ₹0.
 - **Not checked:** a real phone, Safari and Firefox, a new idea with the real AI through the pages, and any founder. The gate of M2 is **not evaluated**.
+
+## The front page on GitHub (28 December 2026)
+
+The owner asked for a good README, like the one of MiroFish. So it has the same order: a picture, a line on what it is, badges, two languages, an overview, a tour, screens, how it works and a quick start. The words and pictures are our own.
+
+- **What is different on purpose:** MiroFish's page says it can predict anything. Ours says that it predicts nothing, and that the simulated crowd lost our test. That is near the top, with the numbers further down.
+- **The tour is the real app.** It ran in an empty folder with the made-up tiffin idea. The replies were the saved ones of real runs, and every other question was refused, so it cost nothing. It is played back faster, and says so.
+- **"Simulated" is inside every picture** that shows what the AI wrote about customers, because pictures get shared without their page.
+- **The Hinglish page is short.** It has what a founder needs to start, and links to the English one for the rest.
+- **How to test your own business** moved to `docs/evaluation.md`, and a whole real report is in `docs/example-report.md`.
+- **Tests on GitHub.** The badge shows the last run. The tests need no key and also pass after the prices expire.
+- **All rights reserved,** as for the owner's other work. `LICENSE` lists what belongs to others.
+- **The repository is still private.** Making it public is the owner's decision.
