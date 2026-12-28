@@ -4,7 +4,7 @@ import shutil
 import pytest
 from typer.testing import CliRunner
 
-from baithak import cli
+from baithak import cli, spending
 from baithak.errors import ProviderError
 from baithak.llm.fake import FakeProvider, fake_reply
 from tests.crowd import crowd
@@ -26,11 +26,11 @@ def run(card, monkeypatch):
     async def no_live_prices(base_url):
         return {}
 
-    monkeypatch.setattr(cli, "fetch_prices", no_live_prices)
+    monkeypatch.setattr(spending, "fetch_prices", no_live_prices)
 
     def go(*options, script=crowd):
         fake = FakeProvider(script)
-        monkeypatch.setattr(cli, "make_provider", lambda settings: fake)
+        monkeypatch.setattr(spending, "make_provider", lambda settings: fake)
         return CliRunner().invoke(cli.app, ["run", str(card), *options]), fake
 
     return go

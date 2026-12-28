@@ -3,7 +3,7 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from baithak import cli
+from baithak import cli, spending
 from baithak.errors import ProviderError
 from baithak.llm.fake import FakeProvider, fake_reply, filler
 from baithak.llm.sarvam import LivePrice
@@ -20,8 +20,8 @@ def run(monkeypatch):
             return live or {}
 
         fake = FakeProvider(script)
-        monkeypatch.setattr(cli, "make_provider", lambda settings: fake)
-        monkeypatch.setattr(cli, "fetch_prices", live_prices)
+        monkeypatch.setattr(spending, "make_provider", lambda settings: fake)
+        monkeypatch.setattr(spending, "fetch_prices", live_prices)
         return CliRunner().invoke(cli.app, ["check", *options]), fake
 
     return go

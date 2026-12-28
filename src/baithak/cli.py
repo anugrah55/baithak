@@ -14,9 +14,9 @@ from typing import Annotated, TypeVar
 import typer
 
 from baithak import check as checks
-from baithak import config
+from baithak import config, spending
 from baithak.card import IdeaCard, load_card
-from baithak.errors import BaithakError, BudgetExceeded, PeopleMissing, PricesOutOfDate
+from baithak.errors import BaithakError, BudgetExceeded, PeopleMissing
 from baithak.evals import evaluate as evaluation
 from baithak.evals import show
 from baithak.evals.business import CARD, Business, business_folder, load_business
@@ -24,9 +24,8 @@ from baithak.evals.score import RUNS, SYSTEMS, Evaluation, gate
 from baithak.evals.sheet import read_sheet, write_sheet
 from baithak.evals.systems import CountedLine, ask_and_sort, top_ten, voices_without_personas
 from baithak.llm.client import LLMClient
-from baithak.llm.cost import Meter, PlannedCalls, add_gst, estimate, show_rupees
-from baithak.llm.sarvam import SarvamProvider, fetch_prices, price_changes
-from baithak.llm.store import CallLog, ReplyCache
+from baithak.llm.cost import Meter, PlannedCalls, show_rupees
+from baithak.llm.store import CallLog
 from baithak.llm.types import Provider
 from baithak.objections import TOP, Line, just_ask
 from baithak.personas import source
@@ -69,14 +68,6 @@ def plain_errors() -> Iterator[None]:
         raise typer.Exit(1) from None
 
 
-def make_provider(settings: config.Config) -> Provider:
-    return SarvamProvider(
-        config.load_key("SARVAM_API_KEY"),
-        settings.models.base_url,
-        settings.models.limits.timeout_seconds,
-    )
-
-
 @app.command()
 def check(
     dry_run: Annotated[
@@ -90,7 +81,7 @@ def check(
     with plain_errors():
         settings = config.load_config()
         cap = Decimal(str(max_cost))
-        likely = add_gst(settings.prices, estimate(settings.prices, checks.planned_calls(settings)))
+        likely = spending.likely_cost(settings, checks.planned_calls(settings))
         typer.echo(
             f"Three small calls, about {show_rupees(likely)} with GST. "
             f"The cap is {show_rupees(cap)}."
@@ -101,11 +92,10 @@ def check(
             return
         if likely > cap:
             raise BudgetExceeded("The estimate is above the cap. To allow more, raise --max-cost.")
+        spending.check_prices(settings)
         meter = Meter(settings.prices, cap)
-        for job in settings.models.jobs.values():
-            meter.check_prices(job.model)
-        provider = make_provider(settings)
-        typer.echo(_compare_with_live_prices(settings))
+        provider = spending.make_provider(settings)
+        typer.echo(asyncio.run(spending.compare_with_live_prices(settings)))
         log = CallLog(_new_run_folder("check") / "calls.jsonl")
         results = asyncio.run(_run_check(provider, settings, meter, log))
         _show_check(settings, meter, results, log.path)
@@ -375,7 +365,7 @@ def _show_estimate(
 ) -> Decimal:
     """Print what a run should cost, and stop if that is above the cap. Returns the cap."""
     cap = Decimal(str(max_cost))
-    likely = add_gst(settings.prices, estimate(settings.prices, planned))
+    likely = spending.likely_cost(settings, planned)
     calls = sum(group.count for group in planned)
     typer.echo(
         f"\nAbout {calls} calls, likely under {show_rupees(likely)} with GST. Replies that are "
@@ -396,34 +386,9 @@ def _spend(
     work: Callable[[LLMClient], Awaitable[T]],
     saved_replies: Path | None = None,
 ) -> T:
-    """Do paid work under a cap, log every call, and show the cost even if it stops halfway."""
-    meter = Meter(settings.prices, cap)
-    for job in settings.models.jobs.values():
-        meter.check_prices(job.model)
-    provider = make_provider(settings)
-    typer.echo(_compare_with_live_prices(settings))
-    client = LLMClient(
-        provider,
-        settings.models,
-        meter,
-        log=CallLog(folder / "calls.jsonl"),
-        cache=ReplyCache(saved_replies or config.ROOT / "runs" / "saved-replies"),
+    return asyncio.run(
+        spending.spend(settings, cap, folder, work, saved_replies=saved_replies, say=typer.echo)
     )
-
-    async def go() -> T:
-        try:
-            return await work(client)
-        finally:
-            await client.close()
-
-    try:
-        return asyncio.run(go())
-    finally:
-        before, after = show_rupees(meter.spent), show_rupees(meter.spent_with_gst)
-        typer.echo(f"\nCost: {before} before GST, {after} with.")
-        if meter.reused:
-            reused = show_rupees(add_gst(meter.prices, meter.reused))
-            typer.echo(f"Saved replies were reused. They first cost {reused}.")
 
 
 async def _pitch_and_show(client: LLMClient, card: IdeaCard, card_path: Path) -> Pitch:
@@ -481,19 +446,6 @@ def _progress(total: int) -> Callable[[], None]:
             typer.echo(f"{done} of {total} have answered.")
 
     return one_more
-
-
-def _compare_with_live_prices(settings: config.Config) -> str:
-    live = asyncio.run(fetch_prices(settings.models.base_url))
-    if not live:
-        return "Could not read Sarvam's live price list, so prices were not compared."
-    changes = price_changes(settings.prices, live)
-    if changes:
-        raise PricesOutOfDate(
-            f"Sarvam's prices have changed. {'; '.join(changes)}. "
-            f"Update config/prices.yaml, then run this again."
-        )
-    return "The price file matches Sarvam's live price list."
 
 
 async def _run_check(

@@ -7,7 +7,7 @@ from itertools import pairwise
 import pytest
 from typer.testing import CliRunner
 
-from baithak import cli
+from baithak import cli, spending
 from baithak.card import load_card
 from baithak.errors import BaithakError
 from baithak.evals import evaluate
@@ -67,12 +67,12 @@ def baithak(monkeypatch, people_on_disk):
     async def no_live_prices(base_url):
         return {}
 
-    monkeypatch.setattr(cli, "fetch_prices", no_live_prices)
+    monkeypatch.setattr(spending, "fetch_prices", no_live_prices)
     monkeypatch.setattr(evaluate, "PEOPLE", 10)
 
     def go(*words, script=crowd, answer="y\n"):
         fake = FakeProvider(script)
-        monkeypatch.setattr(cli, "make_provider", lambda settings: fake)
+        monkeypatch.setattr(spending, "make_provider", lambda settings: fake)
         return CliRunner().invoke(cli.app, [str(word) for word in words], input=answer), fake
 
     return go

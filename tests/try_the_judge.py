@@ -15,12 +15,12 @@ from decimal import Decimal
 import yaml
 
 from baithak import config
-from baithak.cli import make_provider
 from baithak.evals.judge import in_plain_words, judge
 from baithak.llm.client import LLMClient
 from baithak.llm.cost import Meter
 from baithak.llm.store import CallLog, ReplyCache
 from baithak.prepare import Pitch
+from baithak.spending import make_provider
 
 FAKE = yaml.safe_load((config.ROOT / "tests/fixtures/FAKE_judge.yaml").read_text("utf-8"))
 ORDERS = ("one", "two", "three")
