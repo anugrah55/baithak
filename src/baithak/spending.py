@@ -44,7 +44,7 @@ async def compare_with_live_prices(settings: config.Config) -> str:
     if changes:
         raise PricesOutOfDate(
             f"Sarvam's prices have changed. {'; '.join(changes)}. "
-            f"Update config/prices.yaml, then run this again."
+            f"Update config/prices.yaml, then try again."
         )
     return "The price file matches Sarvam's live price list."
 

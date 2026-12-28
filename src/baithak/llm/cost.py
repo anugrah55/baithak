@@ -103,9 +103,9 @@ class Meter:
         price = self.prices.models[model]
         if self.today > price.valid_until:
             raise PricesOutOfDate(
-                f"The price for {model} in config/prices.yaml was only valid until "
-                f"{price.valid_until}. Open the pricing page linked in that file, update the "
-                f"numbers and the date, then run this again."
+                f"The prices in config/prices.yaml were only valid until {price.valid_until}, so "
+                f"the cost of a call is not certain. Open the pricing page linked in that file, "
+                f"correct the numbers and the dates, then try again."
             )
         return price
 

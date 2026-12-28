@@ -375,7 +375,7 @@ def test_a_run_with_a_missing_part_is_not_scored(baithak, business, broken):
 
     result, _ = baithak("eval", business, script=script)
     assert result.exit_code == 1
-    assert re.search("run(ning)? this again", result.output)
+    assert re.search("(run(ning)? this|try) again", result.output)
     assert not list((business / "results").glob("evaluation-*.json"))
 
 

@@ -13,7 +13,7 @@ from baithak.llm.types import CallRequest, ProviderReply, Usage
 BUSY = {429, 500, 502, 503}
 
 PLAIN_WORDS = {
-    402: "Your Sarvam credit has run out. Add credit in the Sarvam dashboard, then run this again.",
+    402: "Your Sarvam credit has run out. Add credit in the Sarvam dashboard, then try again.",
     403: "Sarvam did not accept the API key. Check SARVAM_API_KEY in the .env file.",
 }
 

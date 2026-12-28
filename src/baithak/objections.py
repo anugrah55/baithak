@@ -88,7 +88,7 @@ async def just_ask(
     if reply.value is None:
         raise BaithakError(
             f"The model gave no usable list of objections ({reply.problem}). Everything so far is "
-            f"saved, so run this again."
+            f"saved, so try again."
         )
     said: Any = reply.value
     return [Line(name=line.name, concern=line.concern) for line in said.objections]

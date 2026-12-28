@@ -39,7 +39,7 @@ def test_a_missing_list_stops_the_run_and_says_what_to_do(settings):
     def second_fails(request):
         return fake_reply("") if request.call_no == 1 else crowd(request)
 
-    with pytest.raises(BaithakError, match=r"no usable list.*run this again"):
+    with pytest.raises(BaithakError, match=r"no usable list.*try again"):
         asyncio.run(ask_for_lists(a_client(settings, second_fails), CARD, PITCH))
 
 
