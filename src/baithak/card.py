@@ -2,7 +2,7 @@
 
 import re
 from pathlib import Path
-from typing import Literal
+from typing import Literal, NamedTuple
 
 from pydantic import ConfigDict
 
@@ -51,6 +51,17 @@ class IdeaCard(Strict):
         return re.sub(r"\s+", " ", HYPE_IN_PRICE.sub("", self.price)).strip()
 
 
+class Question(NamedTuple):
+    """What we ask the founder about a field that is too vague to use."""
+
+    field: str
+    said: str
+    ask: str
+
+    def __str__(self) -> str:
+        return f'{self.field} says "{self.said}". {self.ask}'
+
+
 def load_card(path: Path) -> IdeaCard:
     card = read_yaml_file(IdeaCard, path)
     if questions := questions_about(card, load_blocked_words()):
@@ -61,36 +72,36 @@ def load_card(path: Path) -> IdeaCard:
     return card
 
 
-def questions_about(card: IdeaCard, blocked: BlockedWords) -> list[str]:
+def questions_about(card: IdeaCard, blocked: BlockedWords) -> list[Question]:
     questions = []
+
+    def ask(field: str, question: str) -> None:
+        questions.append(Question(field, getattr(card, field), question))
+
     if len(_words(card.what_it_is)) < 3:
-        questions.append(
-            f'what_it_is says "{card.what_it_is}". What exactly does a customer get, and how often?'
-        )
+        ask("what_it_is", "What exactly does a customer get, and how often?")
     price = [word for word in _words(card.plain_price) if word not in CURRENCY]
     if not re.search(r"\d", card.price) and "free" not in price:
-        questions.append(f'price says "{card.price}". How many rupees, and for what?')
+        ask("price", "How many rupees, and for what?")
     elif not price:
-        questions.append(
-            f'price says "{card.price}". Is that per month, per piece, one time, or something else?'
-        )
+        ask("price", "Is that per month, per piece, one time, or something else?")
     place = _words(card.where)
     if not [word for word in _words(card.target) if word not in SAYS_NOTHING | set(place)]:
-        questions.append(
-            f'target says "{card.target}". Who needs this most? Name their work, age or situation, '
-            f"for example: office-goers living away from family."
+        ask(
+            "target",
+            "Who needs this most? Name their work, age or situation, for example: office-goers "
+            "living away from family.",
         )
     if blocked.pattern("worship", "places", "people", "beliefs", "gods", "caste").search(
         card.target
     ):
-        questions.append(
-            f'target says "{card.target}". Baithak never picks or describes people by religion or '
-            f"caste. Which need or situation do you mean instead?"
+        ask(
+            "target",
+            "Baithak never picks or describes people by religion or caste. Which need or situation "
+            "do you mean instead?",
         )
     if len(_words(card.channel)) < 2:
-        questions.append(
-            f'channel says "{card.channel}". How do people order, and how do they pay?'
-        )
+        ask("channel", "How do people order, and how do they pay?")
     return questions
 
 
