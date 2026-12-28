@@ -9,6 +9,7 @@
   {%- for n in range([5, heard | length] | max) %}<i{% if n < heard | length %} class="met"{% endif %}></i>{% endfor %}
   <span>You talked to {{ heard | length }} of 5</span>
 </p>
+<p class="hint">{{ words.AI_WROTE_THEM if guide.written_by_model else words.STANDARD }}</p>
 <div class="for-real">
   <p><strong>Whom to find</strong><br>{{ guide.whom_to_find }}</p>
   <p><strong>How to ask</strong><br>{{ words.HOW_TO_ASK }}</p>

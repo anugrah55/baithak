@@ -243,9 +243,10 @@ def test_expired_prices_stop_everything_that_costs_money(key, open_app, project)
     prices = project / "config" / "prices.yaml"
     prices.write_text(prices.read_text("utf-8").replace("2099-12-31", "2026-01-01"), "utf-8")
     founder = open_app()
-    assert "was only valid until 2026-01-01" in founder.see("/")
+    front = founder.see("/")
+    assert "were only valid until 2026-01-01" in front and "correct the numbers" in front
     page = founder.make_the_report(founder.write_an_idea())
-    assert "was only valid until 2026-01-01" in page
+    assert "were only valid until 2026-01-01" in page
     assert founder.asked == []
 
 
@@ -451,6 +452,27 @@ def test_no_ai_ever_sees_the_notes(founder, with_report):
     )
     assert "₹2,900" in sent
     assert "cooks at night" not in sent and "Too costly" not in sent
+
+
+def test_the_page_for_people_says_who_wrote_the_questions(key, open_app):
+    """They stand next to what real people said, so nobody may take them for that."""
+    no_use = {"left": 0}
+
+    def script(request):
+        if request.reply_name == "InterviewGuide" and no_use["left"]:
+            return fake_reply('{"questions": []}')
+        return crowd(request)
+
+    founder = open_app(script)
+    for left, says, never_says in (
+        (0, words.AI_WROTE_THEM, words.STANDARD),
+        (1, words.STANDARD, words.AI_WROTE_THEM),
+    ):
+        no_use["left"] = left
+        idea = founder.write_an_idea()
+        founder.make_the_report(idea)
+        page = founder.see(f"{idea}/people")
+        assert says in page and never_says not in page
 
 
 def test_the_question_for_consent_is_in_the_language_of_the_card(founder):

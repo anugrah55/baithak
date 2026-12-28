@@ -19,6 +19,9 @@ ABOUT_THE_LISTS = (
 ASK = "Ask 5 real people"
 HOW_TO_ASK = "Ask what they did last time, and do not mention your idea until the end."
 STANDARD = "These are standard questions, because the model did not write usable ones."
+AI_WROTE_THEM = (
+    "An AI suggested whom to find and wrote the five questions. Skip anything that does not fit."
+)
 TOLD = "What the model was told"
 
 LIMITS_TITLE = "What this cannot tell you"
