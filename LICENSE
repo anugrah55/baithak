@@ -1,0 +1,20 @@
+Copyright (c) 2026 Anugrah. All rights reserved.
+
+Baithak, including its source code, texts, pictures and design, is the property
+of the copyright holder, except for the parts listed below.
+
+No part of this repository may be copied, modified, redistributed, published,
+or used in other works, in whole or in part, without prior written permission
+from the copyright holder. Being able to view this repository on GitHub does
+not grant any licence to use it.
+
+These parts belong to others and keep their own terms:
+
+- htmx, in src/baithak/web/static/htmx.min.js: Zero-Clause BSD
+- the typeface Anek by Ek Type, in src/baithak/web/static/fonts/:
+  SIL Open Font License 1.1, see OFL.txt in that folder
+- anything based on Nemotron-Personas-India by NVIDIA, in config/ and eval/:
+  Creative Commons Attribution 4.0 International (CC BY 4.0)
+- the figures in config/spending_official.yaml: Household Consumption
+  Expenditure Survey 2023-24, MOSPI, Government of India
+- the findings of the studies named in eval/public_*: their authors
