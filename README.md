@@ -12,18 +12,26 @@ You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and a [Sa
 git clone git@github.com:anugrah55/baithak.git
 cd baithak
 uv sync
-cp .env.example .env                    # then open .env and add your key
-uv run baithak run ideas/dabba.yaml     # about ₹0.14
+cp .env.example .env      # then open .env and add your key
+uv run baithak web        # opens in your browser
 ```
 
-The last command shows its estimate first, and then writes `report.md` with:
+Describe your idea, check how the AI will hear it, and make the report. That costs about ₹0.14 and takes about ten seconds. The page shows its estimate first. Without a key you can still read the example report.
+
+![Four pages at phone size: the idea form, the start of a report with its red label "Simulated", the list of what may put people off, and the page for asking five real people](docs/web.webp)
+
+A report has:
 
 - the five riskiest assumptions, with a cheap test for each
 - everything the model named when it was asked three times for the ten likeliest objections
 - five questions about what people really did last time, and whom to ask
 - what the report cannot tell you
 
-To look around first, add `--dry-run`. That needs no key and makes no calls.
+The last page is for talking to those people. It has the five questions, a sentence that asks for consent, and room for your notes. Print it to take it along.
+
+On every page, a dashed red edge means that the AI made it up, and a solid green edge is about real people.
+
+The pages run on your computer only. There is no login, so they are not made for the internet or for other devices in your network.
 
 This is from a real run on 28 December 2026, shortened:
 
@@ -44,9 +52,11 @@ This is from a real run on 28 December 2026, shortened:
 >
 > 1. Last time jab office ke liye lunch ki zaroorat padi, toh aapne kya kiya tha?
 
-## Your own idea
+## In a terminal
 
-Copy [`ideas/dabba.yaml`](ideas/dabba.yaml) and change it. If a field is too vague, such as a price without a unit, Baithak asks about it before it spends anything.
+`uv run baithak run ideas/dabba.yaml` makes the same report as a file. Add `--dry-run` to see only the estimate, which needs no key.
+
+For your own idea, copy [`ideas/dabba.yaml`](ideas/dabba.yaml) and change it. If a field is too vague, such as a price without a unit, Baithak asks about it before it spends anything. The pages do the same.
 
 The first run also writes `<card>.prepared.yaml` next to the card. It holds the offer in plain words, as the model hears it. Read it, and change it if it is wrong. The model never sees your `today_they`. Your `want_to_learn` only shapes the interview questions, which are written in the card's `language`.
 
@@ -54,6 +64,7 @@ The first run also writes `<card>.prepared.yaml` next to the card. It holds the 
 
 | Command | What it does |
 |---|---|
+| `baithak web` | Opens Baithak in your browser: the idea, the report and your notes on real people |
 | `baithak check` | Three small real calls to test your key and the models, for about ₹0.07 |
 | `baithak run <card>` | Finds likely objections and writes a report |
 | `baithak people` | Downloads the simulated people, about 0.4 GB. Only `eval` needs them |
@@ -61,12 +72,13 @@ The first run also writes `<card>.prepared.yaml` next to the card. It holds the 
 | `baithak eval eval/<business>/` | Compares simulated people and both lists with what real people objected to |
 | `baithak forget eval/<business>/` | Deletes a business and everything Baithak wrote about it |
 
-Start each one with `uv run`. Those that cost money take `--dry-run` and `--max-cost`.
+Start each one with `uv run`. Those that cost money take `--max-cost`, and all of them except `web` take `--dry-run`.
 
 ## What it costs
 
 - Every paid command shows an estimate first. It stops before a call that could pass `--max-cost`, which is in rupees and includes GST.
-- Running the same thing again is free, because replies are saved in `runs/saved-replies/`. Use `--run 2` for new lists.
+- In the web app the limit is ₹2 for each report, unless you start it with another `--max-cost`. It makes one report at a time.
+- Running the same thing again is free, because replies are saved in `runs/saved-replies/`, or in the idea's own folder in the web app. In a terminal, use `--run 2` for new lists.
 - Prices are in `config/prices.yaml` with an end date. After that date, paid calls stop until someone checks them. The current ones end on 31 December 2026.
 - Each call is logged in `calls.jsonl` with its prompt, reply, time, tokens and cost.
 
@@ -120,6 +132,14 @@ The marks made by hand decide, and not the judge, which is a model that matches 
 
 ## Privacy
 
+In the web app:
+
+- **Your idea goes to Sarvam**, the AI service. **Your notes on real people do not.** They stay in `data/ideas/` on your computer, and no AI reads them.
+- **Notes need consent.** Baithak saves them only if you tick that the person agreed. It takes out phone numbers, emails, UPI ids and the names you list, and does not keep that list.
+- **Deleting:** you can delete the notes on one person, or an idea with its reports, paid replies and notes.
+
+When you test Baithak on your own business with `baithak eval`:
+
 - **Ask first.** Before an interview, tell people what you are testing, that you will note their objections without their name, that an AI service will read those notes, and that they can ask you to delete them.
 - **Baithak never opens your interview notes.** It sends only the lines in `real_objections.yaml`. Phone numbers, emails, UPI ids and the names you list are taken out on your computer first.
 - **Sarvam keeps what you send** until you change that in your [data policy settings](https://indus.sarvam.ai/settings/workspace/data-policy). Set Model APIs to "No retention" before you evaluate. It does not remove what was stored earlier.
@@ -139,6 +159,8 @@ uv run ruff format --check .
 - `config/` has the models, limits, prices and word lists. None of these are written in the code.
 - `src/baithak/llm/` has everything that talks to a model.
 - `src/baithak/objections.py` asks for likely objections and puts them in order. `rehearse.py` runs it all, and `report/` writes it up.
+- `src/baithak/spending.py` is the only way to spend money, for the terminal and the web app.
+- `src/baithak/web/` has the pages. `app.py` has the routes, `ideas.py` the files, and `desk.py` does the paid work.
 - `src/baithak/evals/` has the baselines, the judge and the scoring.
 - `src/baithak/personas/` and `simulate/` have the simulated people, whom only an evaluation asks.
 - [DECISIONS.md](DECISIONS.md) says what was chosen and why. [CLAUDE.md](CLAUDE.md) has the rules every change must follow.
@@ -146,3 +168,5 @@ uv run ruff format --check .
 ## Credit
 
 The simulated people in `baithak eval` are based on [Nemotron-Personas-India](https://huggingface.co/datasets/nvidia/Nemotron-Personas-India) by NVIDIA, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Names and hints of religion or caste were removed, and money details were added. The base spending figures come from MOSPI's [Household Consumption Expenditure Survey 2023-24](https://mospi.gov.in/sites/default/files/publication_reports/Final_Report_HCES_2023-24L.pdf). Everything else about money is assumed.
+
+The web app uses [htmx](https://htmx.org) (Zero-Clause BSD) and the typeface [Anek](https://github.com/EkType/Anek) by Ek Type ([SIL Open Font License 1.1](src/baithak/web/static/fonts/OFL.txt)). Both are in this repository, so no page loads anything from another website.
