@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/banner.webp" width="100%" alt="Baithak, Indian founders ke liye rehearsal ki jagah. Ek steel ka tiffin box, jis par idea likha hai, chhoti si mez par rakha hai. Aas-paas laal dashed bubbles sawaal pooch rahe hain. Dhurrie par chai ke paanch glass rakhe hain, har asli insaan ke liye ek.">
+<p><img src="docs/banner.webp" width="100%" alt="Baithak, Indian founders ke liye rehearsal ki jagah. Ek steel ka tiffin box, jis par idea likha hai, chhoti si mez par rakha hai. Aas-paas laal dashed bubbles sawaal pooch rahe hain. Dhurrie par chai ke paanch glass rakhe hain, har asli insaan ke liye ek."></p>
 
-**Apna business idea likhiye. Dekhiye ki customers ko kya khatak sakta hai. Phir paanch asli logon se poochhiye.**
+**Mushkil sawaalon ki practice yahan kijiye, asli customer ke poochhne se pehle.**
 
 <em>Pehle baithak, phir bazaar.</em>
 
@@ -14,7 +14,7 @@
 
 ## ⚡ Yeh kya hai
 
-Baithak naye founders ke liye rehearsal ki jagah hai. Customer se milne se pehle aap yahan mushkil sawaalon ki practice kar lete hain.
+Baithak naye founders ke liye rehearsal ki jagah hai. Apna idea aur price likhiye, aur jaaniye ki asli logon se kya check karna hai.
 
 > **Aap dete hain:** kya bechna hai, price, sheher, aur kiske liye hai.
 >
@@ -28,7 +28,7 @@ Baithak naye founders ke liye rehearsal ki jagah hai. Customer se milne se pehle
 
 <div align="center">
 
-<img src="docs/tour.webp" width="100%" alt="Paanch steps ka tour: idea likhna, wording check karna, report banana, dekhna ki logon ko kya khatak sakta hai (simulated), aur phir paanch asli logon se poochhna.">
+<p><img src="docs/tour.webp" width="100%" alt="Paanch steps ka tour: idea likhna, wording check karna, report banana, dekhna ki logon ko kya khatak sakta hai (simulated), aur phir paanch asli logon se poochhna."></p>
 
 <sub>Asli app, ek banaye hue tiffin business ke saath. Jawab AI ke apne hain, ek asli run se, bas thode tez chalaye gaye hain.</sub>
 

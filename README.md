@@ -1,8 +1,8 @@
 <div align="center">
 
-<img src="docs/banner.webp" width="100%" alt="Baithak, a rehearsal room for Indian founders. A steel tiffin box with the word idea stands on a low table. Around it, dashed red bubbles ask questions. Five glasses of chai wait on a striped rug, one for each real person to ask.">
+<p><img src="docs/banner.webp" width="100%" alt="Baithak, a rehearsal room for Indian founders. A steel tiffin box with the word idea stands on a low table. Around it, dashed red bubbles ask questions. Five glasses of chai wait on a striped rug, one for each real person to ask."></p>
 
-**Describe a business idea. See what may put customers off. Then ask five real people.**
+**Practise the hard questions here, before a real customer asks them.**
 
 <em>Pehle baithak, phir bazaar.</em>
 
@@ -20,7 +20,7 @@
 
 ## ⚡ Overview
 
-A *baithak* is a room where people sit down together and talk. This one is for first-time founders in India, to practise the hard questions before they meet a customer.
+A *baithak* is a room where people sit down together and talk. This one is for first-time founders in India. Describe an idea and its price, and find out what to check with real people.
 
 > **You give:** what you sell, the price, the city and who needs it.
 >
@@ -34,7 +34,7 @@ A *baithak* is a room where people sit down together and talk. This one is for f
 
 <div align="center">
 
-<img src="docs/tour.webp" width="100%" alt="A tour in five steps: write down the idea, check the wording, make the report, see what may put people off (marked as simulated), then ask five real people.">
+<p><img src="docs/tour.webp" width="100%" alt="A tour in five steps: write down the idea, check the wording, make the report, see what may put people off (marked as simulated), then ask five real people."></p>
 
 <sub>The real app with a made-up tiffin business. The replies are the model's own, saved from a real run and played back faster.</sub>
 
@@ -52,7 +52,7 @@ A *baithak* is a room where people sit down together and talk. This one is for f
 <tr>
 <td align="center"><b>Your idea</b></td>
 <td align="center"><b>The report</b></td>
-<td align="center"><b>What may put people off</b></td>
+<td align="center"><b>Likely objections</b></td>
 <td align="center"><b>Five real people</b></td>
 </tr>
 </table>
@@ -91,24 +91,6 @@ A new report takes about ten seconds and costs about ₹0.14. The page shows its
 
 The pages run on your computer only. There is no login, so they are not made for the internet or for other devices in your network.
 
-### In a terminal
-
-`uv run baithak run ideas/dabba.yaml` makes the same report as a file. Add `--dry-run` to see only the estimate, which needs no key.
-
-For your own idea, copy [`ideas/dabba.yaml`](ideas/dabba.yaml) and change it. The first run also writes `<card>.prepared.yaml` next to the card. It holds the offer in plain words, as the model hears it. Read it, and change it if it is wrong. The model never sees your `today_they`. Your `want_to_learn` only shapes the interview questions, which are written in the card's `language`.
-
-| Command | What it does |
-|---|---|
-| `baithak web` | Opens Baithak in your browser: the idea, the report and your notes on real people |
-| `baithak check` | Three small real calls to test your key and the models, for about ₹0.07 |
-| `baithak run <card>` | Finds likely objections and writes a report |
-| `baithak people` | Downloads the simulated people, about 0.4 GB. Only `eval` needs them |
-| `baithak baseline <card>` | Makes the two lists that `eval` compares the simulated people with |
-| `baithak eval eval/<business>/` | Compares simulated people and both lists with what real people objected to |
-| `baithak forget eval/<business>/` | Deletes a business and everything Baithak wrote about it |
-
-Start each one with `uv run`. Those that cost money take `--max-cost`, and all of them except `web` take `--dry-run`.
-
 ## 🧪 Does it work?
 
 **One direct question beat the top ten of 60 simulated people, but it still misses things.** Baithak used to ask those people. On 27 December 2026 we compared their ten likeliest objections with what real people said in published studies. One direct question to the same model found more, for ₹0.02 instead of about ₹1.20.
@@ -146,6 +128,24 @@ The rules, the limits and what we changed are in [DECISIONS.md](DECISIONS.md). Y
 - **Your key** is read only from `.env`, never from your shell. Git ignores `.env`, `data/` and `runs/`.
 
 These steps are meant to follow India's Digital Personal Data Protection Act, 2023. They are not legal advice.
+
+## ⌨ In a terminal
+
+`uv run baithak run ideas/dabba.yaml` makes the same report as a file. Add `--dry-run` to see only the estimate, which needs no key.
+
+For your own idea, copy [`ideas/dabba.yaml`](ideas/dabba.yaml) and change it. The first run also writes `<card>.prepared.yaml` next to the card. It holds the offer in plain words, as the model hears it. Read it, and change it if it is wrong. The model never sees your `today_they`. Your `want_to_learn` only shapes the interview questions, which are written in the card's `language`.
+
+| Command | What it does |
+|---|---|
+| `baithak web` | Opens Baithak in your browser: the idea, the report and your notes on real people |
+| `baithak check` | Three small real calls to test your key and the models, for about ₹0.07 |
+| `baithak run <card>` | Finds likely objections and writes a report |
+| `baithak people` | Downloads the simulated people, about 0.4 GB. Only `eval` needs them |
+| `baithak baseline <card>` | Makes the two lists that `eval` compares the simulated people with |
+| `baithak eval eval/<business>/` | Compares simulated people and both lists with what real people objected to |
+| `baithak forget eval/<business>/` | Deletes a business and everything Baithak wrote about it |
+
+Start each one with `uv run`. Those that cost money take `--max-cost`, and all of them except `web` take `--dry-run`.
 
 ## 🧰 Work on the code
 
