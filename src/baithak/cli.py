@@ -160,6 +160,32 @@ def run(
 
 
 @app.command()
+def web(
+    max_cost: Annotated[
+        float, typer.Option("--max-cost", min=0, help="Most one report may cost, in ₹ with GST.")
+    ] = 2.0,
+    port: Annotated[int, typer.Option(min=1024, max=65535, help="Change it if it is in use.")] = (
+        8765
+    ),
+    open_page: Annotated[
+        bool, typer.Option("--open/--no-open", help="Open the page in your browser.")
+    ] = True,
+) -> None:
+    """Use Baithak in your browser. It runs on this computer only, and nobody else can open it."""
+    # Only this command needs the web packages, and loading them takes a moment.
+    from baithak.web.serve import serve
+
+    def ready(address: str) -> None:
+        typer.echo(f"Baithak is open at {address}\nKeep this window open. To stop, press Ctrl+C.")
+        if open_page:
+            typer.launch(address)
+
+    with plain_errors():
+        serve(port, Decimal(str(max_cost)), ready)
+        typer.echo("\nBaithak is closed. Your ideas and notes are saved.")
+
+
+@app.command()
 def baseline(
     card_path: Annotated[Path, typer.Argument(metavar="CARD", help="An idea card in YAML.")],
     count: Annotated[int, typer.Option("--n", min=5, max=300, help="Answers in baseline B.")] = 60,
