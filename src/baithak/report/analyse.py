@@ -41,9 +41,10 @@ could sink this idea?
 risky if the idea depends on it and the concerns below put it in doubt. For each one:
   - must_be_true: one sentence that could turn out to be false
   - why_it_is_risky: one or two sentences on how the concerns put it in doubt
-  - concerns: every concern behind it, one or more
-  - cheap_test: one sentence on the cheapest way to check it with real people this week, by \
-looking at what they do or have done, not by asking what they would do"""
+  - concerns: every concern that puts it in doubt, and no others
+  - cheap_test: one sentence on the cheapest way to check it with real people this week. Let them \
+do something small now, or find out what they did last time. Never ask what they would do. Not \
+"Ask if they would buy the shoes" but "Offer the shoes to a few people today and see who pays"."""
 
 QUESTIONS = """\
 A founder in India is going to talk to five real people. Write five questions that find out what \
@@ -56,7 +57,7 @@ annoyed them, who else was involved. Never ask what they would do, would like or
 is being sold.
 - Never name a worry or hint at an answer. Not "Were you worried that it was unsafe?" but "What \
 was on your mind?"
-- Ask one thing at a time. Do not join two questions with "and".
+- Each question asks one thing only. Never join two questions with "and" or "aur".
 - Together, the questions should make room for the concerns and for what the founder wants to \
 learn, without mentioning them.
 - Do not assume how they met the need. Not "Who was there when the shoes were delivered?" but "How \
@@ -66,7 +67,8 @@ Fill in
 - questions: exactly five, in {language}, the way you would politely ask someone you just met
 - whom_to_find_in_english: one or two sentences on what kind of people to look for and where they \
 can be found in {city}. Describe them by work, situation and place, never by gender, religion, \
-caste or community. Include one person who has the same need but does not fit the description"""
+caste or community. Write no numbers. Include one person who has the same need but does not fit \
+the description"""
 
 # Asking about the future gets polite answers, not true ones. Hindi marks the future with the end of
 # the word: "khareedenge" is "will buy". "Challenge" only looks like one.
@@ -86,9 +88,6 @@ POLITE = re.compile(
     r"(?:\s+\S*\u0902\u0917[\u0947\u0940])?",
     re.IGNORECASE,
 )
-
-# A test that asks what people would do or want gets polite answers too.
-WHAT_IF = re.compile(r"\b(?:would|willing)\b", re.IGNORECASE)
 
 HINGLISH = re.compile(r"\b(?:ke|ki|ka|ko|se|mein|hai|hain|aur|jo|jaise)\b|[\u0900-\u097f]+", re.I)
 
@@ -153,7 +152,7 @@ async def find_assumptions(
         must_be_true=(text, ...),
         why_it_is_risky=(text, ...),
         concerns=(Annotated[list[Literal[tuple(letters_of)]], Field(min_length=1)], ...),
-        cheap_test=(Annotated[NoCounts, neutral, AfterValidator(_about_what_people_do)], ...),
+        cheap_test=(Annotated[NoCounts, neutral], ...),
     )
     shape = create_model(
         "Assumptions",
@@ -244,14 +243,6 @@ def _leaves_out_gender(card: IdeaCard) -> AfterValidator:
         return text
 
     return AfterValidator(check)
-
-
-def _about_what_people_do(test: str) -> str:
-    if found := WHAT_IF.search(test):
-        raise ValueError(
-            f"look at what people do or have done, not at what they would do: {found.group()}"
-        )
-    return test
 
 
 def _in_english(text: str) -> str:

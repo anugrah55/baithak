@@ -112,21 +112,6 @@ def test_the_assumptions_point_to_every_line_behind_them():
     assert "A. FAKE" not in client.provider.requests[0].messages[1].content
 
 
-@pytest.mark.parametrize("test", ["Ask if they would pay", "Find out who is willing to pay"])
-def test_a_test_that_asks_what_people_would_do_is_refused(test):
-    def asks_what_if(request):
-        reply = crowd(request)
-        return (
-            reply
-            if len(request.messages) > 2
-            else fake_reply(reply.text.replace("FAKE test", test))
-        )
-
-    assumptions, client = run_analysis(asks_what_if)
-    assert [one.cheap_test for one in assumptions] == ["FAKE test"] * 5
-    assert "not at what they would do" in client.provider.requests[1].messages[-1].content
-
-
 def test_without_concerns_there_is_nothing_to_ask_the_model():
     client = a_client_for(crowd)
     assert asyncio.run(find_assumptions(client, CARD, PITCH, [])) is None
