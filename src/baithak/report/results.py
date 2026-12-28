@@ -24,8 +24,7 @@ class Results(Strict):
     made_on: date
     written_by: str  # the model
     left_out: int  # lines about religion or caste that are not here
-    merged: bool  # if False, nothing is grouped, so a concern may be here once for every list
-    concerns: tuple[Concern, ...]  # together they have every line the model wrote
+    concerns: tuple[Concern, ...]  # every line of every list, so some repeat each other
     assumptions: tuple[Assumption, ...] | None
     interview: InterviewGuide
     rupees_with_gst: float

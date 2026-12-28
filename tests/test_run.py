@@ -46,7 +46,7 @@ def written(project):
 def test_a_dry_run_needs_no_key_and_makes_no_calls(card):
     result = CliRunner().invoke(cli.app, ["run", str(card), "--dry-run"])
     assert result.exit_code == 0, result.output
-    assert "About 7 calls, likely under ₹" in result.output
+    assert "About 6 calls, likely under ₹" in result.output
     assert "Dry run: no calls were made." in result.output
 
 
@@ -66,64 +66,39 @@ def test_a_run_asks_no_simulated_people(run, project):
     assert [request.reply_name for request in fake.requests] == [
         "NeutralPitch",
         *["JustAsk"] * 3,
-        "Merged",
         "Assumptions",
         "InterviewGuide",
     ]
     assert not (project / "data").exists()
 
 
-def test_what_the_second_and_third_list_add_is_used_everywhere(run, project):
-    result, fake = run()
-    _, report, results = written(project)
-    added = [
-        one["lines"][0]["name"]
-        for one in results["concerns"]
-        if all(line["list_no"] > 1 for line in one["lines"])
-    ]
-    assert len(added) == 2
-    questions = fake.requests[-1].messages[1].content
-    for name in added:
-        assert name in report and name in result.output and name in questions
+def test_every_line_of_every_list_is_used_everywhere(run, project):
+    """An earlier version let the model group the lines. It put "too expensive" under hygiene, so
+    the price had no heading, and none of the five assumptions was about it."""
 
-
-def test_the_results_keep_every_line_and_its_place(run, project):
-    run()
-    _, _, results = written(project)
-    lines = [line for concern in results["concerns"] for line in concern["lines"]]
-    places = [(line["list_no"], line["rank"]) for line in lines]
-    assert sorted(places) == [(list_no, rank) for list_no in (1, 2, 3) for rank in range(1, 11)]
-
-
-def test_a_wrong_merge_hides_nothing(run, project):
-    """In a real call, the model put the fear of fraud under "hard to pay at once"."""
-
-    def everything_is_the_same(request):
+    def other_words_every_time(request):
         reply = crowd(request)
-        if request.reply_name == "JustAsk":
-            list_name = ("first", "second", "third")[request.call_no]
-            return fake_reply(reply.text.replace("FAKE people", f"FAKE people on the {list_name}"))
-        if request.reply_name == "Merged":
-            looks = request.reply_schema["properties"]
-            return fake_reply(
-                json.dumps({letter: {"settled_by": "FAKE", "repeats": "A"} for letter in looks})
-            )
-        return reply
+        if request.reply_name != "JustAsk":
+            return reply
+        number = ("first", "second", "third")[request.call_no]
+        return fake_reply(reply.text.replace('"name": "FAKE', f'"name": "FAKE {number}'))
 
-    _, fake = run(script=everything_is_the_same)
+    result, fake = run(script=other_words_every_time)
     _, report, results = written(project)
-    assert len(results["concerns"]) == 10 and len(results["concerns"][0]["lines"]) == 21
-    said = {line["concern"] for concern in results["concerns"] for line in concern["lines"]}
-    assert len(said) == 30
+    concerns = results["concerns"]
+    assert len({one["name"] for one in concerns}) == 30
     assumptions, questions = (request.messages[1].content for request in fake.requests[-2:])
-    for text in said:
-        assert text in report and text in assumptions and text in questions
+    for one in concerns:
+        assert f"- **{one['letter']}. {one['name']}.** {one['concern']}\n" in report
+        assert f"  {one['letter']}. {one['name']}\n" in result.output
+        line = f"- {one['name']}: {one['concern']}"
+        assert line in assumptions and line in questions
 
 
 def test_running_again_is_free_and_a_new_run_number_gives_new_lists(run):
     _, first = run()
     again, second = run()
-    assert len(first.requests) == 7
+    assert len(first.requests) == 6
     assert second.requests == []
     assert "Cost: ₹0 before GST, ₹0 with." in again.output
     assert "Saved replies were reused" in again.output
@@ -167,7 +142,7 @@ def test_a_vague_card_leads_to_questions_and_no_calls(run, card):
 
 def test_a_run_that_stops_halfway_still_shows_what_it_cost(run):
     def out_of_credit(request):
-        if request.reply_name == "Merged":
+        if request.reply_name == "Assumptions":
             return ProviderError("Sarvam says the account is out of credit.", status=402)
         return crowd(request)
 
@@ -176,18 +151,6 @@ def test_a_run_that_stops_halfway_still_shows_what_it_cost(run):
     assert "out of credit" in result.output
     assert "Cost: ₹" in result.output and "Cost: ₹0 " not in result.output
     assert "Traceback" not in result.output
-
-
-def test_lists_that_cannot_be_merged_still_make_a_report(run, project):
-    def no_merging(request):
-        return fake_reply("") if request.reply_name == "Merged" else crowd(request)
-
-    result, _ = run(script=no_merging)
-    assert result.exit_code == 0, result.output
-    _, report, results = written(project)
-    assert results["merged"] is False and len(results["concerns"]) == 30
-    assert "could not be grouped this time" in report
-    assert "of 3 lists)" not in report
 
 
 def test_lines_about_religion_stay_out_of_the_report(run, project):

@@ -56,28 +56,13 @@ def _assumptions(results: Results) -> str:
 
 
 def _concerns(results: Results) -> str:
-    asked = (
-        f"We asked the model {LISTS} times for the {TOP} likeliest objections. It never saw its "
-        f"earlier lists."
+    intro = (
+        f"We asked the model {LISTS} times for the {TOP} likeliest objections, likeliest first. It "
+        f"never saw its earlier lists, so some lines repeat each other in other words. Here is "
+        f"every line. What was high on a list comes first, and lines with similar words stand "
+        f"together. That a worry comes up again does not mean that it is common or serious."
     )
-    if results.merged:
-        intro = (
-            f"{asked} Here is every line it wrote, grouped by what means the same. The model did "
-            f"the grouping too, and sometimes it puts two different concerns together, so read the "
-            f"lines under a concern as well. How many lists a concern is on only shows how often "
-            f"the model came back to it, not how common or serious it is."
-        )
-    else:
-        intro = (
-            f"{asked} Its lines could not be grouped this time, so a concern may be here more than "
-            f"once. Running this again is almost free and may fix it."
-        )
-    lines = []
-    for concern in results.concerns:
-        first, *others = concern.lines
-        on = f" ({concern.lists} of {LISTS} lists)" if results.merged else ""
-        lines.append(f"- **{concern.letter}. {first.name}.** {_plain(first.concern)}{on}")
-        lines += [f"  - {_plain(line.text)}" for line in others]
+    lines = [f"- **{one.letter}. {one.name}.** {_plain(one.concern)}" for one in results.concerns]
     if results.left_out:
         lines.append(
             f"\nLeft out because they bring up religion, caste or community: {results.left_out} "

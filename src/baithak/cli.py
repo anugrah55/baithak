@@ -166,7 +166,6 @@ def run(
         typer.echo("\nWhat may put people off [simulated]")
         for concern in results.concerns:
             typer.echo(f"  {concern.letter}. {concern.name}")
-        typer.echo("The report has every line behind these names.")
         typer.echo(f"\nReport: {folder / 'report.md'}")
 
 

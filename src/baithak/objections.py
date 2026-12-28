@@ -1,13 +1,17 @@
-"""Finds likely objections by asking the model directly, three times, and merging the lists.
+"""Finds likely objections by asking the model directly, three times.
 
 On two published studies that were kept back for testing, one such question found more of the real
 objections than 60 simulated people did. See DECISIONS.md.
 
-The model only says which lines repeat each other. Linking, counting and ordering happen in code.
+The lists repeat each other. The model could not tell reliably which lines mean the same, and once
+it put "too expensive" under hygiene. So every line stays, and code only decides their order.
 """
 
-from collections.abc import Sequence
-from typing import Annotated, Any, Literal
+import re
+from collections import Counter
+from collections.abc import Mapping, Sequence
+from math import log, sqrt
+from typing import Annotated, Any
 
 from pydantic import Field, create_model
 
@@ -24,6 +28,10 @@ from baithak.simulate.react import all_or_stop
 
 TOP = 10  # the question below says ten as well
 LISTS = 3  # a third list still found something new on all three offers we tested
+
+# Two lines stand together if they share this much, from 0 to 1. On the offer we tune on, this was
+# the lowest value that kept different worries apart.
+ALIKE = 0.25
 
 # Baseline A of the evaluation is this same question, so a change here needs a new evaluation.
 JUST_ASK = (
@@ -47,23 +55,6 @@ their life for a whole month?
 - objections: exactly ten, in plain English. For each one:
   - name: what is wrong with the offer, in two to six words
   - concern: one sentence saying exactly what worries people about it"""
-)
-
-MERGE = (
-    """\
-A model was asked several times what customers in India may object to about the same thing for \
-sale. Below are its lists, one after the other, and every line has a letter. Some concerns are on \
-more than one list, in other words.
-
-How to tell concerns apart
-"""
-    + ONE_CONCERN
-    + """\
-- The same topic is not enough. If you are not sure, they are two concerns.
-
-Go through the lines after the first list, in order. For each one:
-- settled_by: the one change by the seller that would settle it, in a few words
-- repeats: the letter of the line on an earlier list that this same change would settle, or none"""
 )
 
 
@@ -103,29 +94,12 @@ async def just_ask(
     return [Line(name=line.name, concern=line.concern) for line in said.objections]
 
 
-class PlacedLine(Line):
-    """A line, and where it stands: on which list, and how high. Both count from 1."""
-
-    list_no: int
-    rank: int
-
-
-class Concern(Strict):
-    """Lines that say the same, as far as the model can tell. The first one goes on top.
-
-    It sometimes puts two concerns together, so whoever shows or uses a concern needs every line.
-    """
+class Concern(Line):
+    """One line of one list, ready for the report. The two numbers count from 1."""
 
     letter: str
-    lines: tuple[PlacedLine, ...]
-
-    @property
-    def name(self) -> str:
-        return self.lines[0].name
-
-    @property
-    def lists(self) -> int:
-        return len({line.list_no for line in self.lines})
+    list_no: int
+    rank: int
 
 
 async def ask_for_lists(
@@ -146,92 +120,52 @@ def leave_out_religion(
     return kept, sum(map(len, lists)) - sum(map(len, kept))
 
 
-async def merge(
-    client: LLMClient, lists: Sequence[Sequence[Line]], *, run_no: int = 1
-) -> list[Concern] | None:
-    """One list with repeats put together. None means that the model gave no usable answer."""
-    lines = in_order(lists)
-    letters = [label(number) for number in range(len(lines))]
-    if not lines:
-        return []
-    # The question asks for ten different objections, so a line is only compared with the lists
-    # before it. Now and then a list repeats itself anyway, and then both lines stay. Writing down
-    # what would settle a line, just before deciding, makes the decision better.
-    looks = {
-        letter: (
-            create_model(
-                f"Look{letter}",
-                __base__=Strict,
-                settled_by=(Written, ...),
-                repeats=(Literal[(*_before(line, lines, letters), "none")], ...),
-            ),
-            ...,
-        )
-        for letter, line in zip(letters, lines, strict=True)
-        if line.list_no > lines[0].list_no
-    }
-    if not looks:
-        return link(lists, {})
-    messages = (
-        Message(role="system", content=MERGE),
-        Message(role="user", content=_with_letters(lines, letters)),
-    )
-    shape = create_model("Merged", __base__=Strict, **looks)
-    reply = await client.ask("synthesis", messages, shape, run_no=run_no)
-    if reply.value is None:
-        return None
-    said = {letter: look["repeats"] for letter, look in reply.value.model_dump().items()}
-    return link(
-        lists,
-        {
-            letters.index(letter): letters.index(earlier)
-            for letter, earlier in said.items()
-            if earlier != "none"
-        },
-    )
-
-
-def link(lists: Sequence[Sequence[Line]], repeats: dict[int, int]) -> list[Concern]:
-    """Puts repeats together. Each number is a line, counted through all lists from 0, and each
-    repeat points to an earlier line."""
-    found: dict[int, list[PlacedLine]] = {}
-    for number, line in enumerate(in_order(lists)):
-        first = number
-        while first in repeats:
-            first = repeats[first]
-        found.setdefault(first, []).append(line)
-
-    def order(lines: list[PlacedLine]) -> tuple[int, int]:
-        """What the model comes back to goes first, then what it puts high on a list."""
-        return -len({line.list_no for line in lines}), min(line.rank for line in lines)
-
-    return [
-        Concern(letter=label(number), lines=tuple(lines))
-        for number, lines in enumerate(sorted(found.values(), key=order))
-    ]
-
-
-def in_order(lists: Sequence[Sequence[Line]]) -> list[PlacedLine]:
-    """Every line of every list, one list after the other."""
-    return [
-        PlacedLine(name=line.name, concern=line.concern, list_no=list_no, rank=rank)
+def put_in_order(lists: Sequence[Sequence[Line]]) -> list[Concern]:
+    """Every line of every list. What a list puts high comes first, and lines that share words stand
+    together. Only the order depends on the words, so a mistake here hides nothing."""
+    placed = [
+        (list_no, rank, line)
         for list_no, lines in enumerate(lists, 1)
         for rank, line in enumerate(lines, 1)
     ]
-
-
-def _before(line: PlacedLine, lines: Sequence[PlacedLine], letters: Sequence[str]) -> list[str]:
+    groups = _alike([line.text for _, _, line in placed])
+    groups.sort(key=lambda group: min(placed[number][1] for number in group))
+    in_order = [placed[number] for group in groups for number in group]
     return [
-        letter
-        for letter, earlier in zip(letters, lines, strict=True)
-        if earlier.list_no < line.list_no
+        Concern(
+            letter=label(place), name=line.name, concern=line.concern, list_no=list_no, rank=rank
+        )
+        for place, (list_no, rank, line) in enumerate(in_order)
     ]
 
 
-def _with_letters(lines: Sequence[PlacedLine], letters: Sequence[str]) -> str:
-    text = []
-    for line, letter in zip(lines, letters, strict=True):
-        if line.rank == 1:
-            text.append(f"\nList {line.list_no}")
-        text.append(f"{letter}. {line.text}")
-    return "\n".join(text).strip()
+def _alike(texts: Sequence[str]) -> list[list[int]]:
+    """Each text joins the group whose first text shares most with it, or starts a new one."""
+    words = _weighted_words(texts)
+    groups: list[list[int]] = []
+    for number, each in enumerate(words):
+        shared = [_shared(words[group[0]], each) for group in groups]
+        if shared and max(shared) >= ALIKE:
+            groups[shared.index(max(shared))].append(number)
+        else:
+            groups.append([number])
+    return groups
+
+
+def _weighted_words(texts: Sequence[str]) -> list[Mapping[str, float]]:
+    """The first letters of every word, so "hygiene" and "hygienic" are the same. A word that only
+    a few texts have weighs most, so the words of the offer itself hardly count."""
+    found = [Counter(word[:5] for word in re.findall(r"[a-z]{3,}", text.lower())) for text in texts]
+    texts_with = Counter(word for words in found for word in words)
+    weighted = []
+    for words in found:
+        weights = {
+            word: times * log(len(texts) / texts_with[word]) for word, times in words.items()
+        }
+        length = sqrt(sum(weight**2 for weight in weights.values())) or 1
+        weighted.append({word: weight / length for word, weight in weights.items()})
+    return weighted
+
+
+def _shared(one: Mapping[str, float], other: Mapping[str, float]) -> float:
+    return sum(weight * other.get(word, 0) for word, weight in one.items())

@@ -8,7 +8,7 @@ from pydantic import AfterValidator, Field, create_model
 
 from baithak.card import IdeaCard
 from baithak.checked import NoCounts, words_without_counts
-from baithak.config import Strict
+from baithak.config import Strict, Written
 from baithak.llm.client import LLMClient
 from baithak.llm.types import Message
 from baithak.objections import Concern
@@ -30,15 +30,18 @@ The only numbers you may use are those in the offer.
 - Describe people by their work, situation, money and what they do today. Never mention gender, \
 religion, caste, language or region.
 - Write short, plain English sentences for someone who is not a native speaker.
-- Each concern has a letter. The lines under it were put there because they seem to mean the same, \
-but now and then one is a different worry. So read every line.
+- The list of concerns was written in three goes, so many of them repeat each other in other \
+words. Treat those as one worry, and never make two assumptions out of it.
+- Choose from the whole list. A concern near the end can matter more than one at the top.
 
 Fill in
+- notes: think before you answer. Which separate worries are behind the list, and which of them \
+could sink this idea?
 - assumptions: exactly five things that must be true for this idea to work, riskiest first. One is \
 risky if the idea depends on it and the concerns below put it in doubt. For each one:
   - must_be_true: one sentence that could turn out to be false
   - why_it_is_risky: one or two sentences on how the concerns put it in doubt
-  - concerns: the concerns behind it, one or more
+  - concerns: every concern behind it, one or more
   - cheap_test: one sentence on the cheapest way to check it with real people this week, by \
 looking at what they do or have done, not by asking what they would do"""
 
@@ -55,7 +58,9 @@ is being sold.
 was on your mind?"
 - Ask one thing at a time. Do not join two questions with "and".
 - Together, the questions should make room for the concerns and for what the founder wants to \
-learn, without mentioning them. The lines under a concern may be worries of their own.
+learn, without mentioning them.
+- Do not assume how they met the need. Not "Who was there when the shoes were delivered?" but "How \
+did you get them?"
 
 Fill in
 - questions: exactly five, in {language}, the way you would politely ask someone you just met
@@ -81,6 +86,9 @@ POLITE = re.compile(
     r"(?:\s+\S*\u0902\u0917[\u0947\u0940])?",
     re.IGNORECASE,
 )
+
+# A test that asks what people would do or want gets polite answers too.
+WHAT_IF = re.compile(r"\b(?:would|willing)\b", re.IGNORECASE)
 
 HINGLISH = re.compile(r"\b(?:ke|ki|ka|ko|se|mein|hai|hain|aur|jo|jaise)\b|[\u0900-\u097f]+", re.I)
 
@@ -135,19 +143,22 @@ async def find_assumptions(
         return None
     neutral = _leaves_out_religion(card)
     text = Annotated[words_without_counts(pitch.text()), neutral]
-    # The full name, not only the letter: a model that slips by one letter cites the wrong concern.
-    letter_of = {f"{concern.letter}. {concern.name}": concern.letter for concern in concerns}
+    # The model sees no letters. With letters it wrote "Concerns A show that" in the report.
+    letters_of: dict[str, list[str]] = {}
+    for concern in concerns:
+        letters_of.setdefault(concern.name, []).append(concern.letter)
     assumption = create_model(
         "RiskyAssumption",
         __base__=Strict,
         must_be_true=(text, ...),
         why_it_is_risky=(text, ...),
-        concerns=(Annotated[list[Literal[tuple(letter_of)]], Field(min_length=1)], ...),
-        cheap_test=(Annotated[NoCounts, neutral], ...),
+        concerns=(Annotated[list[Literal[tuple(letters_of)]], Field(min_length=1)], ...),
+        cheap_test=(Annotated[NoCounts, neutral, AfterValidator(_about_what_people_do)], ...),
     )
     shape = create_model(
         "Assumptions",
         __base__=Strict,
+        notes=(Written, ...),
         assumptions=(Annotated[list[assumption], Field(min_length=5, max_length=5)], ...),
     )
     given = "\n\n".join(
@@ -166,7 +177,9 @@ async def find_assumptions(
         Assumption(
             must_be_true=one.must_be_true,
             why_it_is_risky=one.why_it_is_risky,
-            concerns=tuple(dict.fromkeys(letter_of[name] for name in one.concerns)),
+            concerns=tuple(
+                dict.fromkeys(letter for name in one.concerns for letter in letters_of[name])
+            ),
             cheap_test=one.cheap_test,
         )
         for one in said.assumptions
@@ -233,6 +246,14 @@ def _leaves_out_gender(card: IdeaCard) -> AfterValidator:
     return AfterValidator(check)
 
 
+def _about_what_people_do(test: str) -> str:
+    if found := WHAT_IF.search(test):
+        raise ValueError(
+            f"look at what people do or have done, not at what they would do: {found.group()}"
+        )
+    return test
+
+
 def _in_english(text: str) -> str:
     if len(HINGLISH.findall(text)) > 2:
         raise ValueError("write this field in English")
@@ -246,9 +267,4 @@ def _about_the_past(question: str) -> str:
 
 
 def listed(concerns: Sequence[Concern]) -> str:
-    """Every line, because the model sometimes puts two concerns under one letter."""
-    text = []
-    for concern in concerns:
-        first, *others = concern.lines
-        text += [f"{concern.letter}. {first.text}", *(f"   - {line.text}" for line in others)]
-    return "\n".join(text)
+    return "\n".join(f"- {concern.text}" for concern in concerns)

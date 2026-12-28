@@ -1,4 +1,4 @@
-"""One rehearsal from start to end: ask the model three times, merge its lists, write it up."""
+"""One rehearsal from start to end: ask the model three times, and write it up."""
 
 from collections.abc import Callable
 from datetime import date
@@ -11,12 +11,10 @@ from baithak.llm.cost import PlannedCalls, a_call, add_gst
 from baithak.objections import (
     JUST_ASK,
     LISTS,
-    MERGE,
     TOP,
     ask_for_lists,
     leave_out_religion,
-    link,
-    merge,
+    put_in_order,
 )
 from baithak.prepare import Pitch, calls_for_the_pitch
 from baithak.report.analyse import ASSUMPTIONS, QUESTIONS, find_assumptions, write_questions
@@ -40,9 +38,7 @@ async def rehearse(
     say(f"Asking for the {TOP} likeliest objections, {LISTS} times.")
     asked = await ask_for_lists(client, card, pitch, run_no=run_no)
     lists, left_out = leave_out_religion(asked, card)
-    say("Grouping lines that mean the same.")
-    merged = await merge(client, lists, run_no=run_no)
-    concerns = link(lists, {}) if merged is None else merged
+    concerns = put_in_order(lists)
     say("Writing the report.")
     assumptions = await find_assumptions(client, card, pitch, concerns, run_no=run_no)
     interview = await write_questions(client, card, concerns, run_no=run_no)
@@ -53,7 +49,6 @@ async def rehearse(
         made_on=today or date.today(),
         written_by=client.models.jobs["synthesis"].model,
         left_out=left_out,
-        merged=merged is not None,
         concerns=concerns,
         assumptions=assumptions,
         interview=interview,
@@ -67,12 +62,11 @@ async def rehearse(
 
 
 def planned_calls(settings: Config, pitch: Pitch | None) -> list[PlannedCalls]:
-    """What a run will send. Every step after the lists gets all of their lines."""
+    """What a run will send. Both calls after the lists get every line of them."""
     lines = LISTS * TOP * LINE_CHARS
     calls = [
         a_call(settings, "synthesis", len(JUST_ASK) + 400, 700, LISTS),
-        a_call(settings, "synthesis", len(MERGE) + lines, 600),
-        a_call(settings, "synthesis", len(ASSUMPTIONS) + 400 + lines, 900),
+        a_call(settings, "synthesis", len(ASSUMPTIONS) + 400 + lines, 1100),
         a_call(settings, "synthesis", len(QUESTIONS) + 400 + lines, 300),
     ]
     return calls if pitch else [*calls_for_the_pitch(settings), *calls]

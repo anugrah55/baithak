@@ -1,5 +1,4 @@
 import asyncio
-import json
 
 import pytest
 
@@ -11,10 +10,8 @@ from baithak.objections import (
     TOP,
     Line,
     ask_for_lists,
-    in_order,
     leave_out_religion,
-    link,
-    merge,
+    put_in_order,
 )
 from baithak.prepare import Pitch
 from tests.crowd import CONCERNS, crowd
@@ -27,15 +24,6 @@ PITCH = Pitch(what_it_is="Tiffin", price="₹2,600 per month", where="Indore", c
 
 def a_list(*words):
     return [Line(name=f"FAKE {word}", concern=f"FAKE people worry about {word}") for word in words]
-
-
-def merged(settings, lists, script=crowd):
-    client = a_client(settings, script)
-    return asyncio.run(merge(client, lists)), client.provider.requests
-
-
-def names(concerns):
-    return [concern.name.removeprefix("FAKE ") for concern in concerns]
 
 
 def test_every_list_answers_the_same_question_without_seeing_the_others(settings):
@@ -55,57 +43,54 @@ def test_a_missing_list_stops_the_run_and_says_what_to_do(settings):
         asyncio.run(ask_for_lists(a_client(settings, second_fails), CARD, PITCH))
 
 
-def test_merging_loses_no_concern_and_links_every_line_once(settings):
+def test_every_line_stays_and_gets_a_letter_of_its_own(settings):
     lists = asyncio.run(ask_for_lists(a_client(settings, crowd), CARD, PITCH))
-    concerns, _ = merged(settings, lists)
-    said = {line.name for lines in lists for line in lines}
-    assert len(said) == TOP + 2
-    assert sorted(names(concerns)) == sorted(name.removeprefix("FAKE ") for name in said)
-    linked = [line for concern in concerns for line in concern.lines]
-    assert sorted(linked, key=lambda line: (line.list_no, line.rank)) == in_order(lists)
-    assert all(line.name == concern.name for concern in concerns for line in concern.lines)
+    concerns = put_in_order(lists)
+    assert len(concerns) == len({concern.letter for concern in concerns}) == LISTS * TOP
+    assert {(one.list_no, one.rank, one.text) for one in concerns} == {
+        (list_no, rank, line.text)
+        for list_no, lines in enumerate(lists, 1)
+        for rank, line in enumerate(lines, 1)
+    }
 
 
-def test_a_line_is_only_compared_with_earlier_lists(settings):
-    _, (request,) = merged(settings, [a_list("daam", "swaad"), a_list("deri"), a_list("daam")])
-    looks = request.reply_schema["properties"]
-    assert list(looks) == ["C", "D"]
-    assert "List 2\nC. FAKE deri: FAKE people worry about deri" in request.messages[1].content
-    schema = json.dumps(request.reply_schema)
-    assert '["A", "B", "none"]' in schema and '["A", "B", "C", "none"]' in schema
-
-
-def test_a_repeat_of_a_repeat_is_still_one_concern_in_its_first_words():
-    lists = [
-        a_list("daam"),
-        [Line(name="FAKE mehenga", concern="FAKE")],
-        [Line(name="FAKE paisa", concern="FAKE")],
+def test_what_is_high_on_any_list_comes_first():
+    lists = [a_list("safai", "deri", "swaad"), a_list("daam", "chhutti"), a_list("canteen")]
+    concerns = put_in_order(lists)
+    assert [one.name for one in concerns] == [
+        f"FAKE {word}" for word in ("safai", "daam", "canteen", "deri", "chhutti", "swaad")
     ]
-    (concern,) = link(lists, {1: 0, 2: 1})
-    assert (concern.name, concern.lists, len(concern.lines)) == ("FAKE daam", 3, 3)
+    assert [one.letter for one in concerns] == ["A", "B", "C", "D", "E", "F"]
 
 
-def test_what_comes_back_most_goes_first_and_then_what_a_list_puts_high():
-    lists = [a_list("daam", "swaad", "deri"), a_list("safai", "deri"), a_list("canteen")]
-    concerns = link(lists, {4: 2})
-    assert names(concerns) == ["deri", "daam", "safai", "canteen", "swaad"]
-    assert [concern.letter for concern in concerns] == ["A", "B", "C", "D", "E"]
+def test_lines_with_similar_words_stand_together():
+    """Every line is about the lunch. That alone does not make two of them alike."""
+    lists = [
+        [
+            Line(name="FAKE dirty kitchen", concern="FAKE lunch comes from a dirty kitchen"),
+            Line(name="FAKE slow WhatsApp", concern="FAKE ordering lunch on WhatsApp is slow"),
+        ],
+        [
+            Line(name="FAKE costs too much", concern="FAKE lunch costs more than the canteen"),
+            Line(name="FAKE unseen kitchen", concern="FAKE lunch comes from an unseen kitchen"),
+        ],
+        [
+            Line(name="FAKE high cost", concern="FAKE lunch in the canteen costs less"),
+            Line(name="FAKE WhatsApp chore", concern="FAKE ordering lunch is a WhatsApp chore"),
+        ],
+    ]
+    assert [one.name.removeprefix("FAKE ") for one in put_in_order(lists)] == [
+        "dirty kitchen",
+        "unseen kitchen",
+        "costs too much",
+        "high cost",
+        "slow WhatsApp",
+        "WhatsApp chore",
+    ]
 
 
-def test_two_lines_of_one_list_count_as_one_list():
-    (concern,) = link([a_list("daam"), a_list("mehenga", "paisa")], {1: 0, 2: 0})
-    assert (concern.lists, len(concern.lines)) == (2, 3)
-
-
-def test_one_list_needs_no_merging_and_no_list_is_no_problem(settings):
-    concerns, requests = merged(settings, [a_list("daam", "swaad")])
-    assert (names(concerns), requests) == (["daam", "swaad"], [])
-    assert merged(settings, [[], []]) == ([], [])
-
-
-def test_a_failed_merge_says_so(settings):
-    concerns, _ = merged(settings, [a_list("daam"), a_list("daam")], lambda r: fake_reply(""))
-    assert concerns is None
+def test_no_lines_are_no_problem():
+    assert put_in_order([[], []]) == []
 
 
 def test_lines_about_religion_are_left_out_unless_the_card_brings_it_up():

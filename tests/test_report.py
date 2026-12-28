@@ -6,7 +6,7 @@ import pytest
 
 from baithak.card import load_card
 from baithak.llm.fake import fake_reply
-from baithak.objections import Line, link
+from baithak.objections import Line, put_in_order
 from baithak.prepare import Pitch
 from baithak.report.analyse import (
     STANDARD_QUESTIONS,
@@ -24,8 +24,7 @@ CARD = load_card(EXAMPLE)
 PITCH = Pitch(what_it_is="Tiffin", price="₹2,600 per month", where="Indore", channel="WhatsApp")
 DAAM = Line(name="FAKE daam", concern="FAKE costs a lot")
 SWAAD = Line(name="FAKE swaad", concern="FAKE dull food")
-UDHAAR = Line(name="FAKE udhaar", concern="FAKE no monthly instalments")
-CONCERNS = link(((DAAM, SWAAD), (UDHAAR,), (DAAM,)), {2: 0, 3: 0})
+CONCERNS = put_in_order([[DAAM, SWAAD], [DAAM]])
 
 
 @pytest.fixture(autouse=True)
@@ -45,7 +44,6 @@ def results_with(**changes):
         "made_on": date(2026, 12, 27),
         "written_by": "fake-model",
         "left_out": 0,
-        "merged": True,
         "concerns": CONCERNS,
         "assumptions": None,
         "interview": asyncio.run(write_questions(a_client_for(crowd), CARD, CONCERNS)),
@@ -79,21 +77,15 @@ def test_what_the_model_says_about_customers_is_labelled():
         results_with(simulated=False)
 
 
-def test_each_concern_says_on_how_many_lists_it_was():
+def test_every_line_has_its_own_heading():
     report = write_report(results_with())
-    assert "- **A. FAKE daam.** FAKE costs a lot (3 of 3 lists)\n" in report
-    assert "- **B. FAKE swaad.** FAKE dull food (1 of 3 lists)\n" in report
-    assert "not how common or serious it is" in report
-
-
-def test_every_line_stands_under_its_concern():
-    report = write_report(results_with())
-    under_a = report.partition("**A. ")[2].partition("**B. ")[0].splitlines()
-    assert under_a[1:3] == [
-        "  - FAKE udhaar: FAKE no monthly instalments",
-        "  - FAKE daam: FAKE costs a lot",
-    ]
-    assert "sometimes it puts two different concerns together" in report
+    assert (
+        "- **A. FAKE daam.** FAKE costs a lot\n"
+        "- **B. FAKE daam.** FAKE costs a lot\n"
+        "- **C. FAKE swaad.** FAKE dull food\n"
+    ) in report
+    assert "some lines repeat each other" in report
+    assert "does not mean that it is common or serious" in report
 
 
 def test_there_is_no_forecast_of_any_kind():
@@ -110,11 +102,29 @@ def test_the_report_says_what_the_model_was_told():
     assert "- Who it is for: Office-goers living away from family" in report
 
 
-def test_the_assumptions_point_to_their_concerns():
-    assumptions, _ = run_analysis()
+def test_the_assumptions_point_to_every_line_behind_them():
+    """The model names a concern, and two lists may have used the same name."""
+    assumptions, client = run_analysis()
     report = write_report(results_with(assumptions=assumptions))
     assert report.count("Concerns behind it:") == 5
-    assert "Concerns behind it: B (FAKE swaad)" in report
+    assert "Concerns behind it: A (FAKE daam), B (FAKE daam)" in report
+    assert "Concerns behind it: C (FAKE swaad)" in report
+    assert "A. FAKE" not in client.provider.requests[0].messages[1].content
+
+
+@pytest.mark.parametrize("test", ["Ask if they would pay", "Find out who is willing to pay"])
+def test_a_test_that_asks_what_people_would_do_is_refused(test):
+    def asks_what_if(request):
+        reply = crowd(request)
+        return (
+            reply
+            if len(request.messages) > 2
+            else fake_reply(reply.text.replace("FAKE test", test))
+        )
+
+    assumptions, client = run_analysis(asks_what_if)
+    assert [one.cheap_test for one in assumptions] == ["FAKE test"] * 5
+    assert "not at what they would do" in client.provider.requests[1].messages[-1].content
 
 
 def test_without_concerns_there_is_nothing_to_ask_the_model():
