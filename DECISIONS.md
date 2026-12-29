@@ -506,4 +506,4 @@ The owner asked for a good README, like the one of MiroFish. So it has the same 
 - **How to test your own business** moved to `docs/evaluation.md`, and a whole real report is in `docs/example-report.md`.
 - **Tests on GitHub.** The badge shows the last run. The tests need no key and also pass after the prices expire.
 - **All rights reserved,** as for the owner's other work. `LICENSE` lists what belongs to others.
-- **The repository is still private.** Making it public is the owner's decision.
+- **The repository is public since 29 December 2026,** by the owner's decision. Before that, all commits and the test logs were searched for keys, private files and personal details, and there were none. The app itself is still not online: everyone runs it on their own computer.

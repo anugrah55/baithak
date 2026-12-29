@@ -62,6 +62,7 @@ Two more from the rest of the brief: never use religion or caste to select, desc
 - The README takes a new person from clone to first report in five minutes. `README.hinglish.md` is the short version, so change both when the start, the price or a limit changes.
 - Any picture that shows what the AI wrote about customers has the word "simulated" inside the picture. Take pictures only of the made-up tiffin, never of an idea or a note in `data/`.
 - GitHub runs the tests on every push (`.github/workflows/test.yml`), without a key.
+- The repository is public, with its whole history. Commit nothing that strangers may not read, and do not quote the owner's messages.
 
 ```
 uv run pytest                    # offline tests
